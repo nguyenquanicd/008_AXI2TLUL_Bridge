@@ -6,19 +6,30 @@
   python vlsit_run_sim.py mutants                      injected bugs on a copy of the RTL: the testbench has to fail
   python vlsit_run_sim.py all
 
-Needs iverilog and vvp on PATH (or the OSS CAD Suite folder, see SUITE below). Logs go to logs/, waveform evidence to
-waveforms_sim/. The exit status is non-zero when a run fails.
+Needs iverilog and vvp on PATH (or the OSS CAD Suite folder, see SUITE below). Logs and simulated waveforms go to
+verification/sim/axi2tlul_logs/ and verification/sim/axi2tlul_waveforms/. The comparison report is written to
+verification/docs/waveform_compare.md. Specification figures remain under spec/figures/.
 """
 import argparse, bisect, concurrent.futures, glob, json, os, re, shutil, subprocess, sys, tempfile, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-IP = os.path.abspath(os.path.join(HERE, '..'))
+IP = os.path.abspath(os.path.join(HERE, '..', '..'))
 COMMON = os.path.abspath(os.path.join(IP, '..', '000_Common'))
-LOGS = os.path.join(HERE, 'logs')
-WSIM = os.path.join(HERE, 'waveforms_sim')
-SPEC_FIG = os.path.join(IP, 'figures')
+LOGS = os.path.join(IP, 'verification', 'sim', 'axi2tlul_logs')
+WSIM = os.path.join(IP, 'verification', 'sim', 'axi2tlul_waveforms')
+DOCS = os.path.join(IP, 'verification', 'docs')
+SPEC_FIG = os.path.join(IP, 'spec', 'figures')
 SUITE = os.environ.get('OSS_CAD_SUITE', r'C:\Tools\oss-cad-suite')
-SVG_TOOL = os.path.join(os.path.expanduser('~'), '.claude', 'skills', 'vlsit-asic-ip-microspec', 'scripts', 'vlsit_waveform_svg.py')
+MICROSPEC_SKILL = os.environ.get('VLSIT_MICROSPEC_SKILL')
+if MICROSPEC_SKILL:
+    SVG_TOOL = os.path.join(MICROSPEC_SKILL, 'scripts', 'vlsit_waveform_svg.py')
+else:
+    _home = os.path.expanduser('~')
+    _skill_candidates = [
+        os.path.join(_home, '.codex', 'skills', 'vlsit-asic-ip-microspec', 'scripts', 'vlsit_waveform_svg.py'),
+        os.path.join(_home, '.claude', 'skills', 'vlsit-asic-ip-microspec', 'scripts', 'vlsit_waveform_svg.py'),
+    ]
+    SVG_TOOL = next((p for p in _skill_candidates if os.path.isfile(p)), _skill_candidates[0])
 
 # configurations of the specification (section 4): name, parameter overrides of the testbench
 CONFIGS = [
@@ -231,7 +242,7 @@ def run_scenarios():
     vvp = os.path.join(tmp, 'scen.vvp')
     compile_tb(vvp, {})
     index = ['# Simulated waveforms against the figures of the specification', '',
-             'Each scenario is simulated by `verification/vlsit_run_sim.py scenarios` on the delivered RTL (configuration CFG-BASE). The inputs of the bridge',
+             'Each scenario is simulated by `verification/tests/verificationvlsit_run_sim.py scenarios` on the delivered RTL (configuration CFG-BASE). The inputs of the bridge',
              'are driven cycle by cycle from the input rows of the specification figure; the outputs of the figure are compared with the simulated ones',
              'cycle by cycle (levels exactly, data labels decoded to values where the label has a value). Cycle 0 is the first cycle after the release of the reset.', '',
              '| Waveform ID | Specification figure | Simulated waveform | Result | Note |', '|---|---|---|---|---|']
@@ -307,11 +318,11 @@ def run_scenarios():
         if diffs:
             allok = False
         note = 'Same values in all %d compared cycles' % n if not diffs else '%d difference(s), first: %s' % (len(diffs), diffs[0])
-        index.append('| %s | figures/%s.svg | waveforms_sim/%s.svg | %s | %s |' % (wid, stem, stem, res, note))
+        index.append('| %s | [Specification](../../spec/figures/%s.svg) | [Simulation](../sim/axi2tlul_waveforms/%s.svg) | %s | %s |' % (wid, stem, stem, res, note))
         print('%s %s %s' % (wid, res, '' if not diffs else '; '.join(diffs[:3])))
         open(os.path.join(LOGS, 'scenario_%s_diff.txt' % stem), 'w').write('\n'.join(diffs) + '\n')
         os.remove(stim)
-    open(os.path.join(WSIM, 'waveform_compare.md'), 'w').write('\n'.join(index) + '\n')
+    open(os.path.join(DOCS, 'waveform_compare.md'), 'w').write('\n'.join(index) + '\n')
     shutil.rmtree(tmp, ignore_errors=True)
     return allok
 
