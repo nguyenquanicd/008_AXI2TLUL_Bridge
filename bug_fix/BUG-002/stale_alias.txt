@@ -1,0 +1,4 @@
+SIM-BRANCH: synthesis (single clock, no crossing)
+TEST regress seed=1
+STALE-ALIAS: R beats 1, wrong bytes 4, orphan pulses 2 (new read answered by the old response: yes)
+tb_axi2tlul.sv:1063: $finish called at 865000 (1ps)

@@ -16,24 +16,24 @@ Last update: 2026-12-26 by step `bug_fix`.
 | High | 2 |
 | Medium | 9 |
 | Low | 6 |
-| Pending confirmation | 16 |
-| Engineer confirmed | 1 |
-| Closed | 1 |
-| Open | 16 |
+| Pending confirmation | 15 |
+| Engineer confirmed | 2 |
+| Closed | 2 |
+| Open | 15 |
 
 ## 2. Step reports
 
 | Step | Report | Last run | Bugs | Open | Pending | Closed |
 |---|---|---|---|---|---|---|
 | spec_review | [vlsit_axi2tlul_bridge_spec_review.md](../bug_report/vlsit_axi2tlul_bridge_spec_review.md) | 2026-12-26 | 7 | 7 | 7 | 0 |
-| impl_review | [vlsit_axi2tlul_bridge_impl_review.md](../bug_report/vlsit_axi2tlul_bridge_impl_review.md) | 2026-12-26 | 10 | 9 | 9 | 1 |
+| impl_review | [vlsit_axi2tlul_bridge_impl_review.md](../bug_report/vlsit_axi2tlul_bridge_impl_review.md) | 2026-12-26 | 10 | 8 | 8 | 2 |
 
 ## 3. All bugs
 
 | Bug ID | Title | Severity | Classification | Step | Found on | Decision | Engineer | Decided on | Status | Resolution |
 |---|---|---|---|---|---|---|---|---|---|---|
 | [BUG-001](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-001-a-write-with-awprot2--1-is-sent-as-an-instruction-access-and-is-rejected-by-opentitan-devices) | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | High | Specification defect | impl_review | 2026-12-26 | Fix RTL | Nguyen Quan | 2026-12-26 | Closed | Fixed by commit `4b14ca5` on branch `fix/bug-001`: `instr_type` of a Put is always False in the RTL (arbiter, write engine, top), the specification (REQ-FUNC-008, DEC-025) and the testbench (task `instr_access`, TL-28, REL-13). RTL baseline `592af61`. Run IDs: B1-base to B1-min fail before, A1-base to A1-min pass after. Full regression on commit 4b14ca5: 33 of 33 runs PASS. |
-| [BUG-002](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-002-after-a-reset-of-the-bridge-alone-an-old-response-can-be-returned-as-the-data-of-a-new-read) | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | impl_review | 2026-12-26 | Pending | - | - | Open | - |
+| [BUG-002](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-002-after-a-reset-of-the-bridge-alone-an-old-response-can-be-returned-as-the-data-of-a-new-read) | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | impl_review | 2026-12-26 | Update document | Nguyen Quan | 2026-12-26 | Closed | The specification (REQ-RESET-003, section 7.3, DEP-006, ASM-004, TEST-013, new DEC-026), the README and the verification guide now state the limit: the common reset is mandatory, and a reset of the bridge alone needs a drain of the old responses before new traffic. The RTL is not changed. New revision: `spec/AXI2TLUL_Bridge_Design_Specification.md` with DEC-026 of 2026-12-26, on branch `fix/bug-001`. |
 | [BUG-003](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-003-one-write-burst-can-raise-the-axi-error-pulse-several-times-and-adjacent-events-merge) | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | impl_review | 2026-12-26 | Pending | - | - | Open | - |
 | [BUG-004](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-004-the-deepest-path-has-84-logic-levels-and-links-the-read-input-to-the-write-engine) | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | impl_review | 2026-12-26 | Pending | - | - | Open | - |
 | [BUG-005](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-005-the-current-rule-check-reports-two-com-13-errors-and-one-r-100-warning) | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | impl_review | 2026-12-26 | Pending | - | - | Open | - |
@@ -55,7 +55,6 @@ Last update: 2026-12-26 by step `bug_fix`.
 | Bug ID | Title | Severity | Step | Decision | Status |
 |---|---|---|---|---|---|
 | [BUG-013](../bug_report/vlsit_axi2tlul_bridge_spec_review.md#bug-013-no-clock-library-area-or-power-target-tbd-001) | No clock, library, area or power target (TBD-001) | High | spec_review | Pending | Open |
-| [BUG-002](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-002-after-a-reset-of-the-bridge-alone-an-old-response-can-be-returned-as-the-data-of-a-new-read) | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | impl_review | Pending | Open |
 | [BUG-004](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-004-the-deepest-path-has-84-logic-levels-and-links-the-read-input-to-the-write-engine) | The deepest path has 84 logic levels and links the read input to the write engine | Medium | impl_review | Pending | Open |
 | [BUG-006](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-006-the-delivered-lint-file-list-does-not-elaborate) | The delivered lint file list does not elaborate | Medium | impl_review | Pending | Open |
 | [BUG-008](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-008-some-planned-stimulus-is-constant-and-two-reset-checks-cannot-fail) | Some planned stimulus is constant and two reset checks cannot fail | Medium | impl_review | Pending | Open |
@@ -107,5 +106,12 @@ Oldest first; rows are only appended.
 | 2026-12-26 | bug_fix | - | Step run | 0 bug(s), 0 pending, 0 closed; BUG-001: closed, full regression 33 of 33 PASS on 4b14ca5 |
 | 2026-12-26 | bug_fix | BUG-001 | Status | Fixed - awaiting regression -> Closed |
 | 2026-12-26 | bug_fix | BUG-001 | Resolution | Fixed on branch `fix/bug-001`: `instr_type` of a Put is always False in the RTL (arbiter, write engine, top), the specification (REQ-FUNC-008, DEC-025) and the testbench (task `instr_access`, TL-28, REL-13). RTL baseline `592af61`. Run IDs: B1-base to B1-min fail before, A1-base to A1-min pass after. Open: the full regression of 11 configurations with 3 seeds. -> Fixed by commit `4b14ca5` on branch `fix/bug-001`: `instr_type` of a Put is always False in the RTL (arbiter, write engine, top), the specification (REQ-FUNC-008, DEC-025) and the testbench (task `instr_access`, TL-28, REL-13). RTL baseline `592af61`. Run IDs: B1-base to B1-min fail before, A1-base to A1-min pass after. Full regression on commit 4b14ca5: 33 of 33 runs PASS. |
+| 2026-12-26 | bug_fix | - | Step run | 0 bug(s), 0 pending, 0 closed; BUG-002: documents corrected, test added, awaiting commit |
+| 2026-12-26 | bug_fix | BUG-002 | Decision | Pending -> Update document |
+| 2026-12-26 | bug_fix | BUG-002 | Status | Open -> Fixed - awaiting regression |
+| 2026-12-26 | bug_fix | BUG-002 | Resolution | - -> The specification (REQ-RESET-003, section 7.3, DEP-006, ASM-004, TEST-013, new DEC-026), the README and the verification guide now state the limit: the common reset is mandatory, and a reset of the bridge alone needs a drain of the old responses before new traffic. The RTL is not changed. Working tree on branch `fix/bug-001`, not committed yet. |
+| 2026-12-26 | bug_fix | - | Step run | 0 bug(s), 0 pending, 0 closed; BUG-002: closed, specification revised with DEC-026 |
+| 2026-12-26 | bug_fix | BUG-002 | Status | Fixed - awaiting regression -> Closed |
+| 2026-12-26 | bug_fix | BUG-002 | Resolution | The specification (REQ-RESET-003, section 7.3, DEP-006, ASM-004, TEST-013, new DEC-026), the README and the verification guide now state the limit: the common reset is mandatory, and a reset of the bridge alone needs a drain of the old responses before new traffic. The RTL is not changed. Working tree on branch `fix/bug-001`, not committed yet. -> The specification (REQ-RESET-003, section 7.3, DEP-006, ASM-004, TEST-013, new DEC-026), the README and the verification guide now state the limit: the common reset is mandatory, and a reset of the bridge alone needs a drain of the old responses before new traffic. The RTL is not changed. New revision: `spec/AXI2TLUL_Bridge_Design_Specification.md` with DEC-026 of 2026-12-26, on branch `fix/bug-001`. |
 
 <!-- VLSIT_BUG_SUMMARY_END -->

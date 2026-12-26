@@ -23,7 +23,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Bug ID | Title | Severity | Classification | Proposed action | Engineer Confirmation | Status |
 |---|---|---|---|---|---|---|
 | BUG-001 | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | High | Specification defect | Fix RTL | Fix RTL | Closed |
-| BUG-002 | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | Update document | Pending | Open |
+| BUG-002 | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | Update document | Update document | Closed |
 | BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Pending | Open |
 | BUG-004 | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | Need more info | Pending | Open |
 | BUG-005 | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | Fix RTL | Pending | Open |
@@ -42,9 +42,9 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 1 |
 | Medium | 5 |
 | Low | 4 |
-| Pending confirmation | 9 |
-| Engineer confirmed | 1 |
-| Closed | 1 |
+| Pending confirmation | 8 |
+| Engineer confirmed | 2 |
+| Closed | 2 |
 
 ## 3. Bugs
 
@@ -87,24 +87,24 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found on | 2026-12-26 |
 | Level | review |
 | Found by | RTL review, item analysis |
-| Testcase | not applicable |
-| Seed | not applicable |
-| Log | not run |
-| Reproduction | The bridge is reset while the device keeps an outstanding request, and new traffic starts before the old response arrives. |
+| Testcase | TEST-013 (task `bridge_only_reset` of `verification/env/tb_axi2tlul.sv`, assertion REL-22; `+TEST=stale_alias` for the reported case) |
+| Seed | 1 |
+| Log | `bug_fix/BUG-002/stale_alias.txt:3` |
+| Reproduction | Run the compiled testbench with `+SEED=1 +TEST=stale_alias`: two reads are outstanding at the device, only the bridge is reset, a new read is sent, then the device answers the old reads. |
 | Symptom | After reset all slots are free and the lowest one is taken first, so the first new read uses tag 0 again. The late response of the old read with tag 0 finds a pending slot, is accepted as the answer, and its data goes to R with OKAY. The true response arrives later and is an orphan, or matches a third request. A write can get its B response too early in the same way. |
 | Expected | Section 7.3 item 4 and REQ-RESET-003 say that such a response is handled as an orphan. |
 | Root-cause analysis | The lowest free slot is allocated at `rtl/m_vlsit_axi2tlul_rd_rob.sv:178` and the decoder checks only the pending flag at `rtl/m_vlsit_axi2tlul_rd_rob.sv:199`; the wrong claim is at `spec/AXI2TLUL_Bridge_Design_Specification.md:399` |
-| Evidence | `rtl/m_vlsit_axi2tlul_rd_rob.sv:178-183`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:139-144`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:95-103` |
+| Evidence | `rtl/m_vlsit_axi2tlul_rd_rob.sv:178-183`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:139-144`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:95-103`. Simulated on 2026-12-26: the new read gets the data of the old read with all 4 bytes wrong (`bug_fix/BUG-002/stale_alias.txt`). With the drain of DEC-026 the old responses are orphans and the new read is right: REL-22 passes in 11 of 11 configurations, seed 1. |
 | Classification | Specification defect |
-| Confidence | FACT from the code; not simulated |
+| Confidence | FACT: simulated for a read; the early write response follows from the same code and was not simulated |
 | Severity | Medium. Silent wrong read data or an early write response. It cannot happen if the device is reset with the bridge, as section 7.3 item 3 and DEP-006 require. |
 | Proposed action | Update document: State in REQ-RESET-003 and section 7.3 that the orphan rule holds only until the tag is reused and that a common reset is mandatory. If a bridge-only reset is needed, add a drain condition outside the IP before new traffic. Confirm with: Directed test: reset only the bridge with one read outstanding, issue a new read, then deliver the old response. |
 | Conclusion | After a reset of the bridge alone, an old response can be returned as the data of a new read. Proposed: Update document. VI: Nếu chỉ reset bridge mà không reset thiết bị, tag 0 được dùng lại ngay. Response cũ mang tag 0 sẽ được trả cho lệnh đọc mới với OKAY và dữ liệu sai. An toàn khi reset chung như §7.3(3) và DEP-006 yêu cầu. Đề xuất: sửa câu chữ spec thành điều kiện bắt buộc và thêm test. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-26 |
+| Resolution | The specification (REQ-RESET-003, section 7.3, DEP-006, ASM-004, TEST-013, new DEC-026), the README and the verification guide now state the limit: the common reset is mandatory, and a reset of the bridge alone needs a drain of the old responses before new traffic. The RTL is not changed. New revision: `spec/AXI2TLUL_Bridge_Design_Specification.md` with DEC-026 of 2026-12-26, on branch `fix/bug-001`. |
+| Status | Closed |
 
 ### BUG-003 One write burst can raise the AXI error pulse several times, and adjacent events merge
 

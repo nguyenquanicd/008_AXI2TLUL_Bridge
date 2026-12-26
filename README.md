@@ -8,6 +8,8 @@ Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 
 **Update (2026-12-26, BUG-001):** a TL-UL Put now always carries `instr_type` False and AWPROT is ignored, because OpenTitan devices reject a Put marked as an instruction access; ARPROT[2] still sets `instr_type` of a Get. With the fix the regression passes for 11 configurations with 3 seeds each, the 19 waveform scenarios match, and 21 of 21 injected bugs are caught. Bugs: `spec/VLSIT_AXI2TLUL_BRIDGE_BUG_REPORT.md`.
 
+**Integration condition (BUG-002, DEC-026):** reset the AXI Manager, the bridge and the TL-UL device together. After a reset of the bridge alone, send no new AXI request until the device has answered every request from before the reset; otherwise an old response can be returned as the data of a new read.
+
 ## Standard directory structure
 
 ~~~text
@@ -43,6 +45,10 @@ Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 
 **Trạng thái (2026-11-29):** đặc tả (bản nháp v0.1) qua `vlsit_spec_tool.py check`. RTL có 11 file: rule check VLSIT không có cảnh báo, lint Verilator `-Wall` không có cảnh báo ở ba cấu hình. Regression mô phỏng pass 11 cấu hình, mỗi cấu hình 3 seed; 19 waveform scenario khớp hình của đặc tả; bắt được 20 trên 20 lỗi cài vào. Chưa chạy: formal, STA, synthesis, coverage; kiểm tra crossing clock và reset không áp dụng (một clock, một reset). Báo cáo review: `review/axi2tlul_review_2026-11-29.md`.
+
+**Cập nhật (2026-12-26, BUG-001):** lệnh Put trên TL-UL luôn mang `instr_type` False và AWPROT bị bỏ qua, vì thiết bị OpenTitan từ chối lệnh Put được đánh dấu là truy cập lệnh; ARPROT[2] vẫn quyết định `instr_type` của lệnh Get. Sau khi sửa, regression pass 11 cấu hình, mỗi cấu hình 3 seed, 19 waveform scenario khớp và bắt được 21 trên 21 lỗi cài vào. Danh sách lỗi: `spec/VLSIT_AXI2TLUL_BRIDGE_BUG_REPORT.md`.
+
+**Điều kiện tích hợp (BUG-002, DEC-026):** phải reset AXI Manager, bridge và thiết bị TL-UL cùng lúc. Nếu chỉ reset bridge, không gửi lệnh AXI mới cho đến khi thiết bị đã trả lời hết các lệnh có từ trước khi reset; nếu không, response cũ có thể được trả làm dữ liệu của lệnh đọc mới.
 
 ## Cấu trúc thư mục chuẩn
 
@@ -87,3 +93,5 @@ Specification of a high-performance, low-latency bridge from AMBA AXI4 (Subordin
 **Status (2026-11-29):** the specification (v0.1 draft) passes `vlsit_spec_tool.py check`. The RTL has 11 files: the VLSIT rule check passes with no warning, and Verilator `-Wall` lint gives no warning in three configurations. The simulation regression passes for 11 configurations with 3 seeds each, the 19 waveform scenarios match the figures of the specification, and 20 of 20 injected bugs are caught. Not run: formal proof, STA, synthesis, coverage; clock-domain and reset-domain crossing checks do not apply (one clock, one reset). Review report: `review/axi2tlul_review_2026-11-29.md`.
 
 **Update (2026-12-26, BUG-001):** a TL-UL Put now always carries `instr_type` False and AWPROT is ignored, because OpenTitan devices reject a Put marked as an instruction access; ARPROT[2] still sets `instr_type` of a Get. With the fix the regression passes for 11 configurations with 3 seeds each, the 19 waveform scenarios match, and 21 of 21 injected bugs are caught. Bugs: `spec/VLSIT_AXI2TLUL_BRIDGE_BUG_REPORT.md`.
+
+**Integration condition (BUG-002, DEC-026):** reset the AXI Manager, the bridge and the TL-UL device together. After a reset of the bridge alone, send no new AXI request until the device has answered every request from before the reset; otherwise an old response can be returned as the data of a new read.

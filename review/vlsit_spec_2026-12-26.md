@@ -19,8 +19,8 @@
 | Low | 3 |
 | Waivable | 0 |
 | Fixable | 5 |
-| Engineer confirmed | 1 |
-| Pending confirmation | 10 |
+| Engineer confirmed | 2 |
+| Pending confirmation | 9 |
 
 The severity rows count the findings `F-NN` only; each potential bug has its own severity in section 3.
 
@@ -304,7 +304,7 @@ The severity rows count the findings `F-NN` only; each potential bug has its own
 | ID | Severity | Title | Evidence | Proposed verdict | Engineer Confirmation | Engineer | Date | Resolution |
 |---|---|---|---|---|---|---|---|---|
 | PB-01 | High | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | REQ-FUNC-008 (`spec/AXI2TLUL_Bridge_Design_Specification.md:138`) | fix | Fix RTL | Nguyen Quan | 2026-12-26 | Put always carries instr_type False in RTL, specification and testbench; see BUG-001, branch fix/bug-001. |
-| PB-02 | Medium | After a reset of the bridge alone, an old response can be returned as the data of a new read | REQ-RESET-003 (`spec/AXI2TLUL_Bridge_Design_Specification.md:162`), section 7.3 (`spec/AXI2TLUL_Bridge_Design_Specification.md:399`) | fix | Pending |  |  |  |
+| PB-02 | Medium | After a reset of the bridge alone, an old response can be returned as the data of a new read | REQ-RESET-003 (`spec/AXI2TLUL_Bridge_Design_Specification.md:162`), section 7.3 (`spec/AXI2TLUL_Bridge_Design_Specification.md:399`) | fix | Update specification | Nguyen Quan | 2026-12-26 | Reset condition stated in REQ-RESET-003, section 7.3 and DEC-026, directed test REL-22; RTL unchanged; see BUG-002. |
 | PB-03 | Medium | REQ-FUNC-016 orders all write IDs and contradicts the per-ID rule | REQ-FUNC-016 (`spec/AXI2TLUL_Bridge_Design_Specification.md:147`), REQ-FUNC-009 (`spec/AXI2TLUL_Bridge_Design_Specification.md:139`), DEC-015 | fix | Pending |  |  |  |
 | PB-04 | Low | One write burst can raise the AXI error pulse several times, and adjacent events merge | REQ-ERR-006 (`spec/AXI2TLUL_Bridge_Design_Specification.md:171`), section 5.3 (`spec/AXI2TLUL_Bridge_Design_Specification.md:229`) | fix | Pending |  |  |  |
 | PB-05 | Medium | The hard throughput limit cannot be met by long reads in the default configuration | Section 13 (`spec/AXI2TLUL_Bridge_Design_Specification.md:725`), REQ-PERF-003 (`spec/AXI2TLUL_Bridge_Design_Specification.md:174`), REQ-FUNC-020 (`spec/AXI2TLUL_Bridge_Design_Specification.md:151`), ASM-017 (`spec/AXI2TLUL_Bridge_Design_Specification.md:1025`) | fix | Pending |  |  |  |

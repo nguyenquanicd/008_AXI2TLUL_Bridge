@@ -170,6 +170,7 @@ module axi2tlul_checks #(
     defn(73, "REL-14 reset clears all work, outputs idle (REQ-RESET-001, 002)");
     defn(80, "REL-21 status pulses: orphan and bad response never together, no pulse in reset (REQ-ERR-004, 005)");
     defn(79, "REL-20 RDATA is 0 on an SLVERR read beat, device error or illegal burst (REQ-ERR-001, DEC-022)");
+    defn(81, "REL-22 bridge-only reset with drain: orphans, right data (DEC-026)");
     defn(75, "REL-16 one orphan pulse for one beat presented in the first cycle after reset (REQ-RESET-003)");
     defn(76, "REL-17 bursts of two IDs complete with right data and RID when the device answers in reverse order (REQ-FUNC-009, 010)");
     defn(77, "REL-18 different IDs overtake with two ID contexts, are serialized with one (REQ-FUNC-009, 018, 019)");

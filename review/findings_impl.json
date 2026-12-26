@@ -25,10 +25,10 @@
    "owner": "specification",
    "root_cause": "After a reset of the bridge alone, an old response can be returned as the data of a new read",
    "traced": true,
-   "engineer_confirmation": "Pending",
-   "engineer": "",
-   "date": "",
-   "resolution": ""
+   "engineer_confirmation": "Update document",
+   "engineer": "Nguyen Quan",
+   "date": "2026-12-26",
+   "resolution": "Reset condition stated in REQ-RESET-003, section 7.3 and DEC-026, directed test REL-22; RTL unchanged; see BUG-002."
   },
   {
    "id": "PB-03",

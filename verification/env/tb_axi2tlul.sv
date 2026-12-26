@@ -848,6 +848,39 @@ module tb_axi2tlul;
     end
   endtask
 
+  // reset of the bridge alone while the device still owes two read responses (REQ-RESET-003, DEC-026). drain = 1: no
+  // new request until both old responses came back: each one is an orphan, and the next read gets its own data.
+  // drain = 0 (only with +TEST=stale_alias): a new read is sent first and takes tag 0 again, so the old response
+  // answers it. This is the documented limit that makes the common reset or the drain necessary.
+  task bridge_only_reset(input drain);
+    integer k, orph, r_early;
+    begin
+      dm_n = 0; dm_mask = 0; dm_first = -1; dm_bad = 0; dm_req = 0;
+      dev_pause = 1; dev_rev = 0; mask_tl_resp = 1;
+      @(posedge clk); rd1(0, 20'h600); rd1(0, 20'h640);
+      idle_wait(12);
+      do_reset(3); idle_wait(4);
+      dm_addr[0] = 20'h700; dm_on = 1;
+      if (!drain) begin rd1(0, dm_addr[0]); idle_wait(8); end
+      orph = 0; r_early = 0;
+      dev_pause = 0;
+      for (k = 0; k < 40; k = k + 1) begin
+        @(posedge clk);
+        if (evt_orphan) orph = orph + 1;
+        if (rvalid) r_early = r_early + 1;
+      end
+      if (drain) begin
+        rd1(0, dm_addr[0]); idle_wait(20);
+        chk_i.chk(81, 1'b1, (orph == 2) && (r_early == 0) && (dm_n == 1) && (dm_bad == 0));
+        if (!((orph == 2) && (r_early == 0) && (dm_n == 1) && (dm_bad == 0)))
+          $display("  bridge-only reset: orphans %0d (expected 2), early R beats %0d, R beats %0d, bad %0d", orph, r_early, dm_n, dm_bad);
+      end else
+        $display("STALE-ALIAS: R beats %0d, wrong bytes %0d, orphan pulses %0d (new read answered by the old response: %0s)",
+                 dm_n, dm_bad, orph, (dm_n == 1 && dm_bad > 0) ? "yes" : "no");
+      dm_on = 0; mask_tl_resp = 0; idle_wait(6);
+    end
+  endtask
+
   // arbitration order of simultaneous read and write requests (REQ-FUNC-013, REQ-FUNC-014)
   task arb_order;
     integer k, n, ok;
@@ -1024,6 +1057,11 @@ module tb_axi2tlul;
       rst_n <= 1;
       repeat (6) @(posedge clk);
       // reset values and the first cycles after the release are checked by the assertions
+      if (test_name == "stale_alias") begin
+        kn_ideal = 1; kn_dmx = 0; kn_reorder = 0; rb_free = 1;
+        bridge_only_reset(1'b0);
+        $finish;
+      end
       // phase 1: latency and continuity with ideal handshakes (REQ-PERF-001..003, 005)
       kn_ideal = 1; kn_dmx = 0; kn_reorder = 0; rb_free = 1;
       single_read(1, 20'h100, 0); idle_wait(6);
@@ -1041,6 +1079,7 @@ module tb_axi2tlul;
       id_overtake; idle_wait(6);
       ctx_exhaust; idle_wait(6);
       cycle1_beat; idle_wait(6);
+      bridge_only_reset(1'b1); idle_wait(6);
       kn_ideal = 0; rb_free = 0;
       // phase 4: random batches
       kn_reorder = 1; kn_dmx = 4; kn_bpr = 3; kn_illegal = 0; kn_err = 0; kn_wlast = 0; kn_ids = 6;
