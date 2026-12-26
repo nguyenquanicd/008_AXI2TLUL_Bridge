@@ -16,8 +16,8 @@ Last update: 2026-12-26 by step `bug_fix`.
 | High | 2 |
 | Medium | 9 |
 | Low | 6 |
-| Pending confirmation | 15 |
-| Engineer confirmed | 2 |
+| Pending confirmation | 14 |
+| Engineer confirmed | 3 |
 | Closed | 2 |
 | Open | 15 |
 
@@ -26,7 +26,7 @@ Last update: 2026-12-26 by step `bug_fix`.
 | Step | Report | Last run | Bugs | Open | Pending | Closed |
 |---|---|---|---|---|---|---|
 | spec_review | [vlsit_axi2tlul_bridge_spec_review.md](../bug_report/vlsit_axi2tlul_bridge_spec_review.md) | 2026-12-26 | 7 | 7 | 7 | 0 |
-| impl_review | [vlsit_axi2tlul_bridge_impl_review.md](../bug_report/vlsit_axi2tlul_bridge_impl_review.md) | 2026-12-26 | 10 | 8 | 8 | 2 |
+| impl_review | [vlsit_axi2tlul_bridge_impl_review.md](../bug_report/vlsit_axi2tlul_bridge_impl_review.md) | 2026-12-26 | 10 | 8 | 7 | 2 |
 
 ## 3. All bugs
 
@@ -34,7 +34,7 @@ Last update: 2026-12-26 by step `bug_fix`.
 |---|---|---|---|---|---|---|---|---|---|---|
 | [BUG-001](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-001-a-write-with-awprot2--1-is-sent-as-an-instruction-access-and-is-rejected-by-opentitan-devices) | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | High | Specification defect | impl_review | 2026-12-26 | Fix RTL | Nguyen Quan | 2026-12-26 | Closed | Fixed by commit `4b14ca5` on branch `fix/bug-001`: `instr_type` of a Put is always False in the RTL (arbiter, write engine, top), the specification (REQ-FUNC-008, DEC-025) and the testbench (task `instr_access`, TL-28, REL-13). RTL baseline `592af61`. Run IDs: B1-base to B1-min fail before, A1-base to A1-min pass after. Full regression on commit 4b14ca5: 33 of 33 runs PASS. |
 | [BUG-002](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-002-after-a-reset-of-the-bridge-alone-an-old-response-can-be-returned-as-the-data-of-a-new-read) | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | impl_review | 2026-12-26 | Update document | Nguyen Quan | 2026-12-26 | Closed | The specification (REQ-RESET-003, section 7.3, DEP-006, ASM-004, TEST-013, new DEC-026), the README and the verification guide now state the limit: the common reset is mandatory, and a reset of the bridge alone needs a drain of the old responses before new traffic. The RTL is not changed. New revision: `spec/AXI2TLUL_Bridge_Design_Specification.md` with DEC-026 of 2026-12-26, on branch `fix/bug-001`. |
-| [BUG-003](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-003-one-write-burst-can-raise-the-axi-error-pulse-several-times-and-adjacent-events-merge) | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | impl_review | 2026-12-26 | Pending | - | - | Open | - |
+| [BUG-003](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-003-one-write-burst-can-raise-the-axi-error-pulse-several-times-and-adjacent-events-merge) | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | impl_review | 2026-12-26 | Fix RTL | Nguyen Quan | 2026-12-26 | Fixed - awaiting regression | The write engine reports a faulty burst once: at the illegal AW beat, or at the first wrong WLAST of a legal burst. New flop `reg_wlast_err` in `rtl/m_vlsit_axi2tlul_wr_req.sv`. Specification: REQ-ERR-006, sections 5.3, 6.3, 6.4, ERR-006, TEST-017, new DEC-027. Events of two different bursts can still be in consecutive cycles; DEC-027 tells the integrator to count cycles. The same change removes one of the two COM-13 findings of BUG-005. Run IDs: B1-base to B1-wide fail before, A1-base to A1-wide pass after. Open: the full regression of 11 configurations with 3 seeds. |
 | [BUG-004](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-004-the-deepest-path-has-84-logic-levels-and-links-the-read-input-to-the-write-engine) | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | impl_review | 2026-12-26 | Pending | - | - | Open | - |
 | [BUG-005](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-005-the-current-rule-check-reports-two-com-13-errors-and-one-r-100-warning) | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | impl_review | 2026-12-26 | Pending | - | - | Open | - |
 | [BUG-006](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-006-the-delivered-lint-file-list-does-not-elaborate) | The delivered lint file list does not elaborate | Medium | Tool or flow issue | impl_review | 2026-12-26 | Pending | - | - | Open | - |
@@ -63,7 +63,7 @@ Last update: 2026-12-26 by step `bug_fix`.
 | [BUG-012](../bug_report/vlsit_axi2tlul_bridge_spec_review.md#bug-012-the-hard-throughput-limit-cannot-be-met-by-long-reads-in-the-default-configuration) | The hard throughput limit cannot be met by long reads in the default configuration | Medium | spec_review | Pending | Open |
 | [BUG-014](../bug_report/vlsit_axi2tlul_bridge_spec_review.md#bug-014-feat-009-suggests-that-a-lock-works-but-an-exclusive-access-never-succeeds) | FEAT-009 suggests that a lock works, but an exclusive access never succeeds | Medium | spec_review | Pending | Open |
 | [BUG-015](../bug_report/vlsit_axi2tlul_bridge_spec_review.md#bug-015-the-timing-budgets-of-section-17-and-the-sdc-contradict-each-other) | The timing budgets of section 17 and the SDC contradict each other | Medium | spec_review | Pending | Open |
-| [BUG-003](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-003-one-write-burst-can-raise-the-axi-error-pulse-several-times-and-adjacent-events-merge) | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | impl_review | Pending | Open |
+| [BUG-003](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-003-one-write-burst-can-raise-the-axi-error-pulse-several-times-and-adjacent-events-merge) | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | impl_review | Fix RTL | Fixed - awaiting regression |
 | [BUG-005](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-005-the-current-rule-check-reports-two-com-13-errors-and-one-r-100-warning) | The current rule check reports two COM-13 errors and one R-100 warning | Low | impl_review | Pending | Open |
 | [BUG-007](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-007-illegal-parameter-values-are-not-rejected) | Illegal parameter values are not rejected | Low | impl_review | Pending | Open |
 | [BUG-010](../bug_report/vlsit_axi2tlul_bridge_impl_review.md#bug-010-the-guide-and-the-makefile-are-out-of-date) | The guide and the Makefile are out of date | Low | impl_review | Pending | Open |
@@ -113,5 +113,9 @@ Oldest first; rows are only appended.
 | 2026-12-26 | bug_fix | - | Step run | 0 bug(s), 0 pending, 0 closed; BUG-002: closed, specification revised with DEC-026 |
 | 2026-12-26 | bug_fix | BUG-002 | Status | Fixed - awaiting regression -> Closed |
 | 2026-12-26 | bug_fix | BUG-002 | Resolution | The specification (REQ-RESET-003, section 7.3, DEP-006, ASM-004, TEST-013, new DEC-026), the README and the verification guide now state the limit: the common reset is mandatory, and a reset of the bridge alone needs a drain of the old responses before new traffic. The RTL is not changed. Working tree on branch `fix/bug-001`, not committed yet. -> The specification (REQ-RESET-003, section 7.3, DEP-006, ASM-004, TEST-013, new DEC-026), the README and the verification guide now state the limit: the common reset is mandatory, and a reset of the bridge alone needs a drain of the old responses before new traffic. The RTL is not changed. New revision: `spec/AXI2TLUL_Bridge_Design_Specification.md` with DEC-026 of 2026-12-26, on branch `fix/bug-001`. |
+| 2026-12-26 | bug_fix | - | Step run | 0 bug(s), 0 pending, 0 closed; BUG-003: fixed, awaiting commit and regression |
+| 2026-12-26 | bug_fix | BUG-003 | Decision | Pending -> Fix RTL |
+| 2026-12-26 | bug_fix | BUG-003 | Status | Open -> Fixed - awaiting regression |
+| 2026-12-26 | bug_fix | BUG-003 | Resolution | - -> The write engine reports a faulty burst once: at the illegal AW beat, or at the first wrong WLAST of a legal burst. New flop `reg_wlast_err` in `rtl/m_vlsit_axi2tlul_wr_req.sv`. Specification: REQ-ERR-006, sections 5.3, 6.3, 6.4, ERR-006, TEST-017, new DEC-027. Events of two different bursts can still be in consecutive cycles; DEC-027 tells the integrator to count cycles. The same change removes one of the two COM-13 findings of BUG-005. Run IDs: B1-base to B1-wide fail before, A1-base to A1-wide pass after. Open: the full regression of 11 configurations with 3 seeds. |
 
 <!-- VLSIT_BUG_SUMMARY_END -->

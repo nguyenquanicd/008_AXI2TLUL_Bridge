@@ -1,0 +1,28 @@
+== rtl\m_vlsit_axi2tlul_evt.sv (4)
+  22: input  wire  i_axi_err_rd,
+  23: input  wire  i_axi_err_wr,
+  54: reg_axi_err_rd <= i_axi_err_rd;
+  55: reg_axi_err_wr <= i_axi_err_wr;
+== rtl\m_vlsit_axi2tlul_rd_req.sv (4)
+  136: logic                     w_evt;
+  260: w_evt        = 1'b0;
+  267: w_evt    = 1'b1;
+  304: assign o_evt_axi_err = w_evt;
+== rtl\m_vlsit_axi2tlul_rsp_dec.sv (4)
+  60: output logic                      o_orphan,
+  61: output logic                      o_bad
+  108: assign o_orphan      = w_beat & (w_tag_bad | w_slot_orphan);
+  109: assign o_bad         = w_beat & ~w_tag_bad & ~w_slot_orphan & w_op_bad;
+== rtl\m_vlsit_axi2tlul_top.sv (4)
+  411: .o_orphan        (w_evt_orphan),
+  412: .o_bad           (w_evt_bad)
+  499: .i_axi_err_rd      (w_evt_axi_err_rd),
+  500: .i_axi_err_wr      (w_evt_axi_err_wr),
+== rtl\m_vlsit_axi2tlul_wr_req.sv (6)
+  136: logic                     w_evt;
+  273: w_evt       = 1'b0;
+  279: w_evt    = 1'b1;
+  302: if (w_w_pop & (w_w_last != w_cur_last))
+  303: w_evt = 1'b1;
+  321: assign o_evt_axi_err = w_evt;
+RESULT: 22 hits in 11 files

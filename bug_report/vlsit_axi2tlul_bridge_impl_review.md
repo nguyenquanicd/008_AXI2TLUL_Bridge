@@ -24,7 +24,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 |---|---|---|---|---|---|---|
 | BUG-001 | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | High | Specification defect | Fix RTL | Fix RTL | Closed |
 | BUG-002 | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | Update document | Update document | Closed |
-| BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Pending | Open |
+| BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
 | BUG-004 | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | Need more info | Pending | Open |
 | BUG-005 | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | Fix RTL | Pending | Open |
 | BUG-006 | The delivered lint file list does not elaborate | Medium | Tool or flow issue | Fix setup | Pending | Open |
@@ -42,8 +42,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 1 |
 | Medium | 5 |
 | Low | 4 |
-| Pending confirmation | 8 |
-| Engineer confirmed | 2 |
+| Pending confirmation | 7 |
+| Engineer confirmed | 3 |
 | Closed | 2 |
 
 ## 3. Bugs
@@ -116,24 +116,24 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found on | 2026-12-26 |
 | Level | review |
 | Found by | RTL review, item analysis |
-| Testcase | not applicable |
-| Seed | not applicable |
-| Log | not run |
-| Reproduction | WLAST comes early in a burst of several beats, or an illegal write burst also has wrong WLAST values. |
+| Testcase | TEST-017 (task `wlast_events` of `verification/env/tb_axi2tlul.sv`, assertions REL-23 and REL-07) |
+| Seed | 1 |
+| Log | `bug_fix/BUG-003/before_base_seed1.txt:3` (first failure); run IDs in `bug_fix/BUG-003/runs.json` |
+| Reproduction | `python verification/tests/vlsit_run_sim.py regress --seeds 1` with the new testbench on the RTL of commit `50c0f53`: four-beat write bursts with a wrong WLAST on one or more beats, legal and illegal. |
 | Symptom | The event is set on every popped W beat whose WLAST differs from the expected value. An early WLAST gives one event at that beat and one at the real last beat where WLAST is then 0. An illegal burst adds one at the AW beat. Events in consecutive cycles give one output level that lasts several cycles, so a counter sees one or many events depending on how it samples. |
 | Expected | Section 5.3 and REQ-ERR-003: one pulse per illegal burst. REQ-ERR-006 does not state a number. |
 | Root-cause analysis | The compare at `rtl/m_vlsit_axi2tlul_wr_req.sv:311` runs in every state and has no memory of an earlier mismatch |
-| Evidence | `rtl/m_vlsit_axi2tlul_wr_req.sv:311-312`, `rtl/m_vlsit_axi2tlul_wr_req.sv:288`, `rtl/m_vlsit_axi2tlul_evt.sv:43-56` |
+| Evidence | `rtl/m_vlsit_axi2tlul_wr_req.sv:302` and `rtl/m_vlsit_axi2tlul_wr_req.sv:279` (lines of commit `50c0f53`). TEST-017, seed 1, in `bug_fix/BUG-003/runs.json`: FAIL on the old RTL with 2, 3 and 5 event cycles for one burst (B1-base, B1-min, B1-wide), PASS on the fixed RTL (A1-base, A1-min, A1-wide). 19 of 19 waveform scenarios match (A2-scen); the injected bugs `wlast_event_repeated` and `illegal_event_lost` are caught (A3-mut, A4-mut); Verilator lint has no warning in four configurations. |
 | Classification | RTL defect |
-| Confidence | FACT from the code; the bench checks only patterns with one mismatch |
+| Confidence | FACT: reproduced in simulation |
 | Severity | Low. Error counters are wrong for a faulty master. Data and responses are not affected. |
 | Proposed action | Fix RTL: Report the first WLAST mismatch of a burst only, and none in state DISC because the illegal AW was already reported. State the number in REQ-ERR-006. Confirm with: Directed test: 4-beat write with WLAST on beat 2, and an illegal 4-beat write without WLAST; count events and cycles. |
 | Conclusion | One write burst can raise the AXI error pulse several times, and adjacent events merge. Proposed: Fix RTL. VI: WLAST sai có thể tạo 2 xung cho một burst, burst không hợp lệ kèm WLAST sai tạo thêm xung, và các sự kiện liền nhau dính lại. Chỉ ảnh hưởng bộ đếm lỗi, không ảnh hưởng dữ liệu. Đề xuất: mỗi burst chỉ báo một lần và ghi rõ trong REQ-ERR-006. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-26 |
+| Resolution | The write engine reports a faulty burst once: at the illegal AW beat, or at the first wrong WLAST of a legal burst. New flop `reg_wlast_err` in `rtl/m_vlsit_axi2tlul_wr_req.sv`. Specification: REQ-ERR-006, sections 5.3, 6.3, 6.4, ERR-006, TEST-017, new DEC-027. Events of two different bursts can still be in consecutive cycles; DEC-027 tells the integrator to count cycles. The same change removes one of the two COM-13 findings of BUG-005. Run IDs: B1-base to B1-wide fail before, A1-base to A1-wide pass after. Open: the full regression of 11 configurations with 3 seeds. |
+| Status | Fixed - awaiting regression |
 
 ### BUG-004 The deepest path has 84 logic levels and links the read input to the write engine
 

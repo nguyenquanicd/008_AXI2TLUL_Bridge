@@ -12,8 +12,8 @@
  *                transfer, else PutPartialData), and the data. The first request is presented in
  *                the same cycle as the AW and W beats (cut-through). W data may be waiting in its
  *                slice before the AW beat arrives. The write data of an illegal burst is dropped
- *                and one error slot is allocated after its last beat. A WLAST that does not match
- *                AWLEN raises a one-cycle event.
+ *                and one error slot is allocated after its last beat. An illegal burst, or a legal
+ *                burst with a WLAST that does not match AWLEN, raises one event of one cycle.
  */
 `timescale 1ns/1ps
 
@@ -134,6 +134,9 @@ module m_vlsit_axi2tlul_wr_req #(
   logic                     w_aw_pop;
   logic                     w_w_pop;
   logic                     w_evt;
+  logic                     reg_wlast_err;
+  logic                     w_wlast_err_nxt;
+  logic                     w_wlast_bad;
 
   // Address of a beat aligned down to the transfer size (the low size bits are cleared).
   function automatic logic [PARA_ADDR_W-1:0] f_align(input logic [PARA_ADDR_W-1:0] addr,
@@ -260,10 +263,14 @@ module m_vlsit_axi2tlul_wr_req #(
   assign w_mask   = w_w_strb & f_mask(w_cur_addr[LPARA_BYTE_W-1:0], w_cur_size, w_cur_first);
   assign w_region = f_region(w_cur_addr[LPARA_BYTE_W-1:0], w_cur_size);
 
+  // WLAST check of the current beat: WLAST has to be 1 on beat AWLEN + 1 and 0 on every other beat.
+  assign w_wlast_bad = (w_w_last != w_cur_last);
+
   // Request, allocation, and pops. IDLE presents the first request of a legal burst when an AW beat
   // and a W beat are present and a slot is available, and takes an illegal burst without a request.
   // BURST presents one request per W beat. DISC drops one W beat per cycle and allocates the error
-  // slot with the last one.
+  // slot with the last one. The event is raised once per faulty burst: at the take of an illegal AW
+  // beat, or at the first beat of a legal burst whose WLAST does not match AWLEN.
   always_comb begin : p_com_out
     w_req_valid = 1'b0;
     w_alloc_en  = 1'b0;
@@ -282,6 +289,7 @@ module m_vlsit_axi2tlul_wr_req #(
             w_alloc_en  = i_w_valid & i_alloc_ok & i_req_gnt;
             w_aw_pop    = i_w_valid & i_alloc_ok & i_req_gnt;
             w_w_pop     = i_w_valid & i_alloc_ok & i_req_gnt;
+            w_evt       = i_w_valid & i_alloc_ok & i_req_gnt & w_wlast_bad;
           end
         end
       end
@@ -289,6 +297,7 @@ module m_vlsit_axi2tlul_wr_req #(
         w_req_valid = i_w_valid & i_alloc_ok;
         w_alloc_en  = i_w_valid & i_alloc_ok & i_req_gnt;
         w_w_pop     = i_w_valid & i_alloc_ok & i_req_gnt;
+        w_evt       = i_w_valid & i_alloc_ok & i_req_gnt & w_wlast_bad & ~reg_wlast_err;
       end
       ENUM_ST_DISC: begin
         w_alloc_gen = 1'b1;
@@ -299,8 +308,6 @@ module m_vlsit_axi2tlul_wr_req #(
         w_req_valid = 1'b0;
       end
     endcase
-    if (w_w_pop & (w_w_last != w_cur_last))
-      w_evt = 1'b1;
   end
 
   // Output mapping of the request, the allocation, the pops, and the status.
@@ -363,6 +370,7 @@ module m_vlsit_axi2tlul_wr_req #(
     w_size_nxt  = reg_size;
     w_burst_nxt = reg_burst;
     w_len_nxt   = reg_len;
+    w_wlast_err_nxt = reg_wlast_err;
     case (reg_fsm_wr_current_state)
       ENUM_ST_IDLE: begin
         if (i_aw_valid & w_illegal) begin
@@ -375,12 +383,14 @@ module m_vlsit_axi2tlul_wr_req #(
           w_size_nxt  = w_aw_size;
           w_burst_nxt = w_aw_burst;
           w_len_nxt   = w_aw_len;
+          w_wlast_err_nxt = w_wlast_bad;
         end
       end
       ENUM_ST_BURST: begin
         if (w_alloc_en & ~w_cur_last) begin
           w_addr_nxt = f_next(reg_addr, reg_size, reg_burst, reg_len);
           w_left_nxt = reg_left - 8'(LPARA_ONE);
+          w_wlast_err_nxt = reg_wlast_err | w_wlast_bad;
         end
       end
       ENUM_ST_DISC: begin
@@ -402,6 +412,7 @@ module m_vlsit_axi2tlul_wr_req #(
     reg_size  <= w_size_nxt;
     reg_burst <= w_burst_nxt;
     reg_len   <= w_len_nxt;
+    reg_wlast_err <= w_wlast_err_nxt;
   end
 
 endmodule

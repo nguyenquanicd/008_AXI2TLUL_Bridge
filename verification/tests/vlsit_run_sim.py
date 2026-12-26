@@ -353,6 +353,7 @@ MUTANTS = [
     ('beat_not_gated', 'm_vlsit_axi2tlul_rsp_dec.sv', "assign w_beat = i_tl_d_valid & reg_ready;", "assign w_beat = i_tl_d_valid;"),
     ('orphan_not_reported', 'm_vlsit_axi2tlul_rsp_dec.sv', "assign o_orphan      = w_beat & (w_tag_bad | w_slot_orphan);", "assign o_orphan      = 1'b0;"),
     ('evt_rd_wr_merged', 'm_vlsit_axi2tlul_evt.sv', "reg_axi_err_wr <= i_axi_err_wr;", "reg_axi_err_wr <= i_axi_err_wr | i_axi_err_rd;"),
+    ('wlast_event_repeated', 'm_vlsit_axi2tlul_wr_req.sv', " & ~reg_wlast_err", ""),
     ('illegal_event_lost', 'm_vlsit_axi2tlul_wr_req.sv', "            w_aw_pop = 1'b1;\n            w_evt    = 1'b1;", "            w_aw_pop = 1'b1;"),
 ]
 

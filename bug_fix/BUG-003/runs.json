@@ -1,0 +1,77 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "B1-base",
+      "test": "TEST-017",
+      "config": "base",
+      "seed": "1",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "A1-base",
+      "test": "TEST-017",
+      "config": "base",
+      "seed": "1",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "B1-min",
+      "test": "TEST-017",
+      "config": "min",
+      "seed": "1",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "A1-min",
+      "test": "TEST-017",
+      "config": "min",
+      "seed": "1",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "B1-wide",
+      "test": "TEST-017",
+      "config": "wide",
+      "seed": "1",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "A1-wide",
+      "test": "TEST-017",
+      "config": "wide",
+      "seed": "1",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "A2-scen",
+      "test": "SCENARIOS",
+      "config": "base",
+      "seed": "0",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "A3-mut",
+      "test": "MUTANT-wlast_event_repeated",
+      "config": "base",
+      "seed": "5",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "A4-mut",
+      "test": "MUTANT-illegal_event_lost",
+      "config": "base",
+      "seed": "5",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

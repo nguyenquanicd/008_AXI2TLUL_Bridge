@@ -277,7 +277,8 @@ module tb_axi2tlul;
       gap = (gap_ok && !kn_ideal && ($urandom(seed) % 3 == 0)) ? ($urandom(seed) % 3) : 0;
       repeat (gap) @(posedge clk);
       lastv = (k == w_len[n]);
-      if (w_wlbad[n]) lastv = (n % 2 == 0) ? ((k == w_len[n]) || (k == w_len[n] - 1)) : (k == w_len[n] - 1 && 0);
+      // wrong WLAST: early and on the last beat, missing, or early only (two wrong beats)
+      if (w_wlbad[n]) lastv = (n % 3 == 0) ? (k >= w_len[n] - 1) : (n % 3 == 1) ? 1'b0 : (k == w_len[n] - 1);
       wvalid <= 1; wdata <= wd[n*MAXB + k]; wstrb <= ws[n*MAXB + k]; wlast <= lastv;
       @(posedge clk);
       while (!wready) @(posedge clk);
@@ -482,7 +483,6 @@ module tb_axi2tlul;
         if (r_ill[i]) ill_cnt = ill_cnt + 1;
         if (w_ill[i]) ill_cnt = ill_cnt + 1;
         if (w_wlbad[i] && !w_ill[i]) wl_cnt_exp = wl_cnt_exp + 1;
-        if (w_wlbad[i] && w_ill[i]) wl_cnt_exp = wl_cnt_exp + 1;
       end
       mask_axi_illegal = kn_illegal; mask_wlast = kn_wlast;
       mon_en = 1;
@@ -941,6 +941,50 @@ module tb_axi2tlul;
     end
   endtask
 
+  // one write burst of four beats with the given WLAST pattern (bit k = WLAST of beat k): cycles of o_evt_axi_err_wr
+  // and the B response are compared with the expected values (REQ-ERR-003, REQ-ERR-006, DEC-027)
+  task wlast_burst(input [1:0] burst, input [3:0] lasts, input integer exp_evt, input [1:0] exp_resp);
+    integer k, c, ev, nb;
+    reg resp_ok;
+    begin
+      ev = 0; nb = 0; resp_ok = 1;
+      fork
+        begin
+          @(posedge clk); awvalid <= 1; awid <= 1; awaddr <= 20'h80500; awlen <= 3; awsize <= 2; awburst <= burst; awprot <= 0;
+          @(posedge clk); while (!awready) @(posedge clk);
+          awvalid <= 0;
+          for (k = 0; k < 4; k = k + 1) begin
+            wvalid <= 1; wdata <= k; wstrb <= '0; wlast <= lasts[k];
+            @(posedge clk); while (!wready) @(posedge clk);
+          end
+          wvalid <= 0; wlast <= 0;
+        end
+        for (c = 0; c < 50; c = c + 1) begin
+          @(posedge clk);
+          if (evt_axi_err_wr) ev = ev + 1;
+          if (bvalid && bready) begin nb = nb + 1; if (bresp !== exp_resp) resp_ok = 0; end
+        end
+      join
+      chk_i.chk(82, 1'b1, (ev == exp_evt) && (nb == 1) && resp_ok);
+      if (!((ev == exp_evt) && (nb == 1) && resp_ok))
+        $display("  WLAST pattern %b, burst type %0d: %0d event cycles (expected %0d), %0d B responses", lasts, burst, ev, exp_evt, nb);
+    end
+  endtask
+  task wlast_events;
+    begin
+      mask_wlast = 1; mask_axi_illegal = 1;
+      wlast_burst(2'd1, 4'b0010, 1, 2'b00);   // early WLAST, none on the last beat
+      wlast_burst(2'd1, 4'b1000, 0, 2'b00);   // correct burst after a faulty one
+      wlast_burst(2'd1, 4'b1111, 1, 2'b00);   // three wrong beats in a row
+      wlast_burst(2'd1, 4'b0000, 1, 2'b00);   // WLAST missing
+      wlast_burst(2'd3, 4'b0000, 1, 2'b10);   // illegal burst with WLAST missing
+      wlast_burst(2'd3, 4'b0111, 1, 2'b10);   // illegal burst with four wrong beats
+      wlast_burst(2'd1, 4'b1000, 0, 2'b00);
+      chk_i.clear_trackers;
+      mask_wlast = 0; mask_axi_illegal = 0;
+    end
+  endtask
+
   // reset in the middle of traffic, then a short batch to prove normal operation (REQ-RESET-001..003)
   task reset_in_traffic;
     integer k, orph0, drained;
@@ -1080,6 +1124,7 @@ module tb_axi2tlul;
       ctx_exhaust; idle_wait(6);
       cycle1_beat; idle_wait(6);
       bridge_only_reset(1'b1); idle_wait(6);
+      wlast_events; idle_wait(6);
       kn_ideal = 0; rb_free = 0;
       // phase 4: random batches
       kn_reorder = 1; kn_dmx = 4; kn_bpr = 3; kn_illegal = 0; kn_err = 0; kn_wlast = 0; kn_ids = 6;

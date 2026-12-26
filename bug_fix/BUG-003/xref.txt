@@ -1,0 +1,46 @@
+== w_evt: assign 5, decl 2, read 2
+  m_vlsit_axi2tlul_rd_req.sv:136  decl    -                        logic                     w_evt;
+  m_vlsit_axi2tlul_rd_req.sv:260  assign  p_com_out                w_evt        = 1'b0;
+  m_vlsit_axi2tlul_rd_req.sv:267  assign  p_com_out                w_evt    = 1'b1;
+  m_vlsit_axi2tlul_rd_req.sv:304  read    assign                   assign o_evt_axi_err = w_evt;
+  m_vlsit_axi2tlul_wr_req.sv:136  decl    -                        logic                     w_evt;
+  m_vlsit_axi2tlul_wr_req.sv:273  assign  p_com_out                w_evt       = 1'b0;
+  m_vlsit_axi2tlul_wr_req.sv:279  assign  p_com_out                w_evt    = 1'b1;
+  m_vlsit_axi2tlul_wr_req.sv:303  assign  p_com_out                w_evt = 1'b1;
+  m_vlsit_axi2tlul_wr_req.sv:321  read    assign                   assign o_evt_axi_err = w_evt;
+== o_evt_axi_err: assign 2, decl 2
+  m_vlsit_axi2tlul_rd_req.sv:83  decl    -                        output logic                     o_evt_axi_err
+  m_vlsit_axi2tlul_rd_req.sv:304  assign  assign                   assign o_evt_axi_err = w_evt;
+  m_vlsit_axi2tlul_wr_req.sv:85  decl    -                        output logic                     o_evt_axi_err
+  m_vlsit_axi2tlul_wr_req.sv:321  assign  assign                   assign o_evt_axi_err = w_evt;
+== w_w_last: assign 1, decl 1, read 1
+  m_vlsit_axi2tlul_wr_req.sv:118  decl    -                        logic                     w_w_last;
+  m_vlsit_axi2tlul_wr_req.sv:219  assign  assign                   assign w_w_last   = i_w_data[PARA_DATA_W + LPARA_STRB_W];
+  m_vlsit_axi2tlul_wr_req.sv:302  read    p_com_out                if (w_w_pop & (w_w_last != w_cur_last))
+== w_cur_last: assign 2, decl 2, read 14
+  m_vlsit_axi2tlul_rd_req.sv:130  decl    -                        logic                     w_cur_last;
+  m_vlsit_axi2tlul_rd_req.sv:247  assign  p_com_cur                w_cur_last = (w_cur_left == 8'd0);
+  m_vlsit_axi2tlul_rd_req.sv:300  read    assign                   assign o_alloc_last = w_cur_last;
+  m_vlsit_axi2tlul_rd_req.sv:322  read    p_com_fsm_nxt            else if (w_alloc_en & ~w_cur_last)
+  m_vlsit_axi2tlul_rd_req.sv:326  read    p_com_fsm_nxt            if (w_alloc_en & w_cur_last)
+  m_vlsit_axi2tlul_rd_req.sv:330  read    p_com_fsm_nxt            if (w_alloc_en & w_cur_last)
+  m_vlsit_axi2tlul_rd_req.sv:356  read    p_com_regs               end else if (w_alloc_en & ~w_cur_last) begin
+  m_vlsit_axi2tlul_rd_req.sv:367  read    p_com_regs               if (w_alloc_en & ~w_cur_last) begin
+  m_vlsit_axi2tlul_wr_req.sv:128  decl    -                        logic                     w_cur_last;
+  m_vlsit_axi2tlul_wr_req.sv:255  assign  p_com_cur                w_cur_last = (w_cur_left == 8'd0);
+  m_vlsit_axi2tlul_wr_req.sv:295  read    p_com_out                w_w_pop     = i_w_valid & (~w_cur_last | i_alloc_ok);
+  m_vlsit_axi2tlul_wr_req.sv:296  read    p_com_out                w_alloc_en  = i_w_valid & w_cur_last & i_alloc_ok;
+  m_vlsit_axi2tlul_wr_req.sv:302  read    p_com_out                if (w_w_pop & (w_w_last != w_cur_last))
+  m_vlsit_axi2tlul_wr_req.sv:318  read    assign                   assign o_alloc_last  = w_cur_last;
+  m_vlsit_axi2tlul_wr_req.sv:340  read    p_com_fsm_nxt            else if (w_alloc_en & ~w_cur_last)
+  m_vlsit_axi2tlul_wr_req.sv:344  read    p_com_fsm_nxt            if (w_alloc_en & w_cur_last)
+  m_vlsit_axi2tlul_wr_req.sv:371  read    p_com_regs               end else if (w_alloc_en & ~w_cur_last) begin
+  m_vlsit_axi2tlul_wr_req.sv:381  read    p_com_regs               if (w_alloc_en & ~w_cur_last) begin
+== w_evt_axi_err_wr: connect 2, decl 1
+  m_vlsit_axi2tlul_top.sv:245  decl    -                        logic                       w_evt_axi_err_wr;
+  m_vlsit_axi2tlul_top.sv:347  connect -                        .o_evt_axi_err  (w_evt_axi_err_wr)
+  m_vlsit_axi2tlul_top.sv:500  connect -                        .i_axi_err_wr      (w_evt_axi_err_wr),
+  NOTE: no assignment found; w_evt_axi_err_wr is an input or driven elsewhere
+== parameter branches in m_vlsit_axi2tlul_arb.sv: lines 175, 193, 194, 196
+== parameter branches in m_vlsit_axi2tlul_store.sv: lines 46
+RESULT: 37 references in 11 files

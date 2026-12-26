@@ -19,8 +19,8 @@
 | Low | 3 |
 | Waivable | 0 |
 | Fixable | 7 |
-| Engineer confirmed | 2 |
-| Pending confirmation | 8 |
+| Engineer confirmed | 3 |
+| Pending confirmation | 7 |
 
 The severity rows count the findings `F-NN` only; each potential bug has its own severity in section 3.
 
@@ -352,7 +352,7 @@ w_wr_user[LPARA_USER_LOW_W-1:0] = {LPARA_MUBI_FALSE[3:0],
 |---|---|---|---|---|---|---|---|---|
 | PB-01 | High | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | `rtl/m_vlsit_axi2tlul_arb.sv:160`, `rtl/m_vlsit_axi2tlul_wr_req.sv:223`, `rtl/m_vlsit_axi2tlul_wr_req.sv:324` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | Put always carries instr_type False in RTL, specification and testbench; see BUG-001, branch fix/bug-001. |
 | PB-02 | Medium | After a reset of the bridge alone, an old response can be returned as the data of a new read | `rtl/m_vlsit_axi2tlul_rd_rob.sv:178-183`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:139-144`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:95-103` | fix | Update document | Nguyen Quan | 2026-12-26 | Reset condition stated in REQ-RESET-003, section 7.3 and DEC-026, directed test REL-22; RTL unchanged; see BUG-002. |
-| PB-03 | Low | One write burst can raise the AXI error pulse several times, and adjacent events merge | `rtl/m_vlsit_axi2tlul_wr_req.sv:311-312`, `rtl/m_vlsit_axi2tlul_wr_req.sv:288`, `rtl/m_vlsit_axi2tlul_evt.sv:43-56` | fix | Pending |  |  |  |
+| PB-03 | Low | One write burst can raise the AXI error pulse several times, and adjacent events merge | `rtl/m_vlsit_axi2tlul_wr_req.sv:311-312`, `rtl/m_vlsit_axi2tlul_wr_req.sv:288`, `rtl/m_vlsit_axi2tlul_evt.sv:43-56` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | One o_evt_axi_err_wr pulse per faulty write burst in RTL, specification (DEC-027) and testbench; see BUG-003. |
 | F-01 | Medium | The deepest path has 84 logic levels and links the read input to the write engine | `rtl/m_vlsit_axi2tlul_skid.sv:57`, `rtl/m_vlsit_axi2tlul_rd_req.sv:219-228`, `rtl/m_vlsit_axi2tlul_arb.sv:182-183`, `rtl/m_vlsit_axi2tlul_wr_req.sv:290-293` | fix | Pending |  |  |  |
 | F-02 | Low | The current rule check reports two COM-13 errors and one R-100 warning | `rtl/m_vlsit_axi2tlul_wr_req.sv:311`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:179`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:112` | fix | Pending |  |  |  |
 | F-03 | Medium | The delivered lint file list does not elaborate | `lint/filelist_lint.f:4-13` | fix | Pending |  |  |  |

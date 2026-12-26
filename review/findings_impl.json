@@ -39,10 +39,10 @@
    "owner": "RTL",
    "root_cause": "One write burst can raise the AXI error pulse several times, and adjacent events merge",
    "traced": true,
-   "engineer_confirmation": "Pending",
-   "engineer": "",
-   "date": "",
-   "resolution": ""
+   "engineer_confirmation": "Fix RTL",
+   "engineer": "Nguyen Quan",
+   "date": "2026-12-26",
+   "resolution": "One o_evt_axi_err_wr pulse per faulty write burst in RTL, specification (DEC-027) and testbench; see BUG-003."
   },
   {
    "id": "F-01",
