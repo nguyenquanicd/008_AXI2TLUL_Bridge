@@ -1,0 +1,116 @@
+{
+ "ip": "m_vlsit_axi2tlul_top",
+ "reviewed_spec": "spec/AXI2TLUL_Bridge_Design_Specification.md",
+ "date": "2026-12-26",
+ "areas": [
+  {
+   "id": "application_fit",
+   "weight": 1,
+   "score": 4,
+   "justification": "Clear use and neighbours; the lock example is misleading"
+  },
+  {
+   "id": "features",
+   "weight": 1,
+   "score": 4,
+   "justification": "Complete for a TL-UL bridge"
+  },
+  {
+   "id": "functions",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "Precise, except the contradiction in REQ-FUNC-016"
+  },
+  {
+   "id": "interfaces",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "Complete port and handshake rules; instr_type on Put is wrong for OpenTitan"
+  },
+  {
+   "id": "clock_reset_cdc",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "Simple; the late-response promise is unsafe"
+  },
+  {
+   "id": "parameters",
+   "weight": 1,
+   "score": 4,
+   "justification": "Ranges and derived widths complete; no guard required"
+  },
+  {
+   "id": "data_representation",
+   "weight": 0.5,
+   "score": 5,
+   "justification": "Lanes, alignment and tags fully defined"
+  },
+  {
+   "id": "asic_feasibility",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "Structure defined; the cut-through path is long"
+  },
+  {
+   "id": "sdc_timing",
+   "weight": 1.5,
+   "score": 2,
+   "justification": "No period and contradictory budgets"
+  },
+  {
+   "id": "area_power",
+   "weight": 1,
+   "score": 1,
+   "justification": "All targets are TBD-001"
+  },
+  {
+   "id": "performance",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "Numbers are given; the throughput limit contradicts the reservation rule"
+  },
+  {
+   "id": "software_ease",
+   "weight": 1,
+   "score": 4,
+   "justification": "No software duty; pulses need an SoC counter"
+  },
+  {
+   "id": "dft",
+   "weight": 1,
+   "score": 4,
+   "justification": "Scan rule stated; memory test left to the SoC"
+  },
+  {
+   "id": "security_ras",
+   "weight": 1,
+   "score": 3,
+   "justification": "Limits stated; no timeout"
+  },
+  {
+   "id": "verification_quality",
+   "weight": 1.5,
+   "score": 4,
+   "justification": "All 53 requirements have a test"
+  },
+  {
+   "id": "documentation",
+   "weight": 0.5,
+   "score": 3,
+   "justification": "Traceable, with six stale places"
+  },
+  {
+   "id": "integration_effort",
+   "weight": 1,
+   "score": 3,
+   "justification": "External duties listed; open assumptions"
+  },
+  {
+   "id": "market_position",
+   "weight": 1,
+   "score": 3,
+   "justification": "Reorder and bursts exceed the open bridge found; no commercial data"
+  }
+ ],
+ "findings": []
+}

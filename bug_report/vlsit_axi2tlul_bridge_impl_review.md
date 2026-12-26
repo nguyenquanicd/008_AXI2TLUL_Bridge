@@ -1,0 +1,347 @@
+# axi2tlul_bridge - Bug Report - impl_review
+
+| Item | Value |
+|---|---|
+| Document | `bug_report/vlsit_axi2tlul_bridge_impl_review.md` |
+| IP | AXI2TLUL_Bridge |
+| Top module and RTL baseline | `m_vlsit_axi2tlul_top`, commit `592af61` |
+| Version | draft specification of commit `592af61` |
+| Date | 2026-12-26 |
+| Author | Claude Opus 5.6 (AI) |
+| Evidence documents | `review/vlsit_impl_2026-12-26.md`, `review/vlsit_spec_2026-12-26.md` |
+
+**How to read this report.** It holds the bugs found by the step `impl_review`. Each bug has one table and appears in no other step report. The overall report in the `spec/` folder lists the bugs of all steps with their history. The author fills the analysis rows, writes `Pending` in `Engineer Confirmation` and leaves `Engineer`, `Date` and `Resolution` empty; only the engineer who decides fills them.
+
+Allowed `Engineer Confirmation` values: `Pending` (author), `Fix RTL`, `Fix SDC`, `Fix setup`, `Update document`, `Waive`, `Need more info`.
+
+Allowed `Classification` values: `RTL defect`, `Specification defect`, `Specification ambiguity`, `Constraint defect`, `Testbench defect`, `Tool or flow issue`, `Not a defect`.
+
+Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
+
+## 1. Index
+
+| Bug ID | Title | Severity | Classification | Proposed action | Engineer Confirmation | Status |
+|---|---|---|---|---|---|---|
+| BUG-001 | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | High | Specification defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-002 | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | Update document | Pending | Open |
+| BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Pending | Open |
+| BUG-004 | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | Need more info | Pending | Open |
+| BUG-005 | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | Fix RTL | Pending | Open |
+| BUG-006 | The delivered lint file list does not elaborate | Medium | Tool or flow issue | Fix setup | Pending | Open |
+| BUG-007 | Illegal parameter values are not rejected | Low | RTL defect | Fix RTL | Pending | Open |
+| BUG-008 | Some planned stimulus is constant and two reset checks cannot fail | Medium | Testbench defect | Fix setup | Pending | Open |
+| BUG-009 | No formal, coverage, synthesis or timing result exists | Medium | Tool or flow issue | Fix setup | Pending | Open |
+| BUG-010 | The guide and the Makefile are out of date | Low | Tool or flow issue | Update document | Pending | Open |
+
+## 2. Summary
+
+| Item | Count |
+|---|---|
+| Bugs | 10 |
+| Critical | 0 |
+| High | 1 |
+| Medium | 5 |
+| Low | 4 |
+| Pending confirmation | 9 |
+| Engineer confirmed | 1 |
+| Closed | 0 |
+
+## 3. Bugs
+
+### BUG-001 A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices
+
+| Field | Value |
+|---|---|
+| ID | BUG-001 |
+| Title | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices |
+| Source ID | vlsit_impl_2026-12-26.md#PB-01, vlsit_spec_2026-12-26.md#PB-01 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | TEST-012 (task `instr_access` of `verification/env/tb_axi2tlul.sv`, assertions TL-28 and REL-13) |
+| Seed | 1 |
+| Log | `bug_fix/BUG-001/before_base_seed1.txt:3` (first failure); run IDs in `bug_fix/BUG-001/runs.json` |
+| Reproduction | `python verification/tests/vlsit_run_sim.py regress --seeds 1` with the new testbench on the RTL of commit `592af61`: an AXI write with AWPROT[2] = 1 goes to a device model with the OpenTitan tlul_err rule. |
+| Symptom | The write engine passes AWPROT[2] to the arbiter, which sets instr_type to mubi4 True (4'h6) on PutFullData or PutPartialData. The OpenTitan tlul_err module treats a Put with instr_type True as an error, so the device answers d_error = 1 and does not write. The bridge then returns BRESP = SLVERR for a legal write. |
+| Expected | A Put carries instr_type False (4'h9). Source: OpenTitan `hw/ip/tlul/rtl/tlul_err.sv`, signal instr_wr_err (lowRISC master, read on 2026-12-26). |
+| Root-cause analysis | AWPROT[2] is extracted at `rtl/m_vlsit_axi2tlul_wr_req.sv:223`, output at `rtl/m_vlsit_axi2tlul_wr_req.sv:324` and mapped to True at `rtl/m_vlsit_axi2tlul_arb.sv:160`, as REQ-FUNC-008 asks at `spec/AXI2TLUL_Bridge_Design_Specification.md:138` |
+| Evidence | `rtl/m_vlsit_axi2tlul_arb.sv:160`, `rtl/m_vlsit_axi2tlul_wr_req.sv:223`, `rtl/m_vlsit_axi2tlul_wr_req.sv:324` (lines of commit `592af61`). TEST-012, seed 1, in `bug_fix/BUG-001/runs.json`: FAIL on the old RTL (B1-base, B1-wide, B1-macro, B1-min: BRESP SLVERR and memory unchanged), PASS on the fixed RTL (A1-base, A1-wide, A1-macro, A1-min). 19 of 19 waveform scenarios match (A2-scen); the injected bug `put_instr_true` is caught (A3-mut); Verilator lint has no warning in the four configurations. |
+| Classification | Specification defect |
+| Confidence | FACT: reproduced in simulation with a device model that has the tlul_err rule; not simulated with the original OpenTitan module |
+| Severity | High. Legal writes are lost with SLVERR on every OpenTitan-style peripheral. Only masters that set AWPROT[2] on writes are affected. |
+| Proposed action | Fix RTL: Drive mubi4 False for every Put in the arbiter, remove the unused i_wr_instr path, and change REQ-FUNC-008 and the check at `verification/env/tb_axi2tlul.sv:383` in the same step. Confirm with: Directed test: write with AWPROT[2] = 1 to a model that contains the tlul_err rule; expect OKAY and changed memory. |
+| Conclusion | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices. Proposed: Fix RTL. VI: Lệnh ghi có AWPROT[2] = 1 được gửi với instr_type True. Thiết bị OpenTitan coi đó là lỗi nên trả d_error, lệnh ghi hợp lệ bị mất và AXI nhận SLVERR. Đề xuất: lệnh Put luôn mang instr_type False, sửa cả spec, RTL và check trong testbench. |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-26 |
+| Resolution | Fixed on branch `fix/bug-001`: `instr_type` of a Put is always False in the RTL (arbiter, write engine, top), the specification (REQ-FUNC-008, DEC-025) and the testbench (task `instr_access`, TL-28, REL-13). RTL baseline `592af61`. Run IDs: B1-base to B1-min fail before, A1-base to A1-min pass after. Open: the full regression of 11 configurations with 3 seeds. |
+| Status | Fixed - awaiting regression |
+
+### BUG-002 After a reset of the bridge alone, an old response can be returned as the data of a new read
+
+| Field | Value |
+|---|---|
+| ID | BUG-002 |
+| Title | After a reset of the bridge alone, an old response can be returned as the data of a new read |
+| Source ID | vlsit_impl_2026-12-26.md#PB-02, vlsit_spec_2026-12-26.md#PB-02 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | not applicable |
+| Seed | not applicable |
+| Log | not run |
+| Reproduction | The bridge is reset while the device keeps an outstanding request, and new traffic starts before the old response arrives. |
+| Symptom | After reset all slots are free and the lowest one is taken first, so the first new read uses tag 0 again. The late response of the old read with tag 0 finds a pending slot, is accepted as the answer, and its data goes to R with OKAY. The true response arrives later and is an orphan, or matches a third request. A write can get its B response too early in the same way. |
+| Expected | Section 7.3 item 4 and REQ-RESET-003 say that such a response is handled as an orphan. |
+| Root-cause analysis | The lowest free slot is allocated at `rtl/m_vlsit_axi2tlul_rd_rob.sv:178` and the decoder checks only the pending flag at `rtl/m_vlsit_axi2tlul_rd_rob.sv:199`; the wrong claim is at `spec/AXI2TLUL_Bridge_Design_Specification.md:399` |
+| Evidence | `rtl/m_vlsit_axi2tlul_rd_rob.sv:178-183`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:139-144`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:95-103` |
+| Classification | Specification defect |
+| Confidence | FACT from the code; not simulated |
+| Severity | Medium. Silent wrong read data or an early write response. It cannot happen if the device is reset with the bridge, as section 7.3 item 3 and DEP-006 require. |
+| Proposed action | Update document: State in REQ-RESET-003 and section 7.3 that the orphan rule holds only until the tag is reused and that a common reset is mandatory. If a bridge-only reset is needed, add a drain condition outside the IP before new traffic. Confirm with: Directed test: reset only the bridge with one read outstanding, issue a new read, then deliver the old response. |
+| Conclusion | After a reset of the bridge alone, an old response can be returned as the data of a new read. Proposed: Update document. VI: Nếu chỉ reset bridge mà không reset thiết bị, tag 0 được dùng lại ngay. Response cũ mang tag 0 sẽ được trả cho lệnh đọc mới với OKAY và dữ liệu sai. An toàn khi reset chung như §7.3(3) và DEP-006 yêu cầu. Đề xuất: sửa câu chữ spec thành điều kiện bắt buộc và thêm test. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+### BUG-003 One write burst can raise the AXI error pulse several times, and adjacent events merge
+
+| Field | Value |
+|---|---|
+| ID | BUG-003 |
+| Title | One write burst can raise the AXI error pulse several times, and adjacent events merge |
+| Source ID | vlsit_impl_2026-12-26.md#PB-03, vlsit_spec_2026-12-26.md#PB-04 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | not applicable |
+| Seed | not applicable |
+| Log | not run |
+| Reproduction | WLAST comes early in a burst of several beats, or an illegal write burst also has wrong WLAST values. |
+| Symptom | The event is set on every popped W beat whose WLAST differs from the expected value. An early WLAST gives one event at that beat and one at the real last beat where WLAST is then 0. An illegal burst adds one at the AW beat. Events in consecutive cycles give one output level that lasts several cycles, so a counter sees one or many events depending on how it samples. |
+| Expected | Section 5.3 and REQ-ERR-003: one pulse per illegal burst. REQ-ERR-006 does not state a number. |
+| Root-cause analysis | The compare at `rtl/m_vlsit_axi2tlul_wr_req.sv:311` runs in every state and has no memory of an earlier mismatch |
+| Evidence | `rtl/m_vlsit_axi2tlul_wr_req.sv:311-312`, `rtl/m_vlsit_axi2tlul_wr_req.sv:288`, `rtl/m_vlsit_axi2tlul_evt.sv:43-56` |
+| Classification | RTL defect |
+| Confidence | FACT from the code; the bench checks only patterns with one mismatch |
+| Severity | Low. Error counters are wrong for a faulty master. Data and responses are not affected. |
+| Proposed action | Fix RTL: Report the first WLAST mismatch of a burst only, and none in state DISC because the illegal AW was already reported. State the number in REQ-ERR-006. Confirm with: Directed test: 4-beat write with WLAST on beat 2, and an illegal 4-beat write without WLAST; count events and cycles. |
+| Conclusion | One write burst can raise the AXI error pulse several times, and adjacent events merge. Proposed: Fix RTL. VI: WLAST sai có thể tạo 2 xung cho một burst, burst không hợp lệ kèm WLAST sai tạo thêm xung, và các sự kiện liền nhau dính lại. Chỉ ảnh hưởng bộ đếm lỗi, không ảnh hưởng dữ liệu. Đề xuất: mỗi burst chỉ báo một lần và ghi rõ trong REQ-ERR-006. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+### BUG-004 The deepest path has 84 logic levels and links the read input to the write engine
+
+| Field | Value |
+|---|---|
+| ID | BUG-004 |
+| Title | The deepest path has 84 logic levels and links the read input to the write engine |
+| Source ID | vlsit_impl_2026-12-26.md#F-01 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | not applicable |
+| Seed | not applicable |
+| Log | not run |
+| Reproduction | Inspect `rtl/m_vlsit_axi2tlul_skid.sv:57`, `rtl/m_vlsit_axi2tlul_rd_req.sv:219-228`, `rtl/m_vlsit_axi2tlul_arb.sv:182-183`, `rtl/m_vlsit_axi2tlul_wr_req.sv:290-293` |
+| Symptom | FACT: Yosys measures 84 generic gate levels for the default configuration (generic gates, no library, so no frequency follows from it). INFERENCE: section 1.4 names a 500 MHz fabric; a path of this depth is unlikely to fit 45 % of a 2 ns period, and it starts at an input port when the slice is empty. Larger slot tables make it longer. |
+| Expected | After the change: The read legality result then no longer passes through the arbiter into the write allocation in the same cycle. |
+| Root-cause analysis | The slice is cut-through at `rtl/m_vlsit_axi2tlul_skid.sv:57` and the write grant depends on the read request at `rtl/m_vlsit_axi2tlul_arb.sv:183` |
+| Evidence | `rtl/m_vlsit_axi2tlul_skid.sv:57`, `rtl/m_vlsit_axi2tlul_rd_req.sv:219-228`, `rtl/m_vlsit_axi2tlul_arb.sv:182-183`, `rtl/m_vlsit_axi2tlul_wr_req.sv:290-293` |
+| Classification | Specification ambiguity |
+| Confidence | FACT (see the assessment) |
+| Severity | Medium. The deepest path has 84 logic levels and links the read input to the write engine. |
+| Proposed action | Need more info: First set the clock target (TBD-001). Then precompute the legality and the slot need in a registered stage after the slice, or let the arbiter use a registered read request. Either change adds one cycle of request latency, so REQ-PERF-001 must change with it. |
+| Conclusion | The deepest path has 84 logic levels and links the read input to the write engine. Proposed: Need more info. VI: Đường sâu nhất dài 84 mức cổng, đi từ AR qua kiểm tra burst đọc, arbiter rồi sang engine ghi. Chưa có mục tiêu tần số nên chưa kết luận được đạt hay không, nhưng khó đạt mức 500 MHz nêu ở §1.4. Sửa sẽ tốn thêm 1 chu kỳ trễ nên cần quyết định ở spec. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+### BUG-005 The current rule check reports two COM-13 errors and one R-100 warning
+
+| Field | Value |
+|---|---|
+| ID | BUG-005 |
+| Title | The current rule check reports two COM-13 errors and one R-100 warning |
+| Source ID | vlsit_impl_2026-12-26.md#F-02 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | not applicable |
+| Seed | not applicable |
+| Log | not run |
+| Reproduction | Inspect `rtl/m_vlsit_axi2tlul_wr_req.sv:311`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:179`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:112` |
+| Symptom | FACT: `vlsit_rtl_check.py check rtl` fails. w_evt and w_pick_src are assigned from a second top-level statement in the same process. The function is correct. reg_ready is only ever set, which REQ-IF-006 requires, so the warning is expected. REQ-RTL-003 and the README claim a clean check; the rule is newer than that run. |
+| Expected | After the change: Each signal then has one selection statement, which is what the rule asks, with the same logic. |
+| Root-cause analysis | Second selection statements at `rtl/m_vlsit_axi2tlul_wr_req.sv:311` and `rtl/m_vlsit_axi2tlul_wr_rob.sv:179` |
+| Evidence | `rtl/m_vlsit_axi2tlul_wr_req.sv:311`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:179`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:112` |
+| Classification | RTL defect |
+| Confidence | FACT (see the assessment) |
+| Severity | Low. The current rule check reports two COM-13 errors and one R-100 warning. |
+| Proposed action | Fix RTL: Compute the WLAST mismatch in its own net and OR it at the output; give the round-robin mask its own net and select with one expression. Record the reason for the R-100 warning. |
+| Conclusion | The current rule check reports two COM-13 errors and one R-100 warning. Proposed: Fix RTL. VI: Bộ kiểm luật hiện tại báo 2 lỗi COM-13 và 1 cảnh báo R-100. Chức năng không sai; cần tách tín hiệu để qua luật. Cảnh báo reg_ready là đúng theo REQ-IF-006, chỉ cần ghi lý do. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+### BUG-006 The delivered lint file list does not elaborate
+
+| Field | Value |
+|---|---|
+| ID | BUG-006 |
+| Title | The delivered lint file list does not elaborate |
+| Source ID | vlsit_impl_2026-12-26.md#F-03 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | not applicable |
+| Seed | not applicable |
+| Log | not run |
+| Reproduction | Inspect `lint/filelist_lint.f:4-13` |
+| Symptom | FACT: Verilator stops with MODMISSING for m_vlsit_axi2tlul_store_array, which `rtl/m_vlsit_axi2tlul_store.sv:47` instantiates. The lint result that the documents claim cannot be repeated with this list. With the module added, seven configurations have 0 warnings. |
+| Expected | After the change: The list then holds every module of the hierarchy, and a single source list cannot drift again. |
+| Root-cause analysis | The storage was split into two modules and `lint/filelist_lint.f:10` lists only the outer one |
+| Evidence | `lint/filelist_lint.f:4-13` |
+| Classification | Tool or flow issue |
+| Confidence | FACT (see the assessment) |
+| Severity | Medium. The delivered lint file list does not elaborate. |
+| Proposed action | Fix setup: Add ../rtl/m_vlsit_axi2tlul_store_array.sv to the list, or include rtl/filelist.f from it. |
+| Conclusion | The delivered lint file list does not elaborate. Proposed: Fix setup. VI: Filelist lint đi kèm thiếu m_vlsit_axi2tlul_store_array.sv nên lint dừng ngay. Thêm file này thì 7 cấu hình đều sạch. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+### BUG-007 Illegal parameter values are not rejected
+
+| Field | Value |
+|---|---|
+| ID | BUG-007 |
+| Title | Illegal parameter values are not rejected |
+| Source ID | vlsit_impl_2026-12-26.md#F-04 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | not applicable |
+| Seed | not applicable |
+| Log | not run |
+| Reproduction | Inspect `rtl/m_vlsit_axi2tlul_top.sv:54-80`, `spec/AXI2TLUL_Bridge_Design_Specification.md` section 8 |
+| Symptom | FACT: PARA_NUM_RD = 12 elaborates and lints with no message although the table must be a power of two. A source ID that is too narrow gives width warnings only, and the tag would lose its direction bit. The specification admits that there is no check. |
+| Expected | After the change: A wrong setting then stops the build instead of producing a bridge that fails in use. |
+| Root-cause analysis | No generate check follows the parameter list at `rtl/m_vlsit_axi2tlul_top.sv:54` |
+| Evidence | `rtl/m_vlsit_axi2tlul_top.sv:54-80`, `spec/AXI2TLUL_Bridge_Design_Specification.md` section 8 |
+| Classification | RTL defect |
+| Confidence | FACT (see the assessment) |
+| Severity | Low. Illegal parameter values are not rejected. |
+| Proposed action | Fix RTL: Add elaboration checks ($error in a generate if) for the slot counts, the source ID width, the user width and the data width, in a form the house rules allow. |
+| Conclusion | Illegal parameter values are not rejected. Proposed: Fix RTL. VI: Tham số sai (ví dụ 12 slot) không bị báo. Đề xuất thêm kiểm tra khi elaborate. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+### BUG-008 Some planned stimulus is constant and two reset checks cannot fail
+
+| Field | Value |
+|---|---|
+| ID | BUG-008 |
+| Title | Some planned stimulus is constant and two reset checks cannot fail |
+| Source ID | vlsit_impl_2026-12-26.md#F-05 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | not applicable |
+| Seed | not applicable |
+| Log | not run |
+| Reproduction | Inspect `verification/env/tb_axi2tlul.sv:70-81`, `verification/env/tb_axi2tlul.sv:893`, `verification/env/tb_axi2tlul.sv:902` |
+| Symptom | FACT: AxLOCK, AxCACHE, d_param, d_size, d_sink and d_user are tied to 0, so TEST-012 and part of TEST-016 are not performed. The longest burst is 40 beats, not 256. Addresses have 20 active bits. The check at line 893 accepts arready 0 or 1 and the one at line 902 accepts any pulse count. PB-01 to PB-03 pass the regression because no test looks for them. |
+| Expected | After the change: Each requirement then has a stimulus that can fail, which is the purpose of the plan. |
+| Root-cause analysis | Constants at `verification/env/tb_axi2tlul.sv:70` and conditions that are always true at `verification/env/tb_axi2tlul.sv:902` |
+| Evidence | `verification/env/tb_axi2tlul.sv:70-81`, `verification/env/tb_axi2tlul.sv:893`, `verification/env/tb_axi2tlul.sv:902` |
+| Classification | Testbench defect |
+| Confidence | FACT (see the assessment) |
+| Severity | Medium. Some planned stimulus is constant and two reset checks cannot fail. |
+| Proposed action | Fix setup: Randomise the tied fields, run 256-beat bursts and full-width addresses, correct the two checks, and add the directed tests of PB-01 to PB-03. |
+| Conclusion | Some planned stimulus is constant and two reset checks cannot fail. Proposed: Fix setup. VI: AxLOCK, AxCACHE và các trường D bị nối 0; burst dài nhất 40 beat; địa chỉ chỉ 20 bit; hai check reset luôn đúng. Vì vậy một số test trong kế hoạch chưa thực sự chạy. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+### BUG-009 No formal, coverage, synthesis or timing result exists
+
+| Field | Value |
+|---|---|
+| ID | BUG-009 |
+| Title | No formal, coverage, synthesis or timing result exists |
+| Source ID | vlsit_impl_2026-12-26.md#F-06 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | not applicable |
+| Seed | not applicable |
+| Log | not run |
+| Reproduction | Inspect `spec/AXI2TLUL_Bridge_Design_Specification.md:137`, `spec/AXI2TLUL_Bridge_Design_Specification.md:147`, repository file list |
+| Symptom | FACT: the specification requires formal proof for REQ-FUNC-007, 016, 018, 020 and REQ-PERF-004, and none is in the repository. There is no coverage report, no mapped netlist and no timing report. This review measured only generic logic depth. |
+| Expected | After the change: Order and deadlock properties depend on interleavings that random simulation covers only in part. |
+| Root-cause analysis | The planned methods were not run |
+| Evidence | `spec/AXI2TLUL_Bridge_Design_Specification.md:137`, `spec/AXI2TLUL_Bridge_Design_Specification.md:147`, repository file list |
+| Classification | Tool or flow issue |
+| Confidence | FACT (see the assessment) |
+| Severity | Medium. No formal, coverage, synthesis or timing result exists. |
+| Proposed action | Fix setup: Prove tag uniqueness, order per ID, slot count and absence of deadlock on the smallest configuration; collect code and functional coverage; run synthesis and timing when the target is known. |
+| Conclusion | No formal, coverage, synthesis or timing result exists. Proposed: Fix setup. VI: Spec yêu cầu formal cho 5 yêu cầu nhưng chưa chạy; cũng chưa có coverage, tổng hợp theo thư viện hay STA. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+### BUG-010 The guide and the Makefile are out of date
+
+| Field | Value |
+|---|---|
+| ID | BUG-010 |
+| Title | The guide and the Makefile are out of date |
+| Source ID | vlsit_impl_2026-12-26.md#F-07 |
+| Found on | 2026-12-26 |
+| Level | review |
+| Found by | RTL review, item analysis |
+| Testcase | not applicable |
+| Seed | not applicable |
+| Log | not run |
+| Reproduction | Inspect `Makefile:3-4`, `Makefile:32`, `verification/docs/verification_guide.md:13` |
+| Symptom | FACT: the runner has 11 configurations but the text says 8. The Makefile defaults point to a folder of another user, so make fails without overrides. The guide cites a log folder that is not in the repository. |
+| Expected | After the change: A new user can then repeat the runs from the documents. |
+| Root-cause analysis | Fixed paths at `Makefile:3` and an old count at `Makefile:32` |
+| Evidence | `Makefile:3-4`, `Makefile:32`, `verification/docs/verification_guide.md:13` |
+| Classification | Tool or flow issue |
+| Confidence | FACT (see the assessment) |
+| Severity | Low. The guide and the Makefile are out of date. |
+| Proposed action | Update document: Correct the numbers, take python and the skill path from the environment, and state that logs are not stored. |
+| Conclusion | The guide and the Makefile are out of date. Proposed: Update document. VI: Hướng dẫn ghi 8 cấu hình trong khi thực tế là 11; Makefile trỏ tới thư mục của người dùng khác; thư mục log được dẫn không có trong repo. |
+| Engineer Confirmation | Pending |
+| Engineer |  |
+| Date |  |
+| Resolution |  |
+| Status | Open |
+
+## 4. Closing rules
+
+- `Fix RTL`: the bug closes when the Resolution names the commit and the run IDs of the test failing before and passing after the fix.
+- `Fix SDC`, `Fix setup`: the bug closes when the Resolution names the commit and the run or report that is clean after the change.
+- `Update document`: the bug closes when the Resolution names the document and its new revision.
+- `Waive`: the bug closes when the Resolution names the waiver ID with its reason, risk and the condition that would reopen it.
+- `Need more info`: the bug stays open; the Resolution states the question and to whom it was asked.

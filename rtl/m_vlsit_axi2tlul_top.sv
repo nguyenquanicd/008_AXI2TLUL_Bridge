@@ -11,11 +11,12 @@
  *                requires for each ID. It has two-entry input slices, a request engine per
  *                direction, an arbiter with the channel A register, a response decoder, a slot
  *                table with ID contexts per direction, and a read data storage. All outputs are
- *                flip-flops. Exclusive access is completed as a normal access with OKAY; AxPROT[2]
- *                becomes the TL-UL instr_type; AxCACHE, AxQOS, AxREGION, d_param, d_sink, d_user,
- *                and d_size are ignored. The integrity bits of a_user are at their default value,
- *                so the integrity generator of OpenTitan must follow the bridge when the target
- *                devices check integrity.
+ *                flip-flops. Exclusive access is completed as a normal access with OKAY; ARPROT[2]
+ *                becomes the TL-UL instr_type of a Get and a Put always has instr_type False;
+ *                AWPROT, AxCACHE, AxQOS, AxREGION, d_param, d_sink, d_user, and d_size are
+ *                ignored. The integrity bits of a_user are at their default value, so the integrity
+ *                generator of OpenTitan must follow the bridge when the target devices check
+ *                integrity.
  */
 `timescale 1ns/1ps
 
@@ -84,11 +85,12 @@ module m_vlsit_axi2tlul_top #(
   localparam logic [31:0] LPARA_WR_IDX_W = $clog2(PARA_NUM_WR),
   localparam logic [31:0] LPARA_CNT_W = $clog2(PARA_NUM_RD) + 1,
   localparam logic [31:0] LPARA_AR_W = PARA_AXI_ID_W + PARA_ADDR_W + 14,
+  localparam logic [31:0] LPARA_AW_W = PARA_AXI_ID_W + PARA_ADDR_W + 13,
   localparam logic [31:0] LPARA_W_W = PARA_DATA_W + PARA_DATA_W / 8 + 1
 ) (
   // Clock and reset
-  // Inputs ignored by specification (AxLOCK, AxCACHE, AxQOS, AxREGION, AxPROT[1:0], d_param,
-  // d_size, d_sink, d_user): no unused-signal warning for the port list.
+  // Inputs ignored by specification (AxLOCK, AxCACHE, AxQOS, AxREGION, ARPROT[1:0], AWPROT,
+  // d_param, d_size, d_sink, d_user): no unused-signal warning for the port list.
   // verilator lint_off UNUSEDSIGNAL
   input  wire                        i_clk_main,
   input  wire                        i_rst_n_main,
@@ -181,7 +183,7 @@ module m_vlsit_axi2tlul_top #(
   logic [LPARA_AR_W-1:0]      w_ar_sk_data;
   logic                       w_aw_sk_valid;
   logic                       w_aw_sk_ready;
-  logic [LPARA_AR_W-1:0]      w_aw_sk_data;
+  logic [LPARA_AW_W-1:0]      w_aw_sk_data;
   logic                       w_w_sk_valid;
   logic                       w_w_sk_ready;
   logic [LPARA_W_W-1:0]       w_w_sk_data;
@@ -201,7 +203,6 @@ module m_vlsit_axi2tlul_top #(
   logic [LPARA_SIZE_W-1:0]    w_wr_req_size;
   logic [LPARA_STRB_W-1:0]    w_wr_req_mask;
   logic [PARA_DATA_W-1:0]     w_wr_req_data;
-  logic                       w_wr_req_instr;
   logic [LPARA_WR_IDX_W-1:0]  w_wr_slot;
 
   // Interconnect: request engines to the slot tables.
@@ -257,15 +258,15 @@ module m_vlsit_axi2tlul_top #(
     .o_data       (w_ar_sk_data)
   );
 
-  // Input slice of the write address channel: all fields of AW except VALID and READY.
+  // Input slice of the write address channel: the AW fields that the write engine uses.
   m_vlsit_axi2tlul_skid #(
-    .PARA_PAYLOAD_W (LPARA_AR_W)
+    .PARA_PAYLOAD_W (LPARA_AW_W)
   ) u_aw_skid (
     .i_clk_main   (i_clk_main),
     .i_rst_n_main (i_rst_n_main),
     .i_valid      (i_axi_awvalid),
     .o_ready      (o_axi_awready),
-    .i_data       ({i_axi_awprot[2], i_axi_awburst, i_axi_awsize, i_axi_awlen, i_axi_awaddr, i_axi_awid}),
+    .i_data       ({i_axi_awburst, i_axi_awsize, i_axi_awlen, i_axi_awaddr, i_axi_awid}),
     .o_valid      (w_aw_sk_valid),
     .i_ready      (w_aw_sk_ready),
     .o_data       (w_aw_sk_data)
@@ -336,7 +337,6 @@ module m_vlsit_axi2tlul_top #(
     .o_req_size     (w_wr_req_size),
     .o_req_mask     (w_wr_req_mask),
     .o_req_data     (w_wr_req_data),
-    .o_req_instr    (w_wr_req_instr),
     .o_alloc_en     (w_wr_alloc_en),
     .o_alloc_gen    (w_wr_alloc_gen),
     .o_alloc_id     (w_wr_alloc_id),
@@ -374,7 +374,6 @@ module m_vlsit_axi2tlul_top #(
     .i_wr_size     (w_wr_req_size),
     .i_wr_mask     (w_wr_req_mask),
     .i_wr_data     (w_wr_req_data),
-    .i_wr_instr    (w_wr_req_instr),
     .i_wr_slot     (w_wr_slot),
     .o_tl_a_valid  (o_tl_a_valid),
     .i_tl_a_ready  (i_tl_a_ready),

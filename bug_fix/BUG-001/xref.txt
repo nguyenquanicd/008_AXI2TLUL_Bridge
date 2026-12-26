@@ -1,0 +1,76 @@
+== i_wr_instr: decl 1, read 1
+  m_vlsit_axi2tlul_arb.sv:87  decl    -                        input  wire                        i_wr_instr,
+  m_vlsit_axi2tlul_arb.sv:160  read    p_com_user               w_wr_user[LPARA_USER_LOW_W-1:0] = {(i_wr_instr ? LPARA_MUBI_TRUE[3:0] : LPARA_MUBI_FALSE[3
+  NOTE: no assignment found; i_wr_instr is an input or driven elsewhere
+== o_req_instr: assign 2, decl 2
+  m_vlsit_axi2tlul_rd_req.sv:70  decl    -                        output logic                     o_req_instr,
+  m_vlsit_axi2tlul_rd_req.sv:296  assign  assign                   assign o_req_instr  = w_cur_instr;
+  m_vlsit_axi2tlul_wr_req.sv:75  decl    -                        output logic                     o_req_instr,
+  m_vlsit_axi2tlul_wr_req.sv:324  assign  assign                   assign o_req_instr   = w_cur_instr;
+== reg_instr: assign 2, decl 2, read 4
+  m_vlsit_axi2tlul_rd_req.sv:104  decl    -                        logic                     reg_instr;
+  m_vlsit_axi2tlul_rd_req.sv:237  read    p_com_cur                w_cur_instr = reg_instr;
+  m_vlsit_axi2tlul_rd_req.sv:348  read    p_com_regs               w_instr_nxt     = reg_instr;
+  m_vlsit_axi2tlul_rd_req.sv:393  assign  p_ff_regs                reg_instr     <= w_instr_nxt;
+  m_vlsit_axi2tlul_wr_req.sv:107  decl    -                        logic                     reg_instr;
+  m_vlsit_axi2tlul_wr_req.sv:254  read    p_com_cur                w_cur_instr = reg_instr;
+  m_vlsit_axi2tlul_wr_req.sv:376  read    p_com_regs               w_instr_nxt = reg_instr;
+  m_vlsit_axi2tlul_wr_req.sv:417  assign  p_ff_regs                reg_instr <= w_instr_nxt;
+== w_instr_nxt: assign 4, decl 2, read 2
+  m_vlsit_axi2tlul_rd_req.sv:112  decl    -                        logic                     w_instr_nxt;
+  m_vlsit_axi2tlul_rd_req.sv:348  assign  p_com_regs               w_instr_nxt     = reg_instr;
+  m_vlsit_axi2tlul_rd_req.sv:363  assign  p_com_regs               w_instr_nxt = w_ar_prot2;
+  m_vlsit_axi2tlul_rd_req.sv:393  read    p_ff_regs                reg_instr     <= w_instr_nxt;
+  m_vlsit_axi2tlul_wr_req.sv:114  decl    -                        logic                     w_instr_nxt;
+  m_vlsit_axi2tlul_wr_req.sv:376  assign  p_com_regs               w_instr_nxt = reg_instr;
+  m_vlsit_axi2tlul_wr_req.sv:389  assign  p_com_regs               w_instr_nxt = w_aw_prot2;
+  m_vlsit_axi2tlul_wr_req.sv:417  read    p_ff_regs                reg_instr <= w_instr_nxt;
+== w_aw_prot2: assign 1, decl 1, read 2
+  m_vlsit_axi2tlul_wr_req.sv:120  decl    -                        logic                     w_aw_prot2;
+  m_vlsit_axi2tlul_wr_req.sv:223  assign  assign                   assign w_aw_prot2 = i_aw_data[LPARA_LSB_PROT2];
+  m_vlsit_axi2tlul_wr_req.sv:261  read    p_com_cur                w_cur_instr = w_aw_prot2;
+  m_vlsit_axi2tlul_wr_req.sv:389  read    p_com_regs               w_instr_nxt = w_aw_prot2;
+== w_cur_instr: assign 4, decl 2, read 2
+  m_vlsit_axi2tlul_rd_req.sv:128  decl    -                        logic                     w_cur_instr;
+  m_vlsit_axi2tlul_rd_req.sv:237  assign  p_com_cur                w_cur_instr = reg_instr;
+  m_vlsit_axi2tlul_rd_req.sv:244  assign  p_com_cur                w_cur_instr = w_ar_prot2;
+  m_vlsit_axi2tlul_rd_req.sv:296  read    assign                   assign o_req_instr  = w_cur_instr;
+  m_vlsit_axi2tlul_wr_req.sv:132  decl    -                        logic                     w_cur_instr;
+  m_vlsit_axi2tlul_wr_req.sv:254  assign  p_com_cur                w_cur_instr = reg_instr;
+  m_vlsit_axi2tlul_wr_req.sv:261  assign  p_com_cur                w_cur_instr = w_aw_prot2;
+  m_vlsit_axi2tlul_wr_req.sv:324  read    assign                   assign o_req_instr   = w_cur_instr;
+== w_wr_req_instr: connect 2, decl 1
+  m_vlsit_axi2tlul_top.sv:204  decl    -                        logic                       w_wr_req_instr;
+  m_vlsit_axi2tlul_top.sv:339  connect -                        .o_req_instr    (w_wr_req_instr),
+  m_vlsit_axi2tlul_top.sv:377  connect -                        .i_wr_instr    (w_wr_req_instr),
+  NOTE: no assignment found; w_wr_req_instr is an input or driven elsewhere
+== w_aw_sk_data: connect 2, decl 1
+  m_vlsit_axi2tlul_top.sv:184  decl    -                        logic [LPARA_AR_W-1:0]      w_aw_sk_data;
+  m_vlsit_axi2tlul_top.sv:271  connect -                        .o_data       (w_aw_sk_data)
+  m_vlsit_axi2tlul_top.sv:328  connect -                        .i_aw_data      (w_aw_sk_data),
+  NOTE: no assignment found; w_aw_sk_data is an input or driven elsewhere
+== w_wr_user: assign 2, decl 1, read 1
+  m_vlsit_axi2tlul_arb.sv:124  decl    -                        logic [PARA_TL_AUSER_W-1:0] w_wr_user;
+  m_vlsit_axi2tlul_arb.sv:157  assign  p_com_user               w_wr_user                   = '0;
+  m_vlsit_axi2tlul_arb.sv:160  assign  p_com_user               w_wr_user[LPARA_USER_LOW_W-1:0] = {(i_wr_instr ? LPARA_MUBI_TRUE[3:0] : LPARA_MUBI_FALSE[3
+  m_vlsit_axi2tlul_arb.sv:229  read    p_com_a_nxt              w_a_user_nxt   = w_wr_user;
+== i_axi_awprot: decl 1, read 1
+  m_vlsit_axi2tlul_top.sv:106  decl    -                        input  wire  [2:0]                 i_axi_awprot,
+  m_vlsit_axi2tlul_top.sv:268  read    -                        .i_data       ({i_axi_awprot[2], i_axi_awburst, i_axi_awsize, i_axi_awlen, i_axi_awaddr, i
+  NOTE: no assignment found; i_axi_awprot is an input or driven elsewhere
+== LPARA_AW_W: decl 2
+  m_vlsit_axi2tlul_wr_req.sv:43  decl    -                        localparam logic [31:0] LPARA_AW_W = PARA_AXI_ID_W + PARA_ADDR_W + 14,
+  m_vlsit_axi2tlul_wr_req.sv:60  decl    -                        input  wire  [LPARA_AW_W-1:0]    i_aw_data,
+  NOTE: no assignment found; LPARA_AW_W is an input or driven elsewhere
+== LPARA_AR_W: connect 2, decl 5
+  m_vlsit_axi2tlul_rd_req.sv:48  decl    -                        localparam logic [31:0] LPARA_AR_W = PARA_AXI_ID_W + PARA_ADDR_W + 14,
+  m_vlsit_axi2tlul_rd_req.sv:62  decl    -                        input  wire  [LPARA_AR_W-1:0]    i_ar_data,
+  m_vlsit_axi2tlul_top.sv:86  decl    -                        localparam logic [31:0] LPARA_AR_W = PARA_AXI_ID_W + PARA_ADDR_W + 14,
+  m_vlsit_axi2tlul_top.sv:181  decl    -                        logic [LPARA_AR_W-1:0]      w_ar_sk_data;
+  m_vlsit_axi2tlul_top.sv:184  decl    -                        logic [LPARA_AR_W-1:0]      w_aw_sk_data;
+  m_vlsit_axi2tlul_top.sv:248  connect -                        .PARA_PAYLOAD_W (LPARA_AR_W)
+  m_vlsit_axi2tlul_top.sv:262  connect -                        .PARA_PAYLOAD_W (LPARA_AR_W)
+  NOTE: no assignment found; LPARA_AR_W is an input or driven elsewhere
+== parameter branches in m_vlsit_axi2tlul_arb.sv: lines 174, 192, 193, 195
+== parameter branches in m_vlsit_axi2tlul_store.sv: lines 46
+RESULT: 55 references in 11 files

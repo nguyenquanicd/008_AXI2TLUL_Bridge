@@ -1,0 +1,116 @@
+{
+ "ip": "m_vlsit_axi2tlul_top",
+ "reviewed_spec": "spec/AXI2TLUL_Bridge_Design_Specification.md",
+ "date": "2026-12-26",
+ "areas": [
+  {
+   "id": "application_fit",
+   "weight": 1,
+   "score": 4,
+   "justification": "Serves the stated use; locks are not supported"
+  },
+  {
+   "id": "features",
+   "weight": 1,
+   "score": 4,
+   "justification": "All features present"
+  },
+  {
+   "id": "functions",
+   "weight": 1.5,
+   "score": 4,
+   "justification": "33 regression runs pass; PB-01 and PB-03 remain"
+  },
+  {
+   "id": "interfaces",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "65 of 65 ports match; Put with instr_type True is rejected by OpenTitan devices"
+  },
+  {
+   "id": "clock_reset_cdc",
+   "weight": 1.5,
+   "score": 4,
+   "justification": "One clock and one reset; common reset with the device is mandatory"
+  },
+  {
+   "id": "parameters",
+   "weight": 1,
+   "score": 3,
+   "justification": "All defaults match; illegal values are not rejected"
+  },
+  {
+   "id": "data_representation",
+   "weight": 0.5,
+   "score": 5,
+   "justification": "Address, lanes and tags match the equations"
+  },
+  {
+   "id": "asic_feasibility",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "No latch; 84 generic logic levels"
+  },
+  {
+   "id": "sdc_timing",
+   "weight": 1.5,
+   "score": 2,
+   "justification": "SDC exists without a period; no timing run"
+  },
+  {
+   "id": "area_power",
+   "weight": 1,
+   "score": 2,
+   "justification": "Only a structural proxy: 1889 flip-flops"
+  },
+  {
+   "id": "performance",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "One beat per cycle shown for 8-beat bursts; long reads lose cycles"
+  },
+  {
+   "id": "software_ease",
+   "weight": 1,
+   "score": 4,
+   "justification": "No register and no driver"
+  },
+  {
+   "id": "dft",
+   "weight": 1,
+   "score": 4,
+   "justification": "Every flip-flop is scan accessible; no scan run"
+  },
+  {
+   "id": "security_ras",
+   "weight": 1,
+   "score": 3,
+   "justification": "Failed data is masked; no timeout and no integrity check"
+  },
+  {
+   "id": "verification_quality",
+   "weight": 1.5,
+   "score": 3,
+   "justification": "20 of 20 faults found; stimulus gaps, no formal, no coverage"
+  },
+  {
+   "id": "documentation",
+   "weight": 0.5,
+   "score": 3,
+   "justification": "Good comments; lint list and guide are out of date"
+  },
+  {
+   "id": "integration_effort",
+   "weight": 1,
+   "score": 3,
+   "justification": "Simple ports; reset and integrity duties are on the SoC"
+  },
+  {
+   "id": "market_position",
+   "weight": 1,
+   "score": 3,
+   "justification": "Functional comparison only, from public open sources"
+  }
+ ],
+ "findings": []
+}

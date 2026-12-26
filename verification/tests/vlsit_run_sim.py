@@ -346,6 +346,7 @@ MUTANTS = [
     ('d_ready_late', 'm_vlsit_axi2tlul_rsp_dec.sv', "      reg_ready <= 1'b1;", "      reg_ready <= i_tl_d_valid;"),
     ('src_direction_lost', 'm_vlsit_axi2tlul_arb.sv', "assign w_wr_src  = ($bits(w_wr_src)'(1) << LPARA_SLOT_W) | $bits(w_wr_src)'(i_wr_slot);", "assign w_wr_src  = $bits(w_wr_src)'(i_wr_slot);"),
     ('instr_type_inverted', 'm_vlsit_axi2tlul_arb.sv', "w_rd_user[LPARA_USER_LOW_W-1:0] = {(i_rd_instr ? LPARA_MUBI_TRUE[3:0] : LPARA_MUBI_FALSE[3:0]),", "w_rd_user[LPARA_USER_LOW_W-1:0] = {(i_rd_instr ? LPARA_MUBI_FALSE[3:0] : LPARA_MUBI_TRUE[3:0]),"),
+    ('put_instr_true', 'm_vlsit_axi2tlul_arb.sv', "w_wr_user[LPARA_USER_LOW_W-1:0] = {LPARA_MUBI_FALSE[3:0],", "w_wr_user[LPARA_USER_LOW_W-1:0] = {LPARA_MUBI_TRUE[3:0],"),
     ('read_priority_ignored', 'm_vlsit_axi2tlul_arb.sv', "LPARA_MODE_RD_PRIO: w_pref_rd = ~w_force_other;", "LPARA_MODE_RD_PRIO: w_pref_rd = ~reg_prio_wr;"),
     ('arb_limit_ignored', 'm_vlsit_axi2tlul_arb.sv', "w_force_other = (PARA_ARB_LIMIT != 0) & (reg_lose == LPARA_LIM_W'(PARA_ARB_LIMIT));", "w_force_other = 1'b0;"),
     ('rdata_error_forwarded', 'm_vlsit_axi2tlul_rd_rob.sv', "w_rdata_nxt  = i_cmp_err ? '0 : i_cmp_data;", "w_rdata_nxt  = i_cmp_data;"),

@@ -14,7 +14,7 @@ csr_spec: "VLSIT_CSR_Specification_Template.xlsx"
 
 > **Purpose:** Normative design contract for architecture, RTL, verification, DFT, and physical integration of this IP.
 >
-> **Status of this draft:** The decisions DEC-001 to DEC-023 were taken by the requester; ASM-002, ASM-004, and ASM-006 to ASM-017 are choices of the author that need the requester's confirmation (Section 20; ASM-001, ASM-003, and ASM-005 were closed as DEC-015 to DEC-017). The timing and area targets are open (TBD-001). The RTL is in the folder `rtl` and its verification in the folder `verification`.
+> **Status of this draft:** The decisions DEC-001 to DEC-023 and DEC-025 were taken by the requester; ASM-002, ASM-004, and ASM-006 to ASM-017 are choices of the author that need the requester's confirmation (Section 20; ASM-001, ASM-003, and ASM-005 were closed as DEC-015 to DEC-017). The timing and area targets are open (TBD-001). The RTL is in the folder `rtl` and its verification in the folder `verification`.
 >
 > Requirement terms: **shall** = mandatory and testable; **should** = recommended; **may** = optional. Every mandatory requirement has a stable REQ-<AREA>-<NNN> identifier and a verification method.
 
@@ -49,7 +49,7 @@ csr_spec: "VLSIT_CSR_Specification_Template.xlsx"
 
 The AXI2TLUL Bridge connects one AMBA AXI4 Manager (for example a CPU core or a DMA engine) to the TileLink Uncached Lightweight (TL-UL) bus of OpenTitan (REF-001, REF-002). On the AXI side the bridge is an AXI4 Subordinate; on the TL-UL side it is one TL-UL host. TL-UL has no bursts, so the bridge splits every AXI burst into a sequence of single-beat TL-UL requests, tags each request, and merges the TL-UL responses back into AXI read data and write responses in the order that AXI requires. The goal is high throughput and low latency: every output of the bridge comes directly from a flip-flop, and the bridge accepts and produces one beat per clock cycle when its inputs are valid and its receivers are ready.
 
-**Included:** AXI4 read and write channels (AR, R, AW, W, B) with INCR, WRAP, and FIXED bursts of 1 to 256 beats (the limits of AXI4), narrow and unaligned transfers; one TL-UL host port (channels A and D); one clock for both sides; data width `PARA_DATA_W` equal on both sides (32, 64, 128, and wider); several outstanding beats with tagging, a slot table, and per-ID ordering of the AXI responses (AXI IDs of different bursts may complete out of order, equal IDs stay in order); arbitration between reads and writes on TL-UL channel A; error mapping of TL-UL errors and of illegal AXI bursts to SLVERR; the instruction-fetch attribute (`instr_type`) from `AxPROT[2]`; four one-cycle status pulses; a storage module that can be replaced by an SRAM macro.
+**Included:** AXI4 read and write channels (AR, R, AW, W, B) with INCR, WRAP, and FIXED bursts of 1 to 256 beats (the limits of AXI4), narrow and unaligned transfers; one TL-UL host port (channels A and D); one clock for both sides; data width `PARA_DATA_W` equal on both sides (32, 64, 128, and wider); several outstanding beats with tagging, a slot table, and per-ID ordering of the AXI responses (AXI IDs of different bursts may complete out of order, equal IDs stay in order); arbitration between reads and writes on TL-UL channel A; error mapping of TL-UL errors and of illegal AXI bursts to SLVERR; the instruction-fetch attribute (`instr_type`) of a read from `ARPROT[2]`, and `instr_type` False on every write; four one-cycle status pulses; a storage module that can be replaced by an SRAM macro.
 
 **Excluded:** address decoding and routing to several TL-UL devices (the TL-UL fabric does it); AXI3, AXI4-Lite, AXI5, and USER signals; exclusive-access monitoring (exclusive requests complete as normal accesses with OKAY); AXI `AxCACHE`, `AxQOS`, and `AxREGION` (ignored); data-width conversion; clock-domain crossing; command and data integrity generation or checking (done by external OpenTitan blocks, Section 18, which assume 32-bit data); a timeout of the TL-UL device; software-visible registers.
 
@@ -60,7 +60,7 @@ The AXI2TLUL Bridge connects one AMBA AXI4 Manager (for example a CPU core or a 
 | Target SoC / product class | OpenTitan-style SoC in which an AXI4 Manager must reach TL-UL devices (peripherals, SRAM, registers). The SoC itself is not fixed. |
 | Technology / library assumptions | No target library is selected. The bridge is technology-independent RTL. The stand-in cell and macro models of `common_rtl/000_Common/rtl_cells` (`VLSIT_CELL_*`) are used only if the storage macro option is selected. |
 | Operating modes and workload | One clock for the AXI and TL-UL sides. Mixed read and write traffic with bursts; the sustained rate is one beat per cycle per direction, limited to one TL-UL request per cycle in total. |
-| Security / privilege context | `AxPROT[2]` (instruction access) is passed to the TL-UL `instr_type` attribute. No other privilege information is passed. |
+| Security / privilege context | `ARPROT[2]` (instruction access) is passed to the TL-UL `instr_type` attribute of a Get. A Put always has `instr_type` False. No other privilege information is passed. |
 | External dependencies | An AXI4 Manager; a TL-UL fabric or device that follows REF-002; the SoC clock and reset controller; optionally the OpenTitan blocks `tlul_cmd_intg_gen` and `tlul_rsp_intg_chk` when the target devices check integrity (DEP-003). |
 
 ### 1.3 Feature summary
@@ -75,7 +75,7 @@ The AXI2TLUL Bridge connects one AMBA AXI4 Manager (for example a CPU core or a 
 | FEAT-006 | Read and write arbitration on channel A | Required | `PARA_ARB_MODE`, `PARA_ARB_LIMIT` | REQ-FUNC-013, REQ-FUNC-014, REQ-FUNC-021 |
 | FEAT-007 | Error mapping to SLVERR and status pulses | Required | Always present | REQ-ERR-001, REQ-ERR-002, REQ-ERR-003, REQ-ERR-004, REQ-ERR-005, REQ-ERR-006 |
 | FEAT-008 | Replaceable storage module (array or SRAM macro) | Required | `PARA_STORE_MACRO` | REQ-RTL-002, REQ-RTL-004 |
-| FEAT-009 | Exclusive access completes with OKAY; `AxPROT[2]` to `instr_type` | Required | Always present | REQ-FUNC-008, REQ-FUNC-011, REQ-INT-001 |
+| FEAT-009 | Exclusive access completes with OKAY; `ARPROT[2]` to `instr_type` of a Get, `instr_type` False for a Put | Required | Always present | REQ-FUNC-008, REQ-FUNC-011, REQ-INT-001 |
 
 ### 1.4 Real-world applications of the features
 
@@ -89,7 +89,7 @@ The AXI2TLUL Bridge connects one AMBA AXI4 Manager (for example a CPU core or a 
 | FEAT-006 | A host that reads and writes at the same time, such as a DMA that copies from one peripheral to another | The bridge chooses between a read and a write on the single TL-UL request channel in a stated order | 3 modes (read first, write first, round robin), 1 request per cycle | One direction is starved and the copy stops | REQ-FUNC-013, REQ-FUNC-014 | User confirmed 2026-11-02 (ASM-018) |
 | FEAT-007 | Firmware that must know that a bus access failed, for example an access to an unmapped peripheral | A TL-UL error becomes an AXI SLVERR and a status pulse that an interrupt controller can count | 1 error response per failed beat, 1 status pulse per error | The software continues with wrong data without a fault | REQ-ERR-001, REQ-ERR-002, REQ-ERR-003, REQ-ERR-004, REQ-ERR-005, REQ-ERR-006 | User confirmed 2026-11-02 (ASM-018) |
 | FEAT-008 | Reorder storage for 64 outstanding beats in a 28 nm SoC | The storage can be a register array for a small design or an SRAM macro for a large one | 64 entries x 64 bit = 4 kbit up to 1 Mbit | The area of the storage is wrong for the product | REQ-RTL-002, REQ-RTL-004 | User confirmed 2026-11-02 (ASM-018) |
-| FEAT-009 | A RISC-V core that uses atomic operations on a lock in memory, and a fetch from an instruction region | An exclusive access completes with OKAY and the instruction bit of AxPROT becomes the instruction type of TL-UL for a protection unit | 1 exclusive access per lock, 1 bit AxPROT[2] | A lock fails or an instruction fetch is treated as data by the protection unit | REQ-FUNC-008, REQ-FUNC-011, REQ-INT-001 | User confirmed 2026-11-02 (ASM-018) |
+| FEAT-009 | A RISC-V core that uses atomic operations on a lock in memory, and a fetch from an instruction region | An exclusive access completes with OKAY and the instruction bit of ARPROT becomes the instruction type of a TL-UL read for a protection unit | 1 exclusive access per lock, 1 bit ARPROT[2] | A lock fails or an instruction fetch is treated as data by the protection unit | REQ-FUNC-008, REQ-FUNC-011, REQ-INT-001 | User confirmed 2026-11-02 (ASM-018) |
 
 ## 2. Normative references and precedence
 
@@ -135,7 +135,7 @@ Identifiers are permanent. "Applies to" lists the configurations of Section 4. V
 | REQ-FUNC-005 | For a write beat the bridge shall drive o_tl_a_mask = WSTRB AND the lane mask, and o_tl_a_opcode = PutFullData (3'h0) when that mask covers every byte of the aligned transfer region, otherwise PutPartialData (3'h1); a non-contiguous or all-zero mask shall be forwarded unchanged. | REF-002 usage of opcode, size and mask; DEC-013 | All configurations | SIM, CHK |
 | REQ-FUNC-006 | The bridge shall pass WDATA to o_tl_a_data and i_tl_d_data to RDATA without changing the byte lane; for a read request it shall drive o_tl_a_data with all ones (BlankedAData) and in every request it shall drive o_tl_a_param with 3'b000. | REF-002 signals; REF-006 BlankedAData | All configurations | SIM, CHK |
 | REQ-FUNC-007 | The bridge shall give each TL-UL request a tag in o_tl_a_src: slot index in bits [LPARA_SLOT_W-1:0], 1 in bit LPARA_SLOT_W for a write slot (0 for a read slot), and 0 in all higher bits; the tag shall be unique among all outstanding requests of both directions. | REF-002 usage of source and sink ID bits; DEC-006 | All configurations | SIM, CHK, FORMAL |
-| REQ-FUNC-008 | The bridge shall drive o_tl_a_user with instr_type = 4'h6 (mubi4 True) when AxPROT[2] = 1 and 4'h9 (mubi4 False) when AxPROT[2] = 0 in bits [17:14], with cmd_intg and data_intg (bits [13:7] and [6:0]) at 7'h7F, and with all bits from 18 upward at 0. | REF-006 tl_a_user_t, TL_A_USER_DEFAULT, prim_mubi_pkg; DEC-008, DEC-009 | All configurations | SIM, CHK |
+| REQ-FUNC-008 | The bridge shall drive o_tl_a_user with instr_type in bits [17:14]: for a Get 4'h6 (mubi4 True) when ARPROT[2] = 1 and 4'h9 (mubi4 False) when ARPROT[2] = 0, and for a Put always 4'h9 (AWPROT is ignored), with cmd_intg and data_intg (bits [13:7] and [6:0]) at 7'h7F, and with all bits from 18 upward at 0. | REF-006 tl_a_user_t, TL_A_USER_DEFAULT, prim_mubi_pkg; OpenTitan tlul_err (instr_wr_err); DEC-008, DEC-009, DEC-025 | All configurations | SIM, CHK |
 | REQ-FUNC-009 | The bridge shall return R beats and B responses with equal AXI ID in the order in which their requests left the bridge, shall return the AxID of the burst as RID and BID, and may return the responses of different IDs in any order, so that the AXI ordering per ID holds even when the TL-UL responses arrive in another order. | REF-001 A5.2, A6.5; REF-002 usage of source ID bits; DEC-015 | All configurations | SIM, CHK |
 | REQ-FUNC-010 | When a TL-UL response arrives for a slot that is not the oldest slot of its ID context or not in the burst that the R path serves, the bridge shall keep it (data in the storage, flags in the slot) without loss and return it when its turn comes. | REF-002 usage of source ID bits; DEC-006 | All configurations | SIM, CHK |
 | REQ-FUNC-011 | The bridge shall treat a request with AxLOCK = 1 as a normal access and shall complete it with OKAY (never EXOKAY) when no error occurs. | REF-001 A7.2.5; DEC-008 | All configurations | SIM |
@@ -266,7 +266,7 @@ Naming follows the default naming rule (Section 2.2). TL-UL names appear in the 
 | i_axi_awburst | Input | 2 | Burst type (AWBURST) | CLK-MAIN | data (valid with i_axi_awvalid) | Ignored when AWVALID = 0 | Sampled with the AW handshake | All |
 | i_axi_awlock | Input | 1 | Exclusive access request (AWLOCK); ignored, the access is normal | CLK-MAIN | data (valid with i_axi_awvalid) | Ignored | Sampled with the AW handshake | All |
 | i_axi_awcache | Input | 4 | Memory attributes (AWCACHE); ignored | CLK-MAIN | data (valid with i_axi_awvalid) | Ignored | Not used | All |
-| i_axi_awprot | Input | 3 | Protection (AWPROT); bit 2 selects the instruction attribute | CLK-MAIN | data (valid with i_axi_awvalid) | Ignored when AWVALID = 0 | Sampled with the AW handshake | All |
+| i_axi_awprot | Input | 3 | Protection (AWPROT); ignored (DEC-025) | CLK-MAIN | data (valid with i_axi_awvalid) | Ignored when AWVALID = 0 | Sampled with the AW handshake | All |
 | i_axi_awqos | Input | 4 | Quality of service (AWQOS); ignored | CLK-MAIN | data (valid with i_axi_awvalid) | Ignored | Not used | All |
 | i_axi_awregion | Input | 4 | Region identifier (AWREGION); ignored | CLK-MAIN | data (valid with i_axi_awvalid) | Ignored | Not used | All |
 | i_axi_wvalid | Input | 1 | Write data valid (WVALID) | CLK-MAIN | level | Manager drives 0 in reset | Sampled at the rising edge; handshake with o_axi_wready | All |
@@ -336,7 +336,8 @@ Naming follows the default naming rule (Section 2.2). TL-UL names appear in the 
 | Write strobes | Any `WSTRB` pattern, including non-contiguous and all-zero | None | `WSTRB` AND lane mask goes to `a_mask`; opcode PutPartialData unless the mask is full (REQ-FUNC-005); the device may answer `d_error` | REQ-FUNC-005 |
 | Exclusive access (`AxLOCK` = 1) | Treated as a normal access | None | Completes with OKAY (exclusive failed in AXI terms), never EXOKAY | REQ-FUNC-011 |
 | `AxCACHE`, `AxQOS`, `AxREGION` | Any value | None | Ignored | REQ-FUNC-012 |
-| `AxPROT[2]` | 0 = data, 1 = instruction | None | Becomes `instr_type` (False / True) | REQ-FUNC-008 |
+| `ARPROT[2]` | 0 = data, 1 = instruction | None | Becomes `instr_type` of the Get (False / True) | REQ-FUNC-008 |
+| `AWPROT[2]` | 0 = data, 1 = instruction | None | Ignored; `instr_type` of a Put is False (DEC-025) | REQ-FUNC-008 |
 | `AxID` | Any value, any reuse | None, except that a new ID waits while all ID contexts are busy | Stored with the slot, returned as `RID` / `BID`; order kept per ID (REQ-FUNC-009) | REQ-FUNC-009, REQ-FUNC-018 |
 | W data before AW | Accepted by the W slice up to its depth, then `o_axi_wready` drops | None | Held until the AW burst is active | REQ-FUNC-015 |
 | `WLAST` not matching `AWLEN` | None (master error) | Last beat without `WLAST`, or `WLAST` before the last beat | The burst ends after `AWLEN`+1 beats; `o_evt_axi_err_wr` pulses | REQ-ERR-006 |
@@ -354,7 +355,7 @@ Naming follows the default naming rule (Section 2.2). TL-UL names appear in the 
 | `a_address` | beat address `Address_N` with the low `AxSIZE` bits cleared |
 | `a_mask` | read: byte lanes of the transfer; write: byte lanes AND `WSTRB` |
 | `a_data` | write: `WDATA` unchanged; read: all ones (`BlankedAData`, REF-006) |
-| `a_user` | `instr_type` from `AxPROT[2]` (mubi4 True 4'h6, False 4'h9), `cmd_intg` and `data_intg` all ones (`TL_A_USER_DEFAULT`), reserved bits 0 (REF-006) |
+| `a_user` | `instr_type`: from `ARPROT[2]` for a Get (mubi4 True 4'h6, False 4'h9), always False for a Put, `cmd_intg` and `data_intg` all ones (`TL_A_USER_DEFAULT`), reserved bits 0 (REF-006) |
 
 | Case | Legal behavior | Illegal / unsupported case | IP response | Requirement IDs |
 |---|---|---|---|---|
@@ -466,7 +467,7 @@ The slot index in `a_source` is implementation-defined (DEC-020): the bridge giv
 | `a_user` | `PARA_TL_AUSER_W` | Packed, most significant first: reserved, `instr_type`, `cmd_intg`, `data_intg` (`tl_a_user_t` of REF-006); the four fields follow | None | None |
 | `a_user[6:0]` | 7 | `data_intg` = 7'h7F | None | None |
 | `a_user[13:7]` | 7 | `cmd_intg` = 7'h7F | None | None |
-| `a_user[17:14]` | 4 | `instr_type` mubi4: 4'h6 (True) when `AxPROT[2]` = 1, 4'h9 (False) when 0 | None | None |
+| `a_user[17:14]` | 4 | `instr_type` mubi4: for a Get 4'h6 (True) when `ARPROT[2]` = 1 and 4'h9 (False) when 0; for a Put always 4'h9 | None | None |
 | `a_user[PARA_TL_AUSER_W−1:18]` | `PARA_TL_AUSER_W` − 18 | Reserved, 0 | None | None |
 | `a_opcode` | 3 | Get 3'h4, PutFullData 3'h0, PutPartialData 3'h1 | None | Other values are never driven |
 | `d_opcode` | 3 | AccessAck 3'h0 (write), AccessAckData 3'h1 (read) | None | Other values, or the wrong one for the slot: bad response |
@@ -795,7 +796,7 @@ Levels: block simulation of the whole bridge against an AXI4 Manager model and a
 | TEST-009 | REQ-ERR-001, REQ-ERR-002 | d_error on a single beat, on the first, middle, and last beat of read and write bursts | Read: SLVERR on that beat only; write: one SLVERR B; no beat lost | Directed | CFG-BASE |
 | TEST-010 | REQ-ERR-003 | Every illegal burst condition on AR and on AW (reserved burst, size above bus, WRAP length and alignment, FIXED above 16, INCR across 4 KB) | No TL-UL request; SLVERR on every beat (read) or one B (write); W beats consumed; one pulse on o_evt_axi_err_rd (AR) or o_evt_axi_err_wr (AW) | Directed | CFG-BASE, CFG-WIDE |
 | TEST-011 | REQ-FUNC-013, REQ-FUNC-014, REQ-FUNC-021 | Simultaneous read and write streams under each PARA_ARB_MODE, and under modes 1 and 2 with PARA_ARB_LIMIT above 0 | Grant pattern as specified; no starvation in mode 0; with a limit the other direction is granted in every (N+1)th tie | Directed, random | CFG-BASE, CFG-RDLIM, CFG-WRLIM |
-| TEST-012 | REQ-FUNC-008, REQ-FUNC-011, REQ-FUNC-012, REQ-INT-001 | AxLOCK = 1, all AxPROT values, random AxCACHE, AxQOS, AxREGION | Normal access with OKAY; instr_type follows AxPROT[2]; integrity bits at default; other sidebands without effect | Directed | CFG-BASE |
+| TEST-012 | REQ-FUNC-008, REQ-FUNC-011, REQ-FUNC-012, REQ-INT-001 | AxLOCK = 1, all AxPROT values, random AxCACHE, AxQOS, AxREGION | Normal access with OKAY; instr_type of a Get follows ARPROT[2]; a write with AWPROT[2] = 1 is a Put with instr_type False, gets OKAY from a device with the OpenTitan tlul_err rule and changes the memory; integrity bits at default; other sidebands without effect | Directed | CFG-BASE |
 | TEST-013 | REQ-RESET-001, REQ-RESET-002, REQ-RESET-003, REQ-IF-006 | Reset values; reset in the middle of read and write traffic; late device responses after reset | Idle outputs; no slot left; late responses discarded with o_evt_orphan_resp; ready timing | Directed | CFG-BASE |
 | TEST-014 | REQ-PARAM-001, REQ-PARAM-002, REQ-PARAM-003, REQ-FUNC-007 | Sweep of PARA_DATA_W, PARA_ADDR_W, PARA_AXI_ID_W, PARA_TL_SRC_W, PARA_TL_AUSER_W, PARA_NUM_RD, PARA_NUM_WR over the legal ranges | Elaborates; lint clean; tag layout and widths as specified | Elaboration, directed | All |
 | TEST-015 | REQ-PERF-001, REQ-PERF-002, REQ-PERF-003, REQ-PERF-004, REQ-PERF-005, REQ-IF-003, REQ-IF-005 | Cycle counting of latency and throughput with an ideal device (answer in the next cycle) and with a device of k extra cycles | 1 + 1 cycle latency; 1 beat per cycle sustained when slots are sufficient; throughput equals slots/(3 + k) otherwise | Directed | CFG-BASE |
@@ -910,7 +911,7 @@ set_output_delay -clock CLK_MAIN -min 0.0 [get_ports {o_axi_* o_tl_* o_evt_*}]
 
 | Topic | Requirement / rationale | Verification method / expected behavior |
 |---|---|---|
-| Security boundary and threat assumptions | The bridge is not a security boundary. It passes `AxPROT[2]` as `instr_type`. It does not check or enforce access rights. | Inspection; TEST-012 |
+| Security boundary and threat assumptions | The bridge is not a security boundary. It passes `ARPROT[2]` as `instr_type` of a Get and marks every Put as a data access. It does not check or enforce access rights. | Inspection; TEST-012 |
 | Access control / privilege | N/A: the bridge has no access-control function; the SoC policy is applied by TL-UL devices from `instr_type` and by the AXI interconnect. | Inspection |
 | Secure clearing / zeroization | None required: the storage is not cleared on completion; a stored word is overwritten by the next response and is not visible to the Manager before it is written (validity by the DONE flag). | Inspection |
 | Information leakage / side channels | An illegal burst returns data 0, not stale data. A read beat of a TL-UL error returns data 0 as well (DEC-022), so the data of a failed access never reaches the Manager. | TEST-009, TEST-010 |
@@ -989,7 +990,7 @@ Decisions (DEC) were taken by the requester in the question rounds of 2026-10-26
 | DEC-005 | Decision | Every output comes from a flip-flop and the pipeline is continuous: with valid inputs and ready receivers each stage moves one beat per cycle | Slices, output registers, latency of Section 13 | Closed 2026-10-26 |
 | DEC-006 | Decision | Several outstanding beats, configurable; a_source carries a tag; large storage is a separate module that can be replaced by an SRAM macro | Slot tables, store module, PARA_NUM_RD, PARA_NUM_WR, PARA_STORE_MACRO | Closed 2026-10-26 |
 | DEC-007 | Decision | All three burst types and narrow transfers; round-robin read/write arbitration on channel A, priority modes by parameter | Engines, arbiter | Closed 2026-10-26 |
-| DEC-008 | Decision | Exclusive access completes with OKAY; AxPROT[2] goes to instr_type; AxCACHE, AxQOS, AxREGION ignored | Section 6.3 | Closed 2026-10-26 |
+| DEC-008 | Decision | Exclusive access completes with OKAY; ARPROT[2] goes to instr_type of a Get (writes: DEC-025); AxCACHE, AxQOS, AxREGION ignored | Section 6.3 | Closed 2026-10-26 |
 | DEC-009 | Decision | No integrity generation or check in the bridge; integrity fields at TL_A_USER_DEFAULT (all ones); external tlul_cmd_intg_gen and tlul_rsp_intg_chk when the device checks integrity | o_tl_a_user, integration notes (Section 18) | Closed 2026-10-26; replaces the earlier choice of zeros |
 | DEC-010 | Decision | d_error maps to SLVERR (the beat for reads, the burst for writes); illegal AXI bursts map to SLVERR; no timeout | Section 12 | Closed 2026-10-26 |
 | DEC-011 | Decision | Defaults: PARA_DATA_W 32, PARA_ADDR_W 32, PARA_AXI_ID_W 8, PARA_TL_SRC_W 8, 16 read and 16 write outstanding beats | Section 8 | Closed 2026-10-26 |
@@ -1006,6 +1007,7 @@ Decisions (DEC) were taken by the requester in the question rounds of 2026-10-26
 | DEC-024 | Decision | The six FSM figures of Section 10.1 show state changes only; the hold of a state is described in the table column "Hold behavior" and is not drawn as a self-loop, because the drawing tool cannot close its geometry rules with the loops. This is a known deviation from FSM drawing rule FSM-005 of the skill vlsit-asic-ip-microspec | Section 10.1 | Closed 2026-11-29 |
 | DEC-023 | Decision | Round-robin arbitration is a least-recently-granted order of the two directions (the direction granted last has the lower priority in the next tie), so each direction waits for at most one grant of the other. The priority modes get the parameter PARA_ARB_LIMIT (0 to 255, default 0): after N consecutive ties won by the preferred direction the next tie goes to the other direction; 0 keeps the fixed priority of the earlier version. The least-recently-granted idea follows the balanced round-robin arbiter of the author's arbiter collection (ArbBalanceRR), reduced to two requesters; no code is reused | Sections 8, 10.4; REQ-FUNC-013, REQ-FUNC-014, REQ-FUNC-021 | Closed 2026-11-29 |
 | DEC-022 | Decision | RDATA is 0 for a read beat that completes with SLVERR, whether the error comes from the device (`d_error`), from a wrong response opcode, or from an illegal burst. The `d_data` of a failed access is not forwarded: it is device-defined (OpenTitan returns all ones) and could carry stale data. This replaces ASM-007 | Section 9, REQ-ERR-001, REQ-ERR-004, ERR-001 | Closed 2026-11-29 |
+| DEC-025 | Decision | A Put always carries `instr_type` False (4'h9) and AWPROT is ignored. OpenTitan devices report an error for a Put with `instr_type` True (`tlul_err`, signal `instr_wr_err`), so passing AWPROT[2] would turn a legal AXI write into SLVERR. This amends DEC-008 (BUG-001) | REQ-FUNC-008, Section 6.3 | Closed 2026-12-26 |
 | ASM-001 | Assumption | Slots of one direction retire in allocation order (global order) | Replaced by the per-ID ordering of DEC-015 | Closed: superseded by DEC-015 |
 | ASM-002 | Assumption | o_tl_d_ready is 1 at all times after reset, because a slot is reserved for every request. A device or fabric that needs d_ready to fall for flow control is not supported | Channel D never stalls | Needs confirmation |
 | ASM-003 | Assumption | A response with the wrong opcode completes the slot with SLVERR and pulses o_evt_bad_resp. REF-002 says a host discards such a response; discarding would leave the slot allocated for ever and hang the AXI Manager, so the bridge completes it | ERR-004 | Closed: confirmed by the requester as DEC-017 (2026-10-26) |

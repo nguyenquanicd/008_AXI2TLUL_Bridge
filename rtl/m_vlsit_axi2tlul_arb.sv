@@ -84,7 +84,6 @@ module m_vlsit_axi2tlul_arb #(
   input  wire  [LPARA_SIZE_W-1:0]    i_wr_size,
   input  wire  [LPARA_STRB_W-1:0]    i_wr_mask,
   input  wire  [PARA_DATA_W-1:0]     i_wr_data,
-  input  wire                        i_wr_instr,
   input  wire  [LPARA_WR_IDX_W-1:0]  i_wr_slot,
 
   // TL-UL channel A
@@ -145,8 +144,10 @@ module m_vlsit_axi2tlul_arb #(
   assign o_wr_gnt      = w_gnt_wr;
 
   // Tag and user bits. The tag has the direction bit above the slot index and zeros above it. The
-  // user bits hold instr_type (mubi4 True for an instruction access, False otherwise) above the two
-  // integrity fields at their default value; the bits above bit 17 are 0.
+  // user bits hold instr_type above the two integrity fields at their default value; the bits
+  // above bit 17 are 0. instr_type of a Get is mubi4 True for an instruction access and False
+  // otherwise. A Put always carries False, because an OpenTitan device answers a Put marked True
+  // with an error.
   assign w_rd_src  = $bits(w_rd_src)'(i_rd_slot);
   assign w_wr_src  = ($bits(w_wr_src)'(1) << LPARA_SLOT_W) | $bits(w_wr_src)'(i_wr_slot);
 
@@ -157,7 +158,7 @@ module m_vlsit_axi2tlul_arb #(
     w_wr_user                   = '0;
     w_rd_user[LPARA_USER_LOW_W-1:0] = {(i_rd_instr ? LPARA_MUBI_TRUE[3:0] : LPARA_MUBI_FALSE[3:0]),
                                        LPARA_INTG_DEFAULT[6:0], LPARA_INTG_DEFAULT[6:0]};
-    w_wr_user[LPARA_USER_LOW_W-1:0] = {(i_wr_instr ? LPARA_MUBI_TRUE[3:0] : LPARA_MUBI_FALSE[3:0]),
+    w_wr_user[LPARA_USER_LOW_W-1:0] = {LPARA_MUBI_FALSE[3:0],
                                        LPARA_INTG_DEFAULT[6:0], LPARA_INTG_DEFAULT[6:0]};
   end
 

@@ -39,8 +39,7 @@ module m_vlsit_axi2tlul_wr_req #(
   localparam logic [31:0] LPARA_LSB_LEN = PARA_AXI_ID_W + PARA_ADDR_W,
   localparam logic [31:0] LPARA_LSB_SIZE = PARA_AXI_ID_W + PARA_ADDR_W + 8,
   localparam logic [31:0] LPARA_LSB_BURST = PARA_AXI_ID_W + PARA_ADDR_W + 11,
-  localparam logic [31:0] LPARA_LSB_PROT2 = PARA_AXI_ID_W + PARA_ADDR_W + 13,
-  localparam logic [31:0] LPARA_AW_W = PARA_AXI_ID_W + PARA_ADDR_W + 14,
+  localparam logic [31:0] LPARA_AW_W = PARA_AXI_ID_W + PARA_ADDR_W + 13,
   localparam logic [31:0] LPARA_W_W = PARA_DATA_W + PARA_DATA_W / 8 + 1,
   localparam logic [31:0] LPARA_BURST_FIXED = 0,
   localparam logic [31:0] LPARA_BURST_INCR = 1,
@@ -72,7 +71,6 @@ module m_vlsit_axi2tlul_wr_req #(
   output logic [LPARA_SIZE_W-1:0]  o_req_size,
   output logic [LPARA_STRB_W-1:0]  o_req_mask,
   output logic [PARA_DATA_W-1:0]   o_req_data,
-  output logic                     o_req_instr,
 
   // Slot allocation to the write slot table
   output logic                     o_alloc_en,
@@ -104,20 +102,17 @@ module m_vlsit_axi2tlul_wr_req #(
   logic [2:0]               reg_size;
   logic [1:0]               reg_burst;
   logic [7:0]               reg_len;
-  logic                     reg_instr;
   logic [PARA_ADDR_W-1:0]   w_addr_nxt;
   logic [7:0]               w_left_nxt;
   logic [PARA_AXI_ID_W-1:0] w_id_nxt;
   logic [2:0]               w_size_nxt;
   logic [1:0]               w_burst_nxt;
   logic [7:0]               w_len_nxt;
-  logic                     w_instr_nxt;
   logic [PARA_AXI_ID_W-1:0] w_aw_id;
   logic [PARA_ADDR_W-1:0]   w_aw_addr;
   logic [7:0]               w_aw_len;
   logic [2:0]               w_aw_size;
   logic [1:0]               w_aw_burst;
-  logic                     w_aw_prot2;
   logic [PARA_DATA_W-1:0]   w_w_data;
   logic [LPARA_STRB_W-1:0]  w_w_strb;
   logic                     w_w_last;
@@ -129,7 +124,6 @@ module m_vlsit_axi2tlul_wr_req #(
   logic [2:0]               w_cur_size;
   logic [7:0]               w_cur_left;
   logic [PARA_AXI_ID_W-1:0] w_cur_id;
-  logic                     w_cur_instr;
   logic                     w_cur_first;
   logic                     w_cur_last;
   logic [LPARA_STRB_W-1:0]  w_mask;
@@ -213,14 +207,13 @@ module m_vlsit_axi2tlul_wr_req #(
     end
   endfunction
 
-  // Fields of the AW beat from the input slice, packed as {prot2, burst, size, len, addr, id}, and
-  // of the W beat, packed as {last, strb, data}.
+  // Fields of the AW beat from the input slice, packed as {burst, size, len, addr, id}, and of the
+  // W beat, packed as {last, strb, data}.
   assign w_aw_id    = i_aw_data[PARA_AXI_ID_W-1:0];
   assign w_aw_addr  = i_aw_data[PARA_AXI_ID_W +: PARA_ADDR_W];
   assign w_aw_len   = i_aw_data[LPARA_LSB_LEN +: LPARA_LEN_W];
   assign w_aw_size  = i_aw_data[LPARA_LSB_SIZE +: LPARA_SIZE_FLD_W];
   assign w_aw_burst = i_aw_data[LPARA_LSB_BURST +: LPARA_BURST_FLD_W];
-  assign w_aw_prot2 = i_aw_data[LPARA_LSB_PROT2];
   assign w_w_data   = i_w_data[PARA_DATA_W-1:0];
   assign w_w_strb   = i_w_data[PARA_DATA_W +: LPARA_STRB_W];
   assign w_w_last   = i_w_data[PARA_DATA_W + LPARA_STRB_W];
@@ -251,14 +244,12 @@ module m_vlsit_axi2tlul_wr_req #(
     w_cur_size  = reg_size;
     w_cur_left  = reg_left;
     w_cur_id    = reg_id;
-    w_cur_instr = reg_instr;
     w_cur_first = (reg_burst == LPARA_BURST_FIXED[1:0]);
     if (reg_fsm_wr_current_state == ENUM_ST_IDLE) begin
       w_cur_addr  = w_aw_addr;
       w_cur_size  = w_aw_size;
       w_cur_left  = w_aw_len;
       w_cur_id    = w_aw_id;
-      w_cur_instr = w_aw_prot2;
       w_cur_first = 1'b1;
     end
     w_cur_last = (w_cur_left == 8'd0);
@@ -321,7 +312,6 @@ module m_vlsit_axi2tlul_wr_req #(
   assign o_req_size    = w_cur_size[LPARA_SIZE_W-1:0];
   assign o_req_mask    = w_mask;
   assign o_req_data    = w_w_data;
-  assign o_req_instr   = w_cur_instr;
   assign o_alloc_en    = w_alloc_en;
   assign o_alloc_gen   = w_alloc_gen;
   assign o_alloc_id    = w_cur_id;
@@ -373,7 +363,6 @@ module m_vlsit_axi2tlul_wr_req #(
     w_size_nxt  = reg_size;
     w_burst_nxt = reg_burst;
     w_len_nxt   = reg_len;
-    w_instr_nxt = reg_instr;
     case (reg_fsm_wr_current_state)
       ENUM_ST_IDLE: begin
         if (i_aw_valid & w_illegal) begin
@@ -386,7 +375,6 @@ module m_vlsit_axi2tlul_wr_req #(
           w_size_nxt  = w_aw_size;
           w_burst_nxt = w_aw_burst;
           w_len_nxt   = w_aw_len;
-          w_instr_nxt = w_aw_prot2;
         end
       end
       ENUM_ST_BURST: begin
@@ -414,7 +402,6 @@ module m_vlsit_axi2tlul_wr_req #(
     reg_size  <= w_size_nxt;
     reg_burst <= w_burst_nxt;
     reg_len   <= w_len_nxt;
-    reg_instr <= w_instr_nxt;
   end
 
 endmodule

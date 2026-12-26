@@ -1,0 +1,54 @@
+requirement,rql_module,rtl_location,test_or_property,status,comment
+REQ-FUNC-001,m_vlsit_axi2tlul_rd_req;m_vlsit_axi2tlul_rd_rob,rtl/m_vlsit_axi2tlul_rd_req.sv:254-288;rtl/m_vlsit_axi2tlul_rd_rob.sv:265-296,TEST-001;TEST-019,match,longest burst run is 40 beats (F-05)
+REQ-FUNC-002,m_vlsit_axi2tlul_wr_req;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_wr_req.sv:276-313;rtl/m_vlsit_axi2tlul_wr_rob.sv:215-224,TEST-004;TEST-019,match,longest burst run is 40 beats (F-05)
+REQ-FUNC-003,m_vlsit_axi2tlul_rd_req;m_vlsit_axi2tlul_wr_req,rtl/m_vlsit_axi2tlul_rd_req.sv:151-170;rtl/m_vlsit_axi2tlul_wr_req.sv:157-176,TEST-002;TEST-003,match,
+REQ-FUNC-004,m_vlsit_axi2tlul_rd_req;m_vlsit_axi2tlul_wr_req,rtl/m_vlsit_axi2tlul_rd_req.sv:293-295;rtl/m_vlsit_axi2tlul_wr_req.sv:320-322,TEST-001;TEST-003,match,
+REQ-FUNC-005,m_vlsit_axi2tlul_wr_req,rtl/m_vlsit_axi2tlul_wr_req.sv:269-270;rtl/m_vlsit_axi2tlul_wr_req.sv:319,TEST-006,match,
+REQ-FUNC-006,m_vlsit_axi2tlul_arb;m_vlsit_axi2tlul_rd_rob,rtl/m_vlsit_axi2tlul_arb.sv:137;rtl/m_vlsit_axi2tlul_arb.sv:219;rtl/m_vlsit_axi2tlul_rd_rob.sv:279,TEST-001;TEST-004,match,
+REQ-FUNC-007,m_vlsit_axi2tlul_arb;m_vlsit_axi2tlul_rsp_dec,rtl/m_vlsit_axi2tlul_arb.sv:150-151;rtl/m_vlsit_axi2tlul_rsp_dec.sv:83-88,TEST-008;TEST-014,match,formal proof not run (F-06)
+REQ-FUNC-008,m_vlsit_axi2tlul_arb,rtl/m_vlsit_axi2tlul_arb.sv:155-162,TEST-012,match,the requirement itself is unsafe for Put (PB-01)
+REQ-FUNC-009,m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:348-395;rtl/m_vlsit_axi2tlul_wr_rob.sv:261-312,TEST-008;TEST-019,match,
+REQ-FUNC-010,m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_store,rtl/m_vlsit_axi2tlul_rd_rob.sv:331-337;rtl/m_vlsit_axi2tlul_rd_rob.sv:401-405,TEST-008;TEST-018,match,
+REQ-FUNC-011,m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:280;rtl/m_vlsit_axi2tlul_wr_rob.sv:222,none (AxLOCK tied to 0),not verified,correct by reading; F-05
+REQ-FUNC-012,m_vlsit_axi2tlul_top,rtl/m_vlsit_axi2tlul_top.sv:247-289,none (inputs tied to 0),not verified,correct by reading; F-05
+REQ-FUNC-013,m_vlsit_axi2tlul_arb,rtl/m_vlsit_axi2tlul_arb.sv:171-184;rtl/m_vlsit_axi2tlul_arb.sv:256-257,TEST-011,match,
+REQ-FUNC-014,m_vlsit_axi2tlul_arb,rtl/m_vlsit_axi2tlul_arb.sv:176-181,TEST-011,match,
+REQ-FUNC-021,m_vlsit_axi2tlul_arb,rtl/m_vlsit_axi2tlul_arb.sv:174;rtl/m_vlsit_axi2tlul_arb.sv:190-198,TEST-011,match,
+REQ-FUNC-015,m_vlsit_axi2tlul_skid;m_vlsit_axi2tlul_wr_req,rtl/m_vlsit_axi2tlul_skid.sv:54-58;rtl/m_vlsit_axi2tlul_wr_req.sv:290-293,TEST-005,match,
+REQ-FUNC-016,m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_wr_rob.sv:165-168;rtl/m_vlsit_axi2tlul_wr_rob.sv:200,TEST-004;TEST-008,mismatch,"RTL orders per ID, text orders all IDs; the text is wrong (spec review PB-03); formal not run (F-06)"
+REQ-FUNC-017,m_vlsit_axi2tlul_rsp_dec;m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_rsp_dec.sv:78;rtl/m_vlsit_axi2tlul_rd_rob.sv:245-251,TEST-007,match,
+REQ-FUNC-018,m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:184-192;rtl/m_vlsit_axi2tlul_wr_rob.sv:145-153,TEST-022,match,formal proof not run (F-06)
+REQ-FUNC-019,m_vlsit_axi2tlul_rd_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:214-237;rtl/m_vlsit_axi2tlul_rd_rob.sv:300-310,TEST-022,match,
+REQ-FUNC-020,m_vlsit_axi2tlul_rd_req;m_vlsit_axi2tlul_rd_rob,rtl/m_vlsit_axi2tlul_rd_req.sv:195-201;rtl/m_vlsit_axi2tlul_rd_rob.sv:191,TEST-022,match,formal proof not run (F-06)
+REQ-IF-001,m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:266;rtl/m_vlsit_axi2tlul_wr_rob.sv:216,TEST-007,match,
+REQ-IF-002,m_vlsit_axi2tlul_top,rtl/m_vlsit_axi2tlul_skid.sv:54;rtl/m_vlsit_axi2tlul_arb.sv:135-143;rtl/m_vlsit_axi2tlul_rd_rob.sv:406-410;rtl/m_vlsit_axi2tlul_wr_rob.sv:318-320,TEST-020;reading,match,
+REQ-IF-003,m_vlsit_axi2tlul_skid,rtl/m_vlsit_axi2tlul_skid.sv:54-106,TEST-015,match,
+REQ-IF-004,m_vlsit_axi2tlul_arb,rtl/m_vlsit_axi2tlul_arb.sv:203-231,TEST-007,match,
+REQ-IF-005,m_vlsit_axi2tlul_arb;m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_arb.sv:172;rtl/m_vlsit_axi2tlul_rd_rob.sv:245;rtl/m_vlsit_axi2tlul_wr_rob.sv:162,TEST-015,match,
+REQ-IF-006,m_vlsit_axi2tlul_rsp_dec,rtl/m_vlsit_axi2tlul_rsp_dec.sv:112-117,TEST-013,match,
+REQ-IF-007,m_vlsit_axi2tlul_rsp_dec,rtl/m_vlsit_axi2tlul_rsp_dec.sv:83-103,none (fields tied to 0),not verified,correct by reading; F-05
+REQ-IF-008,m_vlsit_axi2tlul_skid,rtl/m_vlsit_axi2tlul_skid.sv:54,TEST-005,match,
+REQ-RESET-001,m_vlsit_axi2tlul_top,rtl/m_vlsit_axi2tlul_arb.sv:235-245;rtl/m_vlsit_axi2tlul_rd_rob.sv:414-436;rtl/m_vlsit_axi2tlul_wr_rob.sv:324-337,TEST-013,not verified,correct by reading; ready and payload values are not checked (F-05)
+REQ-RESET-002,m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:414-436;rtl/m_vlsit_axi2tlul_wr_rob.sv:324-337,TEST-013,match,
+REQ-RESET-003,m_vlsit_axi2tlul_rsp_dec,rtl/m_vlsit_axi2tlul_rsp_dec.sv:107-108,TEST-013;TEST-016,match,does not hold once the tag is reused (PB-02)
+REQ-PARAM-001,m_vlsit_axi2tlul_top,rtl/m_vlsit_axi2tlul_top.sv:26-90,TEST-014,not verified,"11 of the legal combinations run; corners and illegal values open (F-04, F-05)"
+REQ-PARAM-002,m_vlsit_axi2tlul_arb;m_vlsit_axi2tlul_rsp_dec,rtl/m_vlsit_axi2tlul_arb.sv:150-151;rtl/m_vlsit_axi2tlul_rsp_dec.sv:85,TEST-014,match,illegal width is not rejected (F-04)
+REQ-PARAM-003,m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:191;rtl/m_vlsit_axi2tlul_wr_rob.sv:152,TEST-007;TEST-014,match,
+REQ-ERR-001,m_vlsit_axi2tlul_rd_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:279-280;rtl/m_vlsit_axi2tlul_rd_rob.sv:285-286,TEST-009,match,
+REQ-ERR-002,m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_wr_rob.sv:211;rtl/m_vlsit_axi2tlul_wr_rob.sv:271-272,TEST-009,match,
+REQ-ERR-003,m_vlsit_axi2tlul_rd_req;m_vlsit_axi2tlul_wr_req,rtl/m_vlsit_axi2tlul_rd_req.sv:265-267;rtl/m_vlsit_axi2tlul_wr_req.sv:286-288;rtl/m_vlsit_axi2tlul_wr_req.sv:311-312,TEST-010,mismatch,more than one pulse if WLAST is wrong too (PB-03)
+REQ-ERR-004,m_vlsit_axi2tlul_rsp_dec,rtl/m_vlsit_axi2tlul_rsp_dec.sv:91;rtl/m_vlsit_axi2tlul_rsp_dec.sv:109,TEST-016,match,
+REQ-ERR-005,m_vlsit_axi2tlul_rsp_dec,rtl/m_vlsit_axi2tlul_rsp_dec.sv:88;rtl/m_vlsit_axi2tlul_rsp_dec.sv:107-108,TEST-016,match,
+REQ-ERR-006,m_vlsit_axi2tlul_wr_req,rtl/m_vlsit_axi2tlul_wr_req.sv:264;rtl/m_vlsit_axi2tlul_wr_req.sv:311-312,TEST-017,match,number of pulses not specified (PB-03)
+REQ-PERF-001,m_vlsit_axi2tlul_skid;m_vlsit_axi2tlul_rd_req;m_vlsit_axi2tlul_wr_req,rtl/m_vlsit_axi2tlul_skid.sv:56-57;rtl/m_vlsit_axi2tlul_rd_req.sv:239-246,TEST-015,match,
+REQ-PERF-002,m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:244-296;rtl/m_vlsit_axi2tlul_wr_rob.sv:200,TEST-015,match,
+REQ-PERF-003,m_vlsit_axi2tlul_arb;m_vlsit_axi2tlul_rd_rob,rtl/m_vlsit_axi2tlul_arb.sv:172;rtl/m_vlsit_axi2tlul_rd_rob.sv:191,TEST-015,match,long reads lose cycles between bursts (spec review PB-05)
+REQ-PERF-004,m_vlsit_axi2tlul_rd_rob;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_rd_rob.sv:341;rtl/m_vlsit_axi2tlul_wr_rob.sv:253,TEST-007;TEST-015,match,formal proof not run (F-06)
+REQ-PERF-005,m_vlsit_axi2tlul_rd_req;m_vlsit_axi2tlul_wr_req,rtl/m_vlsit_axi2tlul_rd_req.sv:261-274;rtl/m_vlsit_axi2tlul_wr_req.sv:284-296,TEST-015,match,
+REQ-RTL-001,m_vlsit_axi2tlul_top,rtl/m_vlsit_axi2tlul_top.sv:247-480,reading,match,
+REQ-RTL-002,m_vlsit_axi2tlul_store;m_vlsit_axi2tlul_store_array,rtl/m_vlsit_axi2tlul_store.sv:46-74,TEST-018,match,
+REQ-RTL-003,m_vlsit_axi2tlul_wr_req;m_vlsit_axi2tlul_wr_rob,rtl/m_vlsit_axi2tlul_wr_req.sv:311;rtl/m_vlsit_axi2tlul_wr_rob.sv:179,rule check; Verilator lint,mismatch,two rule errors (F-02) and a broken lint list (F-03)
+REQ-RTL-004,m_vlsit_axi2tlul_store,rtl/m_vlsit_axi2tlul_store.sv:60-72,TEST-018;reading,match,
+REQ-INT-001,m_vlsit_axi2tlul_arb,rtl/m_vlsit_axi2tlul_arb.sv:155-162,TEST-012,match,
+REQ-VER-001,verification,verification/env/tb_axi2tlul.sv:366-390;verification/tests/axi2tlul_checks.sv:1,regression; 20 seeded faults,match,stimulus gaps in F-05
+REQ-DFT-001,m_vlsit_axi2tlul_top,rtl/m_vlsit_axi2tlul_top.sv:22,TEST-021;Yosys cell list,match,no latch among 1889 flip-flops

@@ -380,7 +380,7 @@ module tb_axi2tlul;
         rg = region(ba, w_size[wq_tx]);
         chk_i.chk(61, 1'b1, (a_addr === ((ba / (1 << w_size[wq_tx])) * (1 << w_size[wq_tx]))) && (a_size === w_size[wq_tx][SZW-1:0]) &&
                             (a_mask === ex_mask) && (a_opcode === ((ex_mask == rg) ? 3'd0 : 3'd1)) &&
-                            (a_data === wd[wq_tx*MAXB + wq_beat]) && (a_user[17:14] === (w_prot[wq_tx] ? 4'h6 : 4'h9)));
+                            (a_data === wd[wq_tx*MAXB + wq_beat]) && (a_user[17:14] === 4'h9));
         if (wq_beat == w_len[wq_tx]) begin wq_tx = wq_tx + 1; wq_beat = 0; end else wq_beat = wq_beat + 1;
       end else chk_i.chk(61, 1'b1, 1'b0);
       acc_put = acc_put + 1;
@@ -418,7 +418,8 @@ module tb_axi2tlul;
     for (i = 0; i < 64 && slot < 0; i = i + 1) if (!q_used[i]) slot = i;
     if (slot < 0) fail("device queue overflow");
     else begin
-      e = beat_err(a_addr);
+      // a Put with instr_type True is an error in every OpenTitan device (tlul_err, instr_wr_err)
+      e = beat_err(a_addr) | ((a_opcode != 3'd4) && (a_user[17:14] === 4'h6));
       base = (a_addr / SB) * SB;
       rd = '0;
       for (i = 0; i < SB; i = i + 1) rd[i*8 +: 8] = mem[base + i];
@@ -601,6 +602,57 @@ module tb_axi2tlul;
       join
       chk_i.chk(69, 1'b1, (c_a == c_aw + 1) && (c_b == c_d + 1));
       if (!((c_a == c_aw + 1) && (c_b == c_d + 1))) $display("  latency: AW %0d A %0d D %0d B %0d", c_aw, c_a, c_d, c_b);
+    end
+  endtask
+
+  // write with AWPROT[2] = 1 to a device with the OpenTitan rule for Put (tlul_err, instr_wr_err): one full and one
+  // partial write get OKAY and change the memory; a read with ARPROT[2] = 1 still carries instr_type True (REQ-FUNC-008)
+  task instr_access;
+    integer k, i, c, b_ok, b_n, g_ok;
+    reg [AW-1:0] a;
+    reg [31:0] dat;
+    reg [3:0] st;
+    reg [7:0] old [0:3];
+    reg ok;
+    begin
+      for (k = 0; k < 2; k = k + 1) begin
+        a = 20'h80400 + k * SB; dat = 32'hA5C30F1E + k; st = (k == 0) ? 4'b1111 : 4'b0101;
+        for (i = 0; i < 4; i = i + 1) old[i] = mem[a + i];
+        b_ok = 0; b_n = 0;
+        fork
+          begin
+            @(posedge clk); awvalid <= 1; awid <= 1; awaddr <= a; awlen <= 0; awsize <= 2; awburst <= 1; awprot <= 3'b100;
+            wvalid <= 1; wdata <= dat; wstrb <= st; wlast <= 1;
+            @(posedge clk); while (!awready) @(posedge clk);
+            awvalid <= 0;
+            while (!wready) @(posedge clk);
+            wvalid <= 0; wlast <= 0;
+          end
+          for (c = 0; c < 40; c = c + 1) begin
+            @(posedge clk);
+            if (bvalid && bready) begin b_n = b_n + 1; if (bresp === 2'b00) b_ok = b_ok + 1; end
+          end
+        join
+        ok = (b_n == 1) && (b_ok == 1);
+        for (i = 0; i < 4; i = i + 1) if (mem[a + i] !== (st[i] ? dat[i*8 +: 8] : old[i])) ok = 0;
+        chk_i.chk(72, 1'b1, ok);
+        if (!ok) $display("  write with AWPROT[2] = 1, strobe %b: B responses %0d, OKAY %0d, memory %h %h %h %h", st, b_n, b_ok, mem[a+3], mem[a+2], mem[a+1], mem[a]);
+      end
+      g_ok = 0;
+      fork
+        begin
+          @(posedge clk); arvalid <= 1; arid <= 1; araddr <= 20'h200; arlen <= 0; arsize <= 2; arburst <= 1; arprot <= 3'b100;
+          @(posedge clk); while (!arready) @(posedge clk);
+          arvalid <= 0; arprot <= 0;
+        end
+        for (c = 0; c < 40; c = c + 1) begin
+          @(posedge clk);
+          if (a_valid && a_ready && a_opcode == 3'd4 && a_user[17:14] === 4'h6) g_ok = g_ok + 1;
+        end
+      join
+      chk_i.chk(72, 1'b1, g_ok == 1);
+      if (g_ok != 1) $display("  read with ARPROT[2] = 1: %0d Get requests with instr_type True (expected 1)", g_ok);
+      awprot <= 0;
     end
   endtask
 
@@ -978,6 +1030,7 @@ module tb_axi2tlul;
       single_read(2, 20'h104, 3); idle_wait(10);
       single_write(3, 20'h80200); idle_wait(8);
       burst_continuity; idle_wait(10);
+      instr_access; idle_wait(6);
       // phase 2: arbitration order of simultaneous requests, after a reset: the first tie goes to the read request
       do_reset(3); idle_wait(5);
       arb_order; idle_wait(40);

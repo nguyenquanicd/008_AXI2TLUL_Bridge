@@ -152,6 +152,7 @@ module axi2tlul_checks #(
     defn(56, "TL-25 a_valid and d_ready known after reset (REQ-RESET-001)");
     defn(57, "TL-26 d_opcode fits the request, device rule (REF-002 opcode)");
     defn(58, "TL-27 d_source answers an outstanding request, device rule (REF-002 source)");
+    defn(59, "TL-28 Put carries instr_type False (REQ-FUNC-008, tlul_err)");
     defn(60, "REL-01 Get request equals the expected read beat (REQ-FUNC-001, 003, 004, 008)");
     defn(61, "REL-02 Put request equals the expected write beat (REQ-FUNC-002, 003, 004, 005, 006)");
     defn(62, "REL-03 illegal burst gives no TL-UL request (REQ-ERR-003)");
@@ -164,6 +165,7 @@ module axi2tlul_checks #(
     defn(69, "REL-10 request latency 1 cycle, response latency 1 cycle (REQ-PERF-001, 002)");
     defn(70, "REL-11 outstanding beats never above the slot tables (REQ-PARAM-003, PERF-004)");
     defn(71, "REL-12 one beat per cycle without bubble in a burst (REQ-PERF-003)");
+    defn(72, "REL-13 AWPROT[2] = 1 write OKAY, ARPROT[2] read True (REQ-FUNC-008)");
     defn(74, "REL-15 arbitration order of simultaneous read and write requests (REQ-FUNC-013, 014)");
     defn(73, "REL-14 reset clears all work, outputs idle (REQ-RESET-001, 002)");
     defn(80, "REL-21 status pulses: orphan and bad response never together, no pulse in reset (REQ-ERR-004, 005)");
@@ -360,6 +362,7 @@ module axi2tlul_checks #(
         chk(47, 1'b1, (a_src[SLOTW] ? ((a_src[SLOTW-1:0]) < NWR) : ((a_src[SLOTW-1:0]) < NRD)) && ((a_src >> (SLOTW + 1)) == 0));
         chk(49, 1'b1, (a_user[17:14] == 4'h6) || (a_user[17:14] == 4'h9));
         chk(50, 1'b1, a_user[13:0] === 14'h3FFF);
+        chk(59, a_opcode != 3'd4, a_user[17:14] === 4'h9);
         chk(51, a_opcode == 3'd4, a_data === {DW{1'b1}});
       end
       if (a_valid && a_ready) begin
