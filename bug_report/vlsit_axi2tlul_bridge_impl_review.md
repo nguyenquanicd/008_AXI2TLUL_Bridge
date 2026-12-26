@@ -22,7 +22,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 
 | Bug ID | Title | Severity | Classification | Proposed action | Engineer Confirmation | Status |
 |---|---|---|---|---|---|---|
-| BUG-001 | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | High | Specification defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-001 | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | High | Specification defect | Fix RTL | Fix RTL | Closed |
 | BUG-002 | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | Update document | Pending | Open |
 | BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Pending | Open |
 | BUG-004 | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | Need more info | Pending | Open |
@@ -44,7 +44,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 4 |
 | Pending confirmation | 9 |
 | Engineer confirmed | 1 |
-| Closed | 0 |
+| Closed | 1 |
 
 ## 3. Bugs
 
@@ -65,7 +65,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Symptom | The write engine passes AWPROT[2] to the arbiter, which sets instr_type to mubi4 True (4'h6) on PutFullData or PutPartialData. The OpenTitan tlul_err module treats a Put with instr_type True as an error, so the device answers d_error = 1 and does not write. The bridge then returns BRESP = SLVERR for a legal write. |
 | Expected | A Put carries instr_type False (4'h9). Source: OpenTitan `hw/ip/tlul/rtl/tlul_err.sv`, signal instr_wr_err (lowRISC master, read on 2026-12-26). |
 | Root-cause analysis | AWPROT[2] is extracted at `rtl/m_vlsit_axi2tlul_wr_req.sv:223`, output at `rtl/m_vlsit_axi2tlul_wr_req.sv:324` and mapped to True at `rtl/m_vlsit_axi2tlul_arb.sv:160`, as REQ-FUNC-008 asks at `spec/AXI2TLUL_Bridge_Design_Specification.md:138` |
-| Evidence | `rtl/m_vlsit_axi2tlul_arb.sv:160`, `rtl/m_vlsit_axi2tlul_wr_req.sv:223`, `rtl/m_vlsit_axi2tlul_wr_req.sv:324` (lines of commit `592af61`). TEST-012, seed 1, in `bug_fix/BUG-001/runs.json`: FAIL on the old RTL (B1-base, B1-wide, B1-macro, B1-min: BRESP SLVERR and memory unchanged), PASS on the fixed RTL (A1-base, A1-wide, A1-macro, A1-min). 19 of 19 waveform scenarios match (A2-scen); the injected bug `put_instr_true` is caught (A3-mut); Verilator lint has no warning in the four configurations. |
+| Evidence | `rtl/m_vlsit_axi2tlul_arb.sv:160`, `rtl/m_vlsit_axi2tlul_wr_req.sv:223`, `rtl/m_vlsit_axi2tlul_wr_req.sv:324` (lines of commit `592af61`). TEST-012, seed 1, in `bug_fix/BUG-001/runs.json`: FAIL on the old RTL (B1-base, B1-wide, B1-macro, B1-min: BRESP SLVERR and memory unchanged), PASS on the fixed RTL (A1-base, A1-wide, A1-macro, A1-min). 19 of 19 waveform scenarios match (A2-scen); the injected bug `put_instr_true` is caught (A3-mut); Verilator lint has no warning in the four configurations. Full regression on commit `4b14ca5`, 2026-12-26: 11 configurations with seeds 1, 2, 3, 33 of 33 runs PASS with no assertion failure and no unexercised assertion; 21 of 21 injected bugs caught. |
 | Classification | Specification defect |
 | Confidence | FACT: reproduced in simulation with a device model that has the tlul_err rule; not simulated with the original OpenTitan module |
 | Severity | High. Legal writes are lost with SLVERR on every OpenTitan-style peripheral. Only masters that set AWPROT[2] on writes are affected. |
@@ -74,8 +74,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | Fixed on branch `fix/bug-001`: `instr_type` of a Put is always False in the RTL (arbiter, write engine, top), the specification (REQ-FUNC-008, DEC-025) and the testbench (task `instr_access`, TL-28, REL-13). RTL baseline `592af61`. Run IDs: B1-base to B1-min fail before, A1-base to A1-min pass after. Open: the full regression of 11 configurations with 3 seeds. |
-| Status | Fixed - awaiting regression |
+| Resolution | Fixed by commit `4b14ca5` on branch `fix/bug-001`: `instr_type` of a Put is always False in the RTL (arbiter, write engine, top), the specification (REQ-FUNC-008, DEC-025) and the testbench (task `instr_access`, TL-28, REL-13). RTL baseline `592af61`. Run IDs: B1-base to B1-min fail before, A1-base to A1-min pass after. Full regression on commit 4b14ca5: 33 of 33 runs PASS. |
+| Status | Closed |
 
 ### BUG-002 After a reset of the bridge alone, an old response can be returned as the data of a new read
 
