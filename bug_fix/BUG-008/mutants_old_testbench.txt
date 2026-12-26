@@ -1,0 +1,8 @@
+New injected bugs with the testbench of commit 7e2786a, seed 5
+| arlock_decoded | NOT CAUGHT |
+| awcache_decoded | NOT CAUGHT |
+| d_param_decoded | NOT CAUGHT |
+| read_addr_high_lost | NOT CAUGHT |
+| write_len_bit7_lost | NOT CAUGHT |
+| ready_high_in_reset | NOT CAUGHT |
+| orphans_merged | caught: ASSERT FAIL @9755000: REL-22 bridge-only reset with drain: orphans, right data (DEC-026) |

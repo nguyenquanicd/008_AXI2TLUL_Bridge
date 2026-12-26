@@ -24,12 +24,12 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 |---|---|---|---|---|---|---|
 | BUG-001 | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | High | Specification defect | Fix RTL | Fix RTL | Closed |
 | BUG-002 | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | Update document | Update document | Closed |
-| BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-004 | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | Need more info | Pending | Open |
 | BUG-005 | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | Fix RTL | Pending | Open |
-| BUG-006 | The delivered lint file list does not elaborate | Medium | Tool or flow issue | Fix setup | Pending | Open |
+| BUG-006 | The delivered lint file list does not elaborate | Medium | Tool or flow issue | Fix setup | Fix setup | Closed |
 | BUG-007 | Illegal parameter values are not rejected | Low | RTL defect | Fix RTL | Pending | Open |
-| BUG-008 | Some planned stimulus is constant and two reset checks cannot fail | Medium | Testbench defect | Fix setup | Pending | Open |
+| BUG-008 | Some planned stimulus is constant and two reset checks cannot fail | Medium | Testbench defect | Fix setup | Fix setup | Closed |
 | BUG-009 | No formal, coverage, synthesis or timing result exists | Medium | Tool or flow issue | Fix setup | Pending | Open |
 | BUG-010 | The guide and the Makefile are out of date | Low | Tool or flow issue | Update document | Pending | Open |
 
@@ -42,9 +42,9 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 1 |
 | Medium | 5 |
 | Low | 4 |
-| Pending confirmation | 7 |
-| Engineer confirmed | 3 |
-| Closed | 2 |
+| Pending confirmation | 5 |
+| Engineer confirmed | 5 |
+| Closed | 5 |
 
 ## 3. Bugs
 
@@ -132,8 +132,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The write engine reports a faulty burst once: at the illegal AW beat, or at the first wrong WLAST of a legal burst. New flop `reg_wlast_err` in `rtl/m_vlsit_axi2tlul_wr_req.sv`. Specification: REQ-ERR-006, sections 5.3, 6.3, 6.4, ERR-006, TEST-017, new DEC-027. Events of two different bursts can still be in consecutive cycles; DEC-027 tells the integrator to count cycles. The same change removes one of the two COM-13 findings of BUG-005. Run IDs: B1-base to B1-wide fail before, A1-base to A1-wide pass after. Open: the full regression of 11 configurations with 3 seeds. |
-| Status | Fixed - awaiting regression |
+| Resolution | The write engine reports a faulty burst once: at the illegal AW beat, or at the first wrong WLAST of a legal burst. New flop `reg_wlast_err` in `rtl/m_vlsit_axi2tlul_wr_req.sv`. Specification: REQ-ERR-006, sections 5.3, 6.3, 6.4, ERR-006, TEST-017, new DEC-027. Events of two different bursts can still be in consecutive cycles; DEC-027 tells the integrator to count cycles. The same change removes one of the two COM-13 findings of BUG-005. Run IDs: B1-base to B1-wide fail before, A1-base to A1-wide pass after. Commit `7e2786a`. Full regression on this RTL with the testbench of BUG-008: 33/33 regression runs PASS (11 configurations, seeds 1 to 3); 19/19 waveform scenarios MATCH; 29/29 injected bugs caught. |
+| Status | Closed |
 
 ### BUG-004 The deepest path has 84 logic levels and links the read input to the write engine
 
@@ -203,24 +203,24 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found on | 2026-12-26 |
 | Level | review |
 | Found by | RTL review, item analysis |
-| Testcase | not applicable |
+| Testcase | Verilator lint with the delivered list |
 | Seed | not applicable |
-| Log | not run |
-| Reproduction | Inspect `lint/filelist_lint.f:4-13` |
+| Log | `bug_fix/BUG-006/lint_before.txt:1` |
+| Reproduction | In `lint/`: `verilator --lint-only -Wall --top-module m_vlsit_axi2tlul_top -f filelist_lint.f` stops with MODMISSING. |
 | Symptom | FACT: Verilator stops with MODMISSING for m_vlsit_axi2tlul_store_array, which `rtl/m_vlsit_axi2tlul_store.sv:47` instantiates. The lint result that the documents claim cannot be repeated with this list. With the module added, seven configurations have 0 warnings. |
 | Expected | After the change: The list then holds every module of the hierarchy, and a single source list cannot drift again. |
 | Root-cause analysis | The storage was split into two modules and `lint/filelist_lint.f:10` lists only the outer one |
-| Evidence | `lint/filelist_lint.f:4-13` |
+| Evidence | `lint/filelist_lint.f:4-13`; before: `bug_fix/BUG-006/lint_before.txt` (exit 1); after: `bug_fix/BUG-006/lint_after.txt` (exit 0, no warning, default configuration) |
 | Classification | Tool or flow issue |
 | Confidence | FACT (see the assessment) |
 | Severity | Medium. The delivered lint file list does not elaborate. |
 | Proposed action | Fix setup: Add ../rtl/m_vlsit_axi2tlul_store_array.sv to the list, or include rtl/filelist.f from it. |
 | Conclusion | The delivered lint file list does not elaborate. Proposed: Fix setup. VI: Filelist lint đi kèm thiếu m_vlsit_axi2tlul_store_array.sv nên lint dừng ngay. Thêm file này thì 7 cấu hình đều sạch. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Fix setup |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-26 |
+| Resolution | `rtl/m_vlsit_axi2tlul_store_array.sv` added to `lint/filelist_lint.f`. `vlsit_run_sim.py regress` now compares the list with `rtl/filelist.f` first and fails when a module is missing, so the two lists cannot drift apart unnoticed. The RTL is not changed. Committed on branch `fix/bug-001` on 2026-12-26. |
+| Status | Closed |
 
 ### BUG-007 Illegal parameter values are not rejected
 
@@ -261,24 +261,24 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found on | 2026-12-26 |
 | Level | review |
 | Found by | RTL review, item analysis |
-| Testcase | not applicable |
-| Seed | not applicable |
-| Log | not run |
-| Reproduction | Inspect `verification/env/tb_axi2tlul.sv:70-81`, `verification/env/tb_axi2tlul.sv:893`, `verification/env/tb_axi2tlul.sv:902` |
+| Testcase | `tb_axi2tlul`, assertions REL-14 and REL-24 to REL-26 |
+| Seed | 1, 2, 3 |
+| Log | `bug_fix/BUG-008/mutants_old_testbench.txt:2` (first injected bug that the old testbench missed) |
+| Reproduction | Run the injected bugs `arlock_decoded`, `awcache_decoded`, `d_param_decoded`, `read_addr_high_lost`, `write_len_bit7_lost` and `ready_high_in_reset` with the testbench of commit `7e2786a`: none is caught. |
 | Symptom | FACT: AxLOCK, AxCACHE, d_param, d_size, d_sink and d_user are tied to 0, so TEST-012 and part of TEST-016 are not performed. The longest burst is 40 beats, not 256. Addresses have 20 active bits. The check at line 893 accepts arready 0 or 1 and the one at line 902 accepts any pulse count. PB-01 to PB-03 pass the regression because no test looks for them. |
 | Expected | After the change: Each requirement then has a stimulus that can fail, which is the purpose of the plan. |
 | Root-cause analysis | Constants at `verification/env/tb_axi2tlul.sv:70` and conditions that are always true at `verification/env/tb_axi2tlul.sv:902` |
-| Evidence | `verification/env/tb_axi2tlul.sv:70-81`, `verification/env/tb_axi2tlul.sv:893`, `verification/env/tb_axi2tlul.sv:902` |
+| Evidence | `verification/env/tb_axi2tlul.sv:70-81`, `verification/env/tb_axi2tlul.sv:1022`, `verification/env/tb_axi2tlul.sv:1031` (lines of commit `7e2786a`). Old testbench: 6 of 7 new injected bugs not caught (`bug_fix/BUG-008/mutants_old_testbench.txt`). New testbench: 33/33 regression runs PASS (11 configurations, seeds 1 to 3); 19/19 waveform scenarios MATCH; 29/29 injected bugs caught (`bug_fix/BUG-008/result.txt`). |
 | Classification | Testbench defect |
 | Confidence | FACT (see the assessment) |
 | Severity | Medium. Some planned stimulus is constant and two reset checks cannot fail. |
 | Proposed action | Fix setup: Randomise the tied fields, run 256-beat bursts and full-width addresses, correct the two checks, and add the directed tests of PB-01 to PB-03. |
 | Conclusion | Some planned stimulus is constant and two reset checks cannot fail. Proposed: Fix setup. VI: AxLOCK, AxCACHE và các trường D bị nối 0; burst dài nhất 40 beat; địa chỉ chỉ 20 bit; hai check reset luôn đúng. Vì vậy một số test trong kế hoạch chưa thực sự chạy. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Fix setup |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-26 |
+| Resolution | Testbench: random AxLOCK, AxCACHE, AxQOS, AxREGION, all AxPROT values, d_param, d_size, d_sink and d_user; random address bits above 19; legal bursts of 256 beats that end at a 4 KB boundary, one of them at the top of the address space. The two reset checks now require ready outputs 0 in cycle 1 and 1 from cycle 2, and exactly one orphan pulse per response that the device still owes. New: every output is 0 in reset (REL-24) and a check that the planned stimulus was reached (REL-26). Seven injected bugs added. The directed tests of PB-01 to PB-03 came with BUG-001 to BUG-003. The RTL is not changed and no new RTL bug was found. Committed on branch `fix/bug-001` on 2026-12-26. |
+| Status | Closed |
 
 ### BUG-009 No formal, coverage, synthesis or timing result exists
 

@@ -19,7 +19,7 @@ module tb_axi2tlul;
   localparam BW = $clog2(SB);
   localparam SZW = $clog2(BW + 1);
   localparam MEMSZ = 1 << 20;
-  localparam MAXB = 64;
+  localparam MAXB = 256;
   localparam MAXTX = 256;
 
   reg clk = 0, rst_n = 1'b1;
@@ -62,23 +62,37 @@ module tb_axi2tlul;
   wire evt_orphan, evt_bad, evt_axi_err_rd, evt_axi_err_wr;
   reg mask_axi_illegal = 0, mask_wlast = 0, mask_tl_resp = 0;
 
+  // ---------------- inputs that the bridge has to ignore (REQ-FUNC-011, REQ-FUNC-012, REQ-IF-007): random in every
+  // transfer, stable while the transfer is stalled; 0 in the scenario mode. They use their own random sequence.
+  integer side_seed = 1;
+  reg [12:0] aw_side = 0, ar_side = 0;            // {lock, cache, qos, region}
+  reg [2:0] d_param = 0;
+  reg [SZW-1:0] d_size = 0;
+  reg d_sink = 0;
+  reg [13:0] d_user = 0;
+  always @(posedge clk) if (!scen) begin
+    if (!(awvalid === 1'b1 && awready !== 1'b1)) aw_side <= $urandom(side_seed);
+    if (!(arvalid === 1'b1 && arready !== 1'b1)) ar_side <= $urandom(side_seed);
+    if (!(d_valid === 1'b1 && d_ready !== 1'b1)) {d_param, d_size, d_sink, d_user} <= $urandom(side_seed);
+  end
+
   m_vlsit_axi2tlul_top #(.PARA_DATA_W(DW), .PARA_ADDR_W(AW), .PARA_AXI_ID_W(IDW), .PARA_TL_SRC_W(SRCW),
     .PARA_TL_AUSER_W(18), .PARA_TL_DUSER_W(14), .PARA_TL_SINK_W(1), .PARA_NUM_RD(NRD), .PARA_NUM_WR(NWR),
     .PARA_NUM_ID_RD(NIDR), .PARA_NUM_ID_WR(NIDW), .PARA_ARB_MODE(ARB), .PARA_ARB_LIMIT(ARBLIM), .PARA_STORE_MACRO(MACRO)) dut (
     .i_clk_main(clk), .i_rst_n_main(rst_n),
     .i_axi_awvalid(awvalid), .o_axi_awready(awready), .i_axi_awid(awid), .i_axi_awaddr(awaddr), .i_axi_awlen(awlen),
-    .i_axi_awsize(awsize), .i_axi_awburst(awburst), .i_axi_awlock(1'b0), .i_axi_awcache(4'd0), .i_axi_awprot(awprot),
-    .i_axi_awqos(4'd0), .i_axi_awregion(4'd0),
+    .i_axi_awsize(awsize), .i_axi_awburst(awburst), .i_axi_awlock(aw_side[12]), .i_axi_awcache(aw_side[11:8]), .i_axi_awprot(awprot),
+    .i_axi_awqos(aw_side[7:4]), .i_axi_awregion(aw_side[3:0]),
     .i_axi_wvalid(wvalid), .o_axi_wready(wready), .i_axi_wdata(wdata), .i_axi_wstrb(wstrb), .i_axi_wlast(wlast),
     .o_axi_bvalid(bvalid), .i_axi_bready(bready), .o_axi_bid(bid), .o_axi_bresp(bresp),
     .i_axi_arvalid(arvalid), .o_axi_arready(arready), .i_axi_arid(arid), .i_axi_araddr(araddr), .i_axi_arlen(arlen),
-    .i_axi_arsize(arsize), .i_axi_arburst(arburst), .i_axi_arlock(1'b0), .i_axi_arcache(4'd0), .i_axi_arprot(arprot),
-    .i_axi_arqos(4'd0), .i_axi_arregion(4'd0),
+    .i_axi_arsize(arsize), .i_axi_arburst(arburst), .i_axi_arlock(ar_side[12]), .i_axi_arcache(ar_side[11:8]), .i_axi_arprot(arprot),
+    .i_axi_arqos(ar_side[7:4]), .i_axi_arregion(ar_side[3:0]),
     .o_axi_rvalid(rvalid), .i_axi_rready(rready), .o_axi_rid(rid), .o_axi_rdata(rdata), .o_axi_rresp(rresp), .o_axi_rlast(rlast),
     .o_tl_a_valid(a_valid), .i_tl_a_ready(a_ready), .o_tl_a_opcode(a_opcode), .o_tl_a_param(a_param), .o_tl_a_size(a_size),
     .o_tl_a_src(a_src), .o_tl_a_addr(a_addr), .o_tl_a_mask(a_mask), .o_tl_a_data(a_data), .o_tl_a_user(a_user),
-    .i_tl_d_valid(d_valid), .o_tl_d_ready(d_ready), .i_tl_d_opcode(d_opcode), .i_tl_d_param(3'd0), .i_tl_d_size({SZW{1'b0}}),
-    .i_tl_d_src(d_src), .i_tl_d_sink(1'b0), .i_tl_d_data(d_data), .i_tl_d_user(14'd0), .i_tl_d_err(d_err),
+    .i_tl_d_valid(d_valid), .o_tl_d_ready(d_ready), .i_tl_d_opcode(d_opcode), .i_tl_d_param(d_param), .i_tl_d_size(d_size),
+    .i_tl_d_src(d_src), .i_tl_d_sink(d_sink), .i_tl_d_data(d_data), .i_tl_d_user(d_user), .i_tl_d_err(d_err),
     .o_evt_orphan_resp(evt_orphan), .o_evt_bad_resp(evt_bad), .o_evt_axi_err_rd(evt_axi_err_rd), .o_evt_axi_err_wr(evt_axi_err_wr));
 
   axi2tlul_checks #(.DW(DW), .AW(AW), .IDW(IDW), .SRCW(SRCW), .NRD(NRD), .NWR(NWR), .NIDR(NIDR), .NIDW(NIDW)) chk_i (
@@ -112,7 +126,7 @@ module tb_axi2tlul;
   endfunction
 
   // ---------------- knobs of the current batch
-  reg kn_illegal = 0, kn_err = 0, kn_wlast = 0, kn_reorder = 1, kn_ideal = 0;
+  reg kn_illegal = 0, kn_err = 0, kn_wlast = 0, kn_reorder = 1, kn_ideal = 0, kn_long = 0;
   integer kn_dmx = 4, kn_bpr = 3, kn_ids = 6;
 
   // ---------------- transaction tables of the current batch
@@ -138,21 +152,20 @@ module tb_axi2tlul;
 
   // beat address, lanes and legality (independent of the RTL)
   function [AW-1:0] beat_addr(input [AW-1:0] a, input integer len, input [2:0] size, input [1:0] burst, input integer k);
-    integer nb, wrapsz, base, j;
-    reg [AW-1:0] cur;
+    integer nb, wrapsz;
+    reg [AW-1:0] al, base;
     begin
-      nb = 1 << size; cur = a;
-      for (j = 0; j < k; j = j + 1) begin
-        if (burst == 2'd1 || burst == 2'd2) begin
-          cur = ((cur / nb) * nb) + nb;
-          if (burst == 2'd2) begin
-            wrapsz = nb * (len + 1); base = (a / wrapsz) * wrapsz;
-            if (cur == base + wrapsz) cur = base;
-          end
-        end
-      end
-      beat_addr = cur;
+      nb = 1 << size; al = (a / nb) * nb; wrapsz = nb * (len + 1); base = (a / wrapsz) * wrapsz;
+      if (k == 0) beat_addr = a;
+      else if (burst == 2'd1) beat_addr = al + k * nb;
+      else if (burst == 2'd2) beat_addr = base + ((al - base + k * nb) % wrapsz);
+      else beat_addr = a;
     end
+  endfunction
+  // index of byte lane i of the bus word of an address in the 1 MB memory (the address bits above 19 are checked on
+  // the request itself, REL-01 and REL-02)
+  function [19:0] mi(input [AW-1:0] a, input integer i);
+    mi = (a / SB) * SB + i;
   endfunction
   function integer lane_lo(input [AW-1:0] ba, input [2:0] size, input [1:0] burst, input integer k);
     integer nb, off;
@@ -180,7 +193,8 @@ module tb_axi2tlul;
     end
   endfunction
   function is_illegal(input [AW-1:0] a, input [7:0] len, input [2:0] size, input [1:0] burst);
-    integer nb, al;
+    integer nb;
+    reg [AW-1:0] al;
     begin
       nb = 1 << size; al = (a / nb) * nb; is_illegal = 0;
       if (burst == 2'd3) is_illegal = 1;
@@ -199,7 +213,7 @@ module tb_axi2tlul;
   // ---------------- random transaction generation
   task gen_tx(input is_wr, input integer n);
     integer sz, ln, bt, sel, k, i, lo, hi;
-    reg [AW-1:0] a, ba;
+    reg [AW-1:0] a, ba, hia;
     reg [IDW-1:0] id;
     reg illg, pr;
     reg [DW-1:0] dat;
@@ -214,7 +228,7 @@ module tb_axi2tlul;
       case (bt)
         0: ln = $urandom(seed) % 16;
         2: begin sel = $urandom(seed) % 4; ln = (sel == 0) ? 1 : (sel == 1) ? 3 : (sel == 2) ? 7 : 15; a = (a >> sz) << sz; end
-        default: ln = $urandom(seed) % 40;
+        default: ln = ($urandom(seed) % 16 == 0) ? 255 : ($urandom(seed) % 40);
       endcase
       if (bt == 1)
         while ((((a / (1 << sz)) * (1 << sz)) % 4096) + (ln + 1) * (1 << sz) > 4096) ln = ln / 2;
@@ -227,6 +241,16 @@ module tb_axi2tlul;
           default: begin bt = 2; a = a | 1; sz = (BW > 0) ? 1 : 0; ln = 3; end
         endcase
       end
+      // long batch: INCR bursts of 256 beats that end exactly at a 4 KB boundary
+      if (kn_long) begin
+        bt = 1; sz = sz % 3; ln = 255;
+        if (n == 0) a = a | 20'h7F000;
+        a = (a & 20'hFF000) | (4096 - (256 << sz));
+      end
+      // address bits above 19: random, or all ones (the first write of a long batch ends at the top of the address space)
+      hia = {$urandom(side_seed), $urandom(side_seed)};
+      if (($urandom(side_seed) % 8 == 0) || (kn_long && n == 0)) hia = '1;
+      a = {hia[AW-1:20], a[19:0]};
       illg = is_illegal(a, ln, sz, bt);
       if (is_wr) begin
         w_id[n] = id; w_addr[n] = a; w_len[n] = ln; w_size[n] = sz; w_burst[n] = bt; w_prot[n] = pr; w_ill[n] = illg;
@@ -252,7 +276,7 @@ module tb_axi2tlul;
   task ar_send(input integer n);
     begin
       arvalid <= 1; arid <= r_id[n]; araddr <= r_addr[n]; arlen <= r_len[n]; arsize <= r_size[n]; arburst <= r_burst[n];
-      arprot <= {1'b0, r_prot[n], 1'b0} | {r_prot[n], 2'b00};
+      arprot <= {r_prot[n], 2'b00} | ($urandom(side_seed) & 3);
       @(posedge clk);
       while (!arready) @(posedge clk);
       r_issued = n + 1;
@@ -262,7 +286,7 @@ module tb_axi2tlul;
   task aw_send(input integer n);
     begin
       awvalid <= 1; awid <= w_id[n]; awaddr <= w_addr[n]; awlen <= w_len[n]; awsize <= w_size[n]; awburst <= w_burst[n];
-      awprot <= {w_prot[n], 2'b00};
+      awprot <= {w_prot[n], 2'b00} | ($urandom(side_seed) & 3);
       @(posedge clk);
       while (!awready) @(posedge clk);
       w_issued = n + 1;
@@ -287,7 +311,7 @@ module tb_axi2tlul;
         ba = beat_addr(w_addr[n], w_len[n], w_size[n], w_burst[n], k);
         if (!beat_err(ba))
           for (i = 0; i < SB; i = i + 1)
-            if (ws[n*MAXB + k][i]) shadow[(ba / SB) * SB + i] = wd[n*MAXB + k][i*8 +: 8];
+            if (ws[n*MAXB + k][i]) shadow[mi(ba, i)] = wd[n*MAXB + k][i*8 +: 8];
       end
     end
   endtask
@@ -337,7 +361,7 @@ module tb_axi2tlul;
       if (!beat_e && !r_ill[rd_cur_tx]) begin
         if (rresp !== 2'b00) fail("RRESP not OKAY");
         for (i = lo; i <= hi; i = i + 1)
-          if (rdata[i*8 +: 8] !== pat((ba / SB) * SB + i)) fail("RDATA mismatch");
+          if (rdata[i*8 +: 8] !== pat(mi(ba, i))) fail("RDATA mismatch");
       end
       if (rd_cur_beat == r_len[rd_cur_tx]) begin rd_cur_tx = -1; rd_done = rd_done + 1; end
       else rd_cur_beat = rd_cur_beat + 1;
@@ -421,7 +445,7 @@ module tb_axi2tlul;
     else begin
       // a Put with instr_type True is an error in every OpenTitan device (tlul_err, instr_wr_err)
       e = beat_err(a_addr) | ((a_opcode != 3'd4) && (a_user[17:14] === 4'h6));
-      base = (a_addr / SB) * SB;
+      base = mi(a_addr, 0);
       rd = '0;
       for (i = 0; i < SB; i = i + 1) rd[i*8 +: 8] = mem[base + i];
       if (a_opcode == 3'd4) begin q_op[slot] = 3'd1; q_data[slot] = rd; end
@@ -778,7 +802,7 @@ module tb_axi2tlul;
     dm_mask = dm_mask | (1 << rid);
     lo = lane_lo(dm_addr[rid], 2, 1, 0); hi = lane_hi(dm_addr[rid], 2);
     for (i = lo; i <= hi; i = i + 1)
-      if (rdata[i*8 +: 8] !== pat((dm_addr[rid] / SB) * SB + i)) dm_bad = dm_bad + 1;
+      if (rdata[i*8 +: 8] !== pat(mi(dm_addr[rid], i))) dm_bad = dm_bad + 1;
     if (rresp !== 2'b00 || rlast !== 1'b1) dm_bad = dm_bad + 1;
     dm_n = dm_n + 1;
   end
@@ -985,11 +1009,14 @@ module tb_axi2tlul;
     end
   endtask
 
-  // reset in the middle of traffic, then a short batch to prove normal operation (REQ-RESET-001..003)
-  task reset_in_traffic;
-    integer k, orph0, drained;
+  // reset in the middle of traffic (REQ-RESET-001..003). paused = 1: the device stops its responses before the reset,
+  // so it owes responses for sure. After the release the ready outputs are 0 in cycle 1 and 1 from cycle 2, each
+  // response that the device still owes gives exactly one orphan pulse, and nothing reaches the AXI side.
+  task reset_in_traffic(input paused);
+    integer k, exp_orph, early, left;
+    reg ok;
     begin
-      kn_dmx = 20; kn_ideal = 0; kn_illegal = 0; kn_wlast = 0; kn_err = 0;
+      kn_dmx = 20; kn_ideal = 0; kn_illegal = 0; kn_wlast = 0; kn_err = 0; kn_long = 0;
       sb_init(8);
       chk_i.clear_trackers;
       for (k = 0; k < 8; k = k + 1) begin gen_tx(0, k); gen_tx(1, k); end
@@ -998,17 +1025,22 @@ module tb_axi2tlul;
         begin : ard
           integer ka;
           for (ka = 0; ka < 8; ka = ka + 1) ar_send(ka);
+          forever @(posedge clk);
         end
         begin : awd
           integer kw;
           for (kw = 0; kw < 8; kw = kw + 1) aw_send(kw);
+          forever @(posedge clk);
         end
         begin : wl
           integer kk, j;
           for (kk = 0; kk < 8; kk = kk + 1) for (j = 0; j <= w_len[kk]; j = j + 1) w_beat(kk, j, 1'b0);
+          forever @(posedge clk);
         end
         begin
-          repeat (45) @(posedge clk);
+          repeat (30) @(posedge clk);
+          dev_pause = paused;
+          repeat (15) @(posedge clk);
         end
       join_any
       disable drv;
@@ -1017,18 +1049,24 @@ module tb_axi2tlul;
       // abort the masters and assert the reset
       @(negedge clk);
       rst_n = 0; arvalid <= 0; awvalid <= 0; wvalid <= 0; wlast <= 0;
-      mask_tl_resp = 1; pulse_cnt = 0;
+      mask_tl_resp = 1; pulse_cnt = 0; early = 0;
+      // responses that the device still owes: queued ones and one that waits on channel D
+      exp_orph = (d_valid === 1'b1) ? 1 : 0;
+      for (k = 0; k < 64; k = k + 1) if (q_used[k]) exp_orph = exp_orph + 1;
       repeat (3) @(posedge clk);
-      chk_i.chk(73, 1'b1, (rvalid === 1'b0) && (bvalid === 1'b0) && (a_valid === 1'b0) && (arready === 1'b0 || arready === 1'b1));
-      rst_n <= 1;
-      d_taken = 0;
-      repeat (3) @(posedge clk);
-      // the device still delivers the old responses: each one is orphaned
-      for (k = 0; k < 60; k = k + 1) begin
+      rst_n <= 1; dev_pause = 0;
+      for (k = 0; k < 120; k = k + 1) begin
         @(posedge clk);
+        if (k == 0) chk_i.chk(73, 1'b1, {awready, wready, arready, d_ready} === 4'b0000);
+        if (k == 1) chk_i.chk(73, 1'b1, {awready, wready, arready, d_ready} === 4'b1111);
         if (evt_orphan) pulse_cnt = pulse_cnt + 1;
+        if (rvalid !== 1'b0 || bvalid !== 1'b0 || a_valid !== 1'b0) early = early + 1;
       end
-      chk_i.chk(73, 1'b1, (pulse_cnt >= 0) && (rvalid === 1'b0) && (bvalid === 1'b0) && (a_valid === 1'b0));
+      left = 0;
+      for (k = 0; k < 64; k = k + 1) if (q_used[k]) left = left + 1;
+      ok = (pulse_cnt == exp_orph) && (early == 0) && (left == 0) && (!paused || exp_orph > 0);
+      chk_i.chk(84, 1'b1, ok);
+      if (!ok) $display("  reset in traffic: orphan pulses %0d (expected %0d), cycles with an output valid %0d, responses left %0d", pulse_cnt, exp_orph, early, left);
       mask_tl_resp = 0;
       // clear the device state and show that the bridge works after the reset
       for (k = 0; k < 64; k = k + 1) q_used[k] = 0;
@@ -1036,6 +1074,45 @@ module tb_axi2tlul;
       for (k = 'h80000; k < MEMSZ; k = k + 1) shadow[k] = mem[k];
     end
   endtask
+
+  // ---------------- stimulus coverage: both values of every bit of the ignored inputs and of the address bits above
+  // 19, all PROT values and legal bursts of 256 beats were accepted in both directions (REL-26)
+  reg [12:0] cv_aws1 = 0, cv_aws0 = 0, cv_ars1 = 0, cv_ars0 = 0;
+  reg [17+SZW:0] cv_d1 = 0, cv_d0 = 0;
+  reg [AW-1:20] cv_awa1 = 0, cv_awa0 = 0, cv_ara1 = 0, cv_ara0 = 0;
+  reg [7:0] cv_awp = 0, cv_arp = 0;
+  reg cv_awl = 0, cv_arl = 0;
+  always @(posedge clk) if (!scen && rst_n === 1'b1) begin
+    if (awvalid && awready) begin
+      cv_aws1 = cv_aws1 | aw_side; cv_aws0 = cv_aws0 | ~aw_side; cv_awp[awprot] = 1'b1;
+      cv_awa1 = cv_awa1 | awaddr[AW-1:20]; cv_awa0 = cv_awa0 | ~awaddr[AW-1:20];
+      if (awlen == 8'd255 && !is_illegal(awaddr, awlen, awsize, awburst)) cv_awl = 1'b1;
+    end
+    if (arvalid && arready) begin
+      cv_ars1 = cv_ars1 | ar_side; cv_ars0 = cv_ars0 | ~ar_side; cv_arp[arprot] = 1'b1;
+      cv_ara1 = cv_ara1 | araddr[AW-1:20]; cv_ara0 = cv_ara0 | ~araddr[AW-1:20];
+      if (arlen == 8'd255 && !is_illegal(araddr, arlen, arsize, arburst)) cv_arl = 1'b1;
+    end
+    if (d_valid && d_ready) begin
+      cv_d1 = cv_d1 | {d_param, d_size, d_sink, d_user}; cv_d0 = cv_d0 | ~{d_param, d_size, d_sink, d_user};
+    end
+  end
+  task check_stimulus;
+    reg ok;
+    begin
+      ok = (&cv_aws1) & (&cv_aws0) & (&cv_ars1) & (&cv_ars0) & (&cv_d1) & (&cv_d0) & (&cv_awa1) & (&cv_awa0) &
+           (&cv_ara1) & (&cv_ara0) & (&cv_awp) & (&cv_arp) & cv_awl & cv_arl;
+      chk_i.chk(85, 1'b1, ok);
+      if (!ok) $display("  stimulus: aw side %b %b, ar side %b %b, d %b %b, aw addr %b %b, ar addr %b %b, prot %b %b, 256 beats %b %b",
+                        cv_aws1, cv_aws0, cv_ars1, cv_ars0, cv_d1, cv_d0, cv_awa1, cv_awa0, cv_ara1, cv_ara0, cv_awp, cv_arp, cv_awl, cv_arl);
+    end
+  endtask
+
+  // ---------------- every output is 0 at every clock edge in reset (REQ-RESET-001)
+  always @(posedge clk) if (!scen && rst_n === 1'b0)
+    chk_i.chk(83, 1'b1, ({awready, wready, arready, d_ready, bvalid, bid, bresp, rvalid, rid, rdata, rresp, rlast} === '0) &&
+                        ({a_valid, a_opcode, a_param, a_size, a_src, a_addr, a_mask, a_data, a_user} === '0) &&
+                        ({evt_orphan, evt_bad, evt_axi_err_rd, evt_axi_err_wr} === '0));
 
   // ---------------- scenario mode: inputs from the specification figure
   integer fd, rcode;
@@ -1086,6 +1163,7 @@ module tb_axi2tlul;
   integer n_i, nf, nn;
   initial begin : main
     if (!$value$plusargs("SEED=%d", seed)) seed = 1;
+    side_seed = seed + 32'h5EED0000;
     if ($value$plusargs("TEST=%s", test_name)) begin end
     if ($value$plusargs("STIM=%s", stim_name)) scen = 1;
     if ($value$plusargs("VCD=%s", vcd_name)) begin
@@ -1135,8 +1213,13 @@ module tb_axi2tlul;
       run_batch(NTX);
       kn_illegal = 1; kn_err = 1; kn_wlast = 0; kn_dmx = 0; kn_reorder = 0; kn_bpr = 4; kn_ids = 3;
       run_batch(NTX);
-      // phase 5: reset in the middle of traffic
-      reset_in_traffic;
+      // phase 4b: 256-beat bursts up to a 4 KB boundary, device errors included (REQ-FUNC-001, 002, TEST-002, TEST-004)
+      kn_long = 1; kn_illegal = 0; kn_err = 1; kn_wlast = 0; kn_dmx = 3; kn_reorder = 1; kn_bpr = 4; kn_ids = 4;
+      run_batch(5);
+      kn_long = 0;
+      // phase 5: reset in the middle of traffic, with and without a paused device
+      reset_in_traffic(1'b1); idle_wait(8);
+      reset_in_traffic(1'b0);
       kn_illegal = 0; kn_err = 0; kn_wlast = 0; kn_dmx = 3; kn_reorder = 1; kn_bpr = 3; kn_ids = 4;
       idle_wait(8);
       run_batch(30);
@@ -1147,6 +1230,7 @@ module tb_axi2tlul;
           n_i = MEMSZ;
         end
       if (a_valid) fail("a_valid after the end of the test");
+      check_stimulus;
       chk_i.report(1'b1, nf, nn);
       $display("assertion failures: %0d, assertions never exercised: %0d", nf, nn);
       if (errors == 0 && nf == 0 && nn == 0) $display("PASS tb_axi2tlul");

@@ -19,8 +19,8 @@
 | Low | 3 |
 | Waivable | 0 |
 | Fixable | 7 |
-| Engineer confirmed | 3 |
-| Pending confirmation | 7 |
+| Engineer confirmed | 5 |
+| Pending confirmation | 5 |
 
 The severity rows count the findings `F-NN` only; each potential bug has its own severity in section 3.
 
@@ -355,9 +355,9 @@ w_wr_user[LPARA_USER_LOW_W-1:0] = {LPARA_MUBI_FALSE[3:0],
 | PB-03 | Low | One write burst can raise the AXI error pulse several times, and adjacent events merge | `rtl/m_vlsit_axi2tlul_wr_req.sv:311-312`, `rtl/m_vlsit_axi2tlul_wr_req.sv:288`, `rtl/m_vlsit_axi2tlul_evt.sv:43-56` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | One o_evt_axi_err_wr pulse per faulty write burst in RTL, specification (DEC-027) and testbench; see BUG-003. |
 | F-01 | Medium | The deepest path has 84 logic levels and links the read input to the write engine | `rtl/m_vlsit_axi2tlul_skid.sv:57`, `rtl/m_vlsit_axi2tlul_rd_req.sv:219-228`, `rtl/m_vlsit_axi2tlul_arb.sv:182-183`, `rtl/m_vlsit_axi2tlul_wr_req.sv:290-293` | fix | Pending |  |  |  |
 | F-02 | Low | The current rule check reports two COM-13 errors and one R-100 warning | `rtl/m_vlsit_axi2tlul_wr_req.sv:311`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:179`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:112` | fix | Pending |  |  |  |
-| F-03 | Medium | The delivered lint file list does not elaborate | `lint/filelist_lint.f:4-13` | fix | Pending |  |  |  |
+| F-03 | Medium | The delivered lint file list does not elaborate | `lint/filelist_lint.f:4-13` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | Setup change, RTL unchanged: missing module added to the lint list, runner checks the list; see BUG-006. |
 | F-04 | Low | Illegal parameter values are not rejected | `rtl/m_vlsit_axi2tlul_top.sv:54-80`, `spec/AXI2TLUL_Bridge_Design_Specification.md` section 8 | fix | Pending |  |  |  |
-| F-05 | Medium | Some planned stimulus is constant and two reset checks cannot fail | `verification/env/tb_axi2tlul.sv:70-81`, `verification/env/tb_axi2tlul.sv:893`, `verification/env/tb_axi2tlul.sv:902` | fix | Pending |  |  |  |
+| F-05 | Medium | Some planned stimulus is constant and two reset checks cannot fail | `verification/env/tb_axi2tlul.sv:70-81`, `verification/env/tb_axi2tlul.sv:893`, `verification/env/tb_axi2tlul.sv:902` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | Testbench change, RTL unchanged: random ignored inputs, 256 beats, full addresses, strict reset checks; see BUG-008. |
 | F-06 | Medium | No formal, coverage, synthesis or timing result exists | `spec/AXI2TLUL_Bridge_Design_Specification.md:137`, `spec/AXI2TLUL_Bridge_Design_Specification.md:147`, repository file list | fix | Pending |  |  |  |
 | F-07 | Low | The guide and the Makefile are out of date | `Makefile:3-4`, `Makefile:32`, `verification/docs/verification_guide.md:13` | fix | Pending |  |  |  |
 

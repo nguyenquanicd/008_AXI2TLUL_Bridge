@@ -1,0 +1,75 @@
+New testbench on the RTL of commit 7e2786a, 2026-12-26. Regression: configuration:seed; m: injected bug, seed 5, configuration base
+(arbitration bugs with their own mode).
+base:1 152s RESULT PASS
+base:2 155s RESULT PASS
+base:3 107s RESULT PASS
+dw1024:1 175s RESULT PASS
+dw1024:2 201s RESULT PASS
+dw1024:3 121s RESULT PASS
+id2:1 100s RESULT PASS
+id2:2 87s RESULT PASS
+id2:3 96s RESULT PASS
+m:arb_limit_ignored 84s | arb_limit_ignored | caught: ASSERT FAIL @4675000: ration order of simultaneous read and write requests (REQ-FUNC-013, 014) |
+m:arlock_decoded 75s | arlock_decoded | caught: ASSERT FAIL @695000: 10 request latency 1 cycle, response latency 1 cycle (REQ-PERF-001, 002) |
+m:awcache_decoded 112s | awcache_decoded | caught: ASSERT FAIL @3235000: REL-13 AWPROT[2] = 1 write OKAY, ARPROT[2] read True (REQ-FUNC-008) |
+m:beat_not_gated 90s | beat_not_gated | caught: ASSERT FAIL @8805000: se for one beat presented in the first cycle after reset (REQ-RESET-003) |
+m:d_param_decoded 81s | d_param_decoded | caught: ASSERT FAIL @3235000: REL-13 AWPROT[2] = 1 write OKAY, ARPROT[2] read True (REQ-FUNC-008) |
+m:d_ready_late 78s | d_ready_late | caught: ASSERT FAIL @55000: TL-21 d_ready 1 from the second cycle after reset (REQ-IF-006) |
+m:error_ignored_read 107s | error_ignored_read | caught: ASSERT FAIL @62645000: REL-05 device error gives SLVERR on the beat or burst (REQ-ERR-001, 002) |
+m:error_ignored_write 112s | error_ignored_write | caught: ASSERT FAIL @63905000: REL-05 device error gives SLVERR on the beat or burst (REQ-ERR-001, 002) |
+m:evt_rd_wr_merged 131s | evt_rd_wr_merged | caught: ASSERT FAIL @113045000: t_axi_err_wr once per illegal burst or WLAST mismatch (REQ-ERR-003, 006) |
+m:fixed_as_incr 106s | fixed_as_incr | caught: ASSERT FAIL @13505000:  Get request equals the expected read beat (REQ-FUNC-001, 003, 004, 008) |
+m:illegal_event_lost 104s | illegal_event_lost | caught: ASSERT FAIL @12375000: REL-23 one o_evt_axi_err_wr cycle per faulty write burst (REQ-ERR-006) |
+m:instr_type_inverted 100s | instr_type_inverted | caught: ASSERT FAIL @4035000: REL-13 AWPROT[2] = 1 write OKAY, ARPROT[2] read True (REQ-FUNC-008) |
+m:interleave_allowed 401s | interleave_allowed | caught: ASSERT FAIL @13955000: REL-06 R and B in order for equal ID, RID and BID right (REQ-FUNC-009) |
+m:no_4k_check 111s | no_4k_check | caught: ASSERT FAIL @62955000:  Get request equals the expected read beat (REQ-FUNC-001, 003, 004, 008) |
+m:orphan_not_reported 110s | orphan_not_reported | caught: ASSERT FAIL @6655000: orphaned response gives one orphan pulse and no AXI effect (REQ-ERR-005) |
+m:orphans_merged 99s | orphans_merged | caught: ASSERT FAIL @9755000: REL-22 bridge-only reset with drain: orphans, right data (DEC-026) |
+m:put_instr_true 115s | put_instr_true | caught: ASSERT FAIL @1485000: TL-28 Put carries instr_type False (REQ-FUNC-008, tlul_err) |
+m:rdata_error_forwarded 102s | rdata_error_forwarded | caught: ASSERT FAIL @62645000: n SLVERR read beat, device error or illegal burst (REQ-ERR-001, DEC-022) |
+m:read_addr_high_lost 85s | read_addr_high_lost | caught: ASSERT FAIL @13485000:  Get request equals the expected read beat (REQ-FUNC-001, 003, 004, 008) |
+m:read_priority_ignored 106s | read_priority_ignored | caught: ASSERT FAIL @4675000: ration order of simultaneous read and write requests (REQ-FUNC-013, 014) |
+m:ready_high_in_reset 113s | ready_high_in_reset | caught: ASSERT FAIL @4105000: REL-24 every output is 0 in reset (REQ-RESET-001) |
+m:rlast_zero_bypass 89s | rlast_zero_bypass | caught: ASSERT FAIL @155000: AXI-17 RLAST on the beat ARLEN+1 only (IHI0022H A3.4.1, REQ-FUNC-001) |
+m:src_direction_lost 627s | src_direction_lost | caught: simulation timeout |
+m:sticky_error_lost 94s | sticky_error_lost | caught: ASSERT FAIL @63905000: REL-05 device error gives SLVERR on the beat or burst (REQ-ERR-001, 002) |
+m:wlast_event_repeated 108s | wlast_event_repeated | caught: ASSERT FAIL @10375000: REL-23 one o_evt_axi_err_wr cycle per faulty write burst (REQ-ERR-006) |
+m:wr_mask_or 109s | wr_mask_or | caught: ASSERT FAIL @3635000: REL-13 AWPROT[2] = 1 write OKAY, ARPROT[2] read True (REQ-FUNC-008) |
+m:wr_opcode_always_partial 94s | wr_opcode_always_partial | caught: ASSERT FAIL @13515000: equest equals the expected write beat (REQ-FUNC-002, 003, 004, 005, 006) |
+m:wrap_as_incr 94s | wrap_as_incr | caught: ASSERT FAIL @13975000:  Get request equals the expected read beat (REQ-FUNC-001, 003, 004, 008) |
+m:write_len_bit7_lost 621s | write_len_bit7_lost | caught: simulation timeout |
+macro:1 146s RESULT PASS
+macro:2 146s RESULT PASS
+macro:3 123s RESULT PASS
+min:1 127s RESULT PASS
+min:2 72s RESULT PASS
+min:3 115s RESULT PASS
+rdlim:1 111s RESULT PASS
+rdlim:2 65s RESULT PASS
+rdlim:3 116s RESULT PASS
+rdprio:1 112s RESULT PASS
+rdprio:2 84s RESULT PASS
+rdprio:3 116s RESULT PASS
+scen 488s MATCH=19 RESULT: PASS
+slots128:1 225s RESULT PASS
+slots128:2 219s RESULT PASS
+slots128:3 183s RESULT PASS
+wide:1 156s RESULT PASS
+wide:2 164s RESULT PASS
+wide:3 122s RESULT PASS
+wrlim:1 121s RESULT PASS
+wrlim:2 79s RESULT PASS
+wrlim:3 136s RESULT PASS
+wrprio:1 104s RESULT PASS
+wrprio:2 107s RESULT PASS
+wrprio:3 129s RESULT PASS
+
+The two injected bugs that reached the 600 s limit, stopped early:
+== src_direction_lost
+ASSERT FAIL @2055000: 10 request latency 1 cycle, response latency 1 cycle (REQ-PERF-001, 002)
+ASSERT FAIL @3235000: REL-13 AWPROT[2] = 1 write OKAY, ARPROT[2] read True (REQ-FUNC-008)
+ASSERT FAIL @3635000: REL-13 AWPROT[2] = 1 write OKAY, ARPROT[2] read True (REQ-FUNC-008)
+== write_len_bit7_lost
+ASSERT FAIL @20915000: equest equals the expected write beat (REQ-FUNC-002, 003, 004, 005, 006)
+ASSERT FAIL @20935000: AXI-16 B only after AW and last W accepted (IHI0022H A3.3, REQ-FUNC-016)
+ASSERT FAIL @20945000: equest equals the expected write beat (REQ-FUNC-002, 003, 004, 005, 006)

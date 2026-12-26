@@ -65,7 +65,7 @@ module axi2tlul_checks #(
   localparam SB = DW / 8;
   localparam BW = $clog2(SB);
   localparam SLOTW = (NRD > NWR) ? $clog2(NRD) : $clog2(NWR);
-  localparam NA = 84;
+  localparam NA = 88;
   localparam NID = (1 << IDW) < 256 ? (1 << IDW) : 256;
   localparam NSRC = 1024;
 
@@ -172,6 +172,9 @@ module axi2tlul_checks #(
     defn(79, "REL-20 RDATA is 0 on an SLVERR read beat, device error or illegal burst (REQ-ERR-001, DEC-022)");
     defn(81, "REL-22 bridge-only reset with drain: orphans, right data (DEC-026)");
     defn(82, "REL-23 one o_evt_axi_err_wr cycle per faulty write burst (REQ-ERR-006)");
+    defn(83, "REL-24 every output is 0 in reset (REQ-RESET-001)");
+    defn(84, "REL-25 reset in traffic: one orphan per owed response (REQ-RESET-003)");
+    defn(85, "REL-26 stimulus reached: ignored inputs, PROT, 256 beats, address bits");
     defn(75, "REL-16 one orphan pulse for one beat presented in the first cycle after reset (REQ-RESET-003)");
     defn(76, "REL-17 bursts of two IDs complete with right data and RID when the device answers in reverse order (REQ-FUNC-009, 010)");
     defn(77, "REL-18 different IDs overtake with two ID contexts, are serialized with one (REQ-FUNC-009, 018, 019)");
@@ -188,7 +191,8 @@ module axi2tlul_checks #(
     end
   endfunction
   function crosses4k(input [AW-1:0] a, input [7:0] len, input [2:0] sz);
-    integer nb, al;
+    integer nb;
+    reg [AW-1:0] al;
     begin
       nb = 1 << sz; al = (a / nb) * nb;
       crosses4k = (((al % 4096) + (len + 1) * nb) > 4096);

@@ -1,0 +1,14 @@
+%Error-MODMISSING: ../rtl\m_vlsit_axi2tlul_store.sv:47:5: Cannot find file containing module: 'm_vlsit_axi2tlul_store_array'
+   47 |     m_vlsit_axi2tlul_store_array #(
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                   ... For error description see https://verilator.org/warn/MODMISSING?v=5.055
+                   ... This may be because there's no search path specified with -I<dir>.
+                   ... Looked in:
+                        m_vlsit_axi2tlul_store_array
+                        m_vlsit_axi2tlul_store_array.v
+                        m_vlsit_axi2tlul_store_array.sv
+                        obj_dir\m_vlsit_axi2tlul_store_array
+                        obj_dir\m_vlsit_axi2tlul_store_array.v
+                        obj_dir\m_vlsit_axi2tlul_store_array.sv
+                   ... With current working directory 'C:\HQuan\012_MyGithub\VLSIT_OPEN_IP_CORE\008_AXI2TLUL_Bridge\lint'
+%Error: Exiting due to 1 error(s)

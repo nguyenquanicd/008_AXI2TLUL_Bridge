@@ -67,6 +67,15 @@ def rtl_files(rtl_dir=None):
     return files
 
 
+def check_lint_list():
+    """lint/filelist_lint.f has to name every module file of rtl/filelist.f (BUG-006)"""
+    def names(path):
+        return {os.path.basename(l.strip()) for l in open(path) if l.strip().endswith('.sv') and not l.startswith(('//', '#'))}
+    diff = names(os.path.join(IP, 'rtl', 'filelist.f')) - names(os.path.join(IP, 'lint', 'filelist_lint.f'))
+    print('lint file list: %s' % ('complete' if not diff else 'MISSING ' + ', '.join(sorted(diff))))
+    return not diff
+
+
 def compile_tb(out, params, rtl_dir=None):
     cmd = [exe('iverilog'), '-g2012', '-DVLSIT_SYNTHESIS', '-o', out]
     cmd += ['-Ptb_axi2tlul.%s=%s' % (k, v) for k, v in params.items()]
@@ -355,6 +364,13 @@ MUTANTS = [
     ('evt_rd_wr_merged', 'm_vlsit_axi2tlul_evt.sv', "reg_axi_err_wr <= i_axi_err_wr;", "reg_axi_err_wr <= i_axi_err_wr | i_axi_err_rd;"),
     ('wlast_event_repeated', 'm_vlsit_axi2tlul_wr_req.sv', " & ~reg_wlast_err", ""),
     ('illegal_event_lost', 'm_vlsit_axi2tlul_wr_req.sv', "            w_aw_pop = 1'b1;\n            w_evt    = 1'b1;", "            w_aw_pop = 1'b1;"),
+    ('arlock_decoded', 'm_vlsit_axi2tlul_top.sv', "{i_axi_arprot[2], i_axi_arburst,", "{i_axi_arprot[2], (i_axi_arburst | {2{i_axi_arlock}}),"),
+    ('awcache_decoded', 'm_vlsit_axi2tlul_top.sv', "{i_axi_awburst,", "{(i_axi_awburst | {2{i_axi_awcache[3]}}),"),
+    ('d_param_decoded', 'm_vlsit_axi2tlul_top.sv', "    .i_tl_d_err      (i_tl_d_err),", "    .i_tl_d_err      (i_tl_d_err | i_tl_d_param[2]),"),
+    ('read_addr_high_lost', 'm_vlsit_axi2tlul_rd_req.sv', "assign w_ar_addr  = i_ar_data[", "assign w_ar_addr  = PARA_ADDR_W'(20'hFFFFF) & i_ar_data["),
+    ('write_len_bit7_lost', 'm_vlsit_axi2tlul_wr_req.sv', "assign w_aw_len   = i_aw_data[", "assign w_aw_len   = 8'h7F & i_aw_data["),
+    ('ready_high_in_reset', 'm_vlsit_axi2tlul_skid.sv', "reg_ready <= 1'b0;", "reg_ready <= 1'b1;"),
+    ('orphans_merged', 'm_vlsit_axi2tlul_evt.sv', "reg_orphan  <= i_orphan;", "reg_orphan  <= i_orphan & ~reg_orphan;"),
 ]
 
 
@@ -398,6 +414,7 @@ if __name__ == '__main__':
     a = ap.parse_args()
     ok = True
     if a.action in ('regress', 'all'):
+        ok = check_lint_list() and ok
         ok = regress([int(x) for x in a.seeds.split(',')]) and ok
     if a.action in ('scenarios', 'all'):
         ok = run_scenarios() and ok

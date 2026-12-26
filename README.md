@@ -8,7 +8,7 @@ Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 
 **Update (2026-12-26, BUG-001):** a TL-UL Put now always carries `instr_type` False and AWPROT is ignored, because OpenTitan devices reject a Put marked as an instruction access; ARPROT[2] still sets `instr_type` of a Get. With the fix the regression passes for 11 configurations with 3 seeds each, the 19 waveform scenarios match, and 21 of 21 injected bugs are caught. Bugs: `spec/VLSIT_AXI2TLUL_BRIDGE_BUG_REPORT.md`.
 
-**Update (2026-12-26, BUG-003, DEC-027):** `o_evt_axi_err_wr` is 1 for one cycle per faulty write burst, also when WLAST is wrong on several beats. Count the cycles in which a status output is 1, not its rising edges. After this change the testbench passes in 3 configurations with 1 seed; the full regression has not been repeated.
+**Update (2026-12-26, BUG-003, DEC-027):** `o_evt_axi_err_wr` is 1 for one cycle per faulty write burst, also when WLAST is wrong on several beats. Count the cycles in which a status output is 1, not its rising edges. Full run of 2026-12-26 with the stronger testbench of BUG-008: 33/33 regression runs PASS (11 configurations, seeds 1 to 3); 19/19 waveform scenarios MATCH; 29/29 injected bugs caught.
 
 **Integration condition (BUG-002, DEC-026):** reset the AXI Manager, the bridge and the TL-UL device together. After a reset of the bridge alone, send no new AXI request until the device has answered every request from before the reset; otherwise an old response can be returned as the data of a new read.
 
@@ -50,7 +50,7 @@ Bridge from AXI4 transactions to the TileLink-UL (TL-UL) protocol.
 
 **Cập nhật (2026-12-26, BUG-001):** lệnh Put trên TL-UL luôn mang `instr_type` False và AWPROT bị bỏ qua, vì thiết bị OpenTitan từ chối lệnh Put được đánh dấu là truy cập lệnh; ARPROT[2] vẫn quyết định `instr_type` của lệnh Get. Sau khi sửa, regression pass 11 cấu hình, mỗi cấu hình 3 seed, 19 waveform scenario khớp và bắt được 21 trên 21 lỗi cài vào. Danh sách lỗi: `spec/VLSIT_AXI2TLUL_BRIDGE_BUG_REPORT.md`.
 
-**Cập nhật (2026-12-26, BUG-003, DEC-027):** `o_evt_axi_err_wr` bằng 1 đúng một chu kỳ cho mỗi burst ghi bị lỗi, kể cả khi WLAST sai ở nhiều beat. Hãy đếm số chu kỳ mà đầu ra trạng thái bằng 1, không đếm cạnh lên. Sau thay đổi này testbench pass 3 cấu hình với 1 seed; chưa chạy lại toàn bộ regression.
+**Cập nhật (2026-12-26, BUG-003, DEC-027):** `o_evt_axi_err_wr` bằng 1 đúng một chu kỳ cho mỗi burst ghi bị lỗi, kể cả khi WLAST sai ở nhiều beat. Hãy đếm số chu kỳ mà đầu ra trạng thái bằng 1, không đếm cạnh lên. Lần chạy đầy đủ ngày 2026-12-26 với testbench đã tăng cường (BUG-008): 33/33 lượt regression PASS (11 cấu hình, seed 1 đến 3); 19/19 dạng sóng khớp; bắt được 29/29 lỗi cài thử.
 
 **Điều kiện tích hợp (BUG-002, DEC-026):** phải reset AXI Manager, bridge và thiết bị TL-UL cùng lúc. Nếu chỉ reset bridge, không gửi lệnh AXI mới cho đến khi thiết bị đã trả lời hết các lệnh có từ trước khi reset; nếu không, response cũ có thể được trả làm dữ liệu của lệnh đọc mới.
 
@@ -98,6 +98,6 @@ Specification of a high-performance, low-latency bridge from AMBA AXI4 (Subordin
 
 **Update (2026-12-26, BUG-001):** a TL-UL Put now always carries `instr_type` False and AWPROT is ignored, because OpenTitan devices reject a Put marked as an instruction access; ARPROT[2] still sets `instr_type` of a Get. With the fix the regression passes for 11 configurations with 3 seeds each, the 19 waveform scenarios match, and 21 of 21 injected bugs are caught. Bugs: `spec/VLSIT_AXI2TLUL_BRIDGE_BUG_REPORT.md`.
 
-**Update (2026-12-26, BUG-003, DEC-027):** `o_evt_axi_err_wr` is 1 for one cycle per faulty write burst, also when WLAST is wrong on several beats. Count the cycles in which a status output is 1, not its rising edges. After this change the testbench passes in 3 configurations with 1 seed; the full regression has not been repeated.
+**Update (2026-12-26, BUG-003, DEC-027):** `o_evt_axi_err_wr` is 1 for one cycle per faulty write burst, also when WLAST is wrong on several beats. Count the cycles in which a status output is 1, not its rising edges. Full run of 2026-12-26 with the stronger testbench of BUG-008: 33/33 regression runs PASS (11 configurations, seeds 1 to 3); 19/19 waveform scenarios MATCH; 29/29 injected bugs caught.
 
 **Integration condition (BUG-002, DEC-026):** reset the AXI Manager, the bridge and the TL-UL device together. After a reset of the bridge alone, send no new AXI request until the device has answered every request from before the reset; otherwise an old response can be returned as the data of a new read.

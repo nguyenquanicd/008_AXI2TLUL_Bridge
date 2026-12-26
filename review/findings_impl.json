@@ -81,10 +81,10 @@
    "owner": "RTL",
    "root_cause": "The delivered lint file list does not elaborate",
    "traced": true,
-   "engineer_confirmation": "Pending",
-   "engineer": "",
-   "date": "",
-   "resolution": ""
+   "engineer_confirmation": "Fix RTL",
+   "engineer": "Nguyen Quan",
+   "date": "2026-12-26",
+   "resolution": "Setup change, RTL unchanged: missing module added to the lint list, runner checks the list; see BUG-006."
   },
   {
    "id": "F-04",
@@ -109,10 +109,10 @@
    "owner": "verification",
    "root_cause": "Some planned stimulus is constant and two reset checks cannot fail",
    "traced": true,
-   "engineer_confirmation": "Pending",
-   "engineer": "",
-   "date": "",
-   "resolution": ""
+   "engineer_confirmation": "Fix RTL",
+   "engineer": "Nguyen Quan",
+   "date": "2026-12-26",
+   "resolution": "Testbench change, RTL unchanged: random ignored inputs, 256 beats, full addresses, strict reset checks; see BUG-008."
   },
   {
    "id": "F-06",
