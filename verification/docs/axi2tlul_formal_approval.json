@@ -1,0 +1,45 @@
+{
+ "plan": "axi2tlul_formal_test_plan.md",
+ "plan_sha256": "5c8fdada9e383c6edf36b7c498295a063dddb43c60a52d9b6c302d3e09a77778",
+ "property_files": [
+  {
+   "name": "axi2tlul_formal.sv",
+   "sha256": "f91be8b5df6cd1d79c23c789a17f530384292cdb66e1d427dc7eb8e8401b0e59"
+  }
+ ],
+ "inventory": "axi2tlul_formal_inventory.csv",
+ "inventory_planned_sha256": "7c2d0266082dec27df84913adef7c7b93402a84501eb274c49a5ec9b45a6b869",
+ "approved_by": "the user, in chat",
+ "date": "2026-12-26",
+ "statement": "Approve the plan",
+ "not_compiled": "No Q3AFORMAL installed; compiled with yosys-slang on a stub, all 3 groups, CFG-MIN and CFG-ID2",
+ "not_loaded": "No Q3AFORMAL load record; the RTL was loaded with yosys-slang, all 3 groups, CFG-MIN and CFG-ID2, no property checked",
+ "amendments": [
+  {
+   "id": "A-1",
+   "date": "2026-12-28",
+   "approved_by": "the user, in chat",
+   "statement": "Approve abc bmc3",
+   "change": "abc bmc3 added as a second solver for bounded checks",
+   "previous_plan_sha256": "164368be318e6432d31801db8f37f71bed40ea3e0856e1246c5eafd107b2095a"
+  },
+  {
+   "id": "A-2",
+   "date": "2026-12-28",
+   "approved_by": "the user, in chat",
+   "statement": "Approve A-2",
+   "change": "helper properties on internal signals, k-induction; helpers may be corrected, added or removed without a new approval, each version proven in full and listed here",
+   "document": "axi2tlul_formal_amendment_a2.md",
+   "document_sha256": "8ee3871a2fad0047fd94cbdc3c3750ba6a71581981a197acf57b0f44920bc844",
+   "previous_plan_sha256": "90285dff4efbc7ed7e634f085d4579836f97057736acdd31ec7f03c2e2f7fc3c"
+  }
+ ],
+ "helper_versions": [
+  {
+   "version": 1,
+   "date": "2026-12-28",
+   "sha256": "e3da0010b8477b9120cbbb5f60fdb8862be7042f4db7f371ec1dc53a5bad8659",
+   "change": "first version, as reviewed"
+  }
+ ]
+}

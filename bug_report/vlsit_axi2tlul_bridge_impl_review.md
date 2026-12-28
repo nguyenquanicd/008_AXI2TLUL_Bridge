@@ -297,12 +297,12 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Symptom | FACT: the specification requires formal proof for REQ-FUNC-007, 016, 018, 020 and REQ-PERF-004, and none is in the repository. There is no coverage report, no mapped netlist and no timing report. This review measured only generic logic depth. |
 | Expected | After the change: Order and deadlock properties depend on interleavings that random simulation covers only in part. |
 | Root-cause analysis | The planned methods were not run |
-| Evidence | `spec/AXI2TLUL_Bridge_Design_Specification.md:137`, `spec/AXI2TLUL_Bridge_Design_Specification.md:147`, repository file list |
+| Evidence | `spec/AXI2TLUL_Bridge_Design_Specification.md:137`, `spec/AXI2TLUL_Bridge_Design_Specification.md:147`, repository file list; formal part, 2026-12-28: `verification/docs/axi2tlul_formal_report.md`, `verification/docs/axi2tlul_formal_results.csv`, `coverage/coverage_report.md` |
 | Classification | Tool or flow issue |
 | Confidence | FACT (see the assessment) |
 | Severity | Medium. No formal, coverage, synthesis or timing result exists. |
 | Proposed action | Fix setup: Prove tag uniqueness, order per ID, slot count and absence of deadlock on the smallest configuration; collect code and functional coverage; run synthesis and timing when the target is known. |
-| Conclusion | No formal, coverage, synthesis or timing result exists. Proposed: Fix setup. VI: Spec yêu cầu formal cho 5 yêu cầu nhưng chưa chạy; cũng chưa có coverage, tổng hợp theo thư viện hay STA. |
+| Conclusion | No formal, coverage, synthesis or timing result exists. Proposed: Fix setup. VI: Spec yêu cầu formal cho 5 yêu cầu nhưng chưa chạy; cũng chưa có coverage, tổng hợp theo thư viện hay STA. Update 2026-12-28: the formal part was run on two small configurations and no property failed. Tag uniqueness, slot count and order per ID (bursts of 1 to 4 beats) are proven. Absence of deadlock is only bounded: 40 cycles on CFG-MIN; on CFG-ID2 35 cycles for reads and 34 for writes, one below the required 35. Still missing: code and functional coverage, synthesis and timing (targets: BUG-013). VI: Phần formal đã chạy, không có property nào sai. Đã chứng minh tag duy nhất, số slot và thứ tự theo ID (burst 1 đến 4 beat). Không deadlock mới chỉ kiểm tra trong số chu kỳ giới hạn. Còn thiếu coverage, tổng hợp và timing. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |
