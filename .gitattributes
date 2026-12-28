@@ -1,0 +1,3 @@
+# The formal runner compares these files with approved SHA-256 digests, so their line endings must stay LF.
+verification/docs/axi2tlul_formal_* text eol=lf
+verification/env/axi2tlul_formal*.sv text eol=lf
