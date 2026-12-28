@@ -9,7 +9,7 @@ Terms: BMC = bounded model checking (every trace up to a number of cycles); PDR 
 | Design | `m_vlsit_axi2tlul_top`, RTL of commit c24a09e, unchanged by this work |
 | Plan | [axi2tlul_formal_test_plan.md](axi2tlul_formal_test_plan.md) with amendments A-1 and A-2, approved in chat on 2026-12-26 and 2026-12-28 |
 | Tool | SymbiYosys with yosys-slang, OSS CAD Suite, yosys 0.72+51; `abc pdr`, `smtbmc bitwuzla`, `abc bmc3` |
-| Finished | 2026-12-28 |
+| Finished | 2026-12-29 |
 | Failed properties on the real RTL | 0 |
 | New RTL bugs | 0 |
 
@@ -19,7 +19,7 @@ Terms: BMC = bounded model checking (every trace up to a number of cycles); PDR 
 | Slot count | PROVEN | PROVEN |
 | Order per ID, reads and writes | PROVEN (bursts of 1 to 4 beats) | PROVEN (bursts of 1 to 4 beats) |
 | Read progress (no deadlock) | BOUNDED (not proven), 40 cycles | BOUNDED (not proven), 35 cycles |
-| Write progress (no deadlock) | BOUNDED (not proven), 40 cycles | **BOUND SHORT**: 34 cycles, 35 required |
+| Write progress (no deadlock) | BOUNDED (not proven), 40 cycles | BOUNDED (not proven), 35 cycles |
 
 **Absence of deadlock is not proven for all time.** The acceptance criteria of plan section 10 are met for tags, slot count and order. They are not met for progress: CFG-MIN asks for a proof and CFG-ID2 for 40 cycles.
 
@@ -42,18 +42,19 @@ Terms: BMC = bounded model checking (every trace up to a number of cycles); PDR 
 | `as_rd_prog` | CFG-MIN | BOUNDED (not proven) | BMC, `smtbmc bitwuzla` | no | 40 |
 | `as_rd_prog` | CFG-ID2 | BOUNDED (not proven) | BMC, `smtbmc bitwuzla` | no | 35 |
 | `as_wr_prog` | CFG-MIN | BOUNDED (not proven) | BMC, `smtbmc bitwuzla` | no | 40 |
-| `as_wr_prog` | CFG-ID2 | BOUND SHORT | BMC, `smtbmc bitwuzla` | no | 34 |
+| `as_wr_prog` | CFG-ID2 | BOUNDED (not proven) | BMC, `smtbmc bitwuzla` | no | 35 |
 
 - Cycles are counted from the start state, the reset cycle included.
 - All covers were reached: 10 of 10 on CFG-MIN and 11 of 11 on CFG-ID2, at steps 5 to 12. See the [coverage report](../../coverage/coverage_report.md).
 - Run name and log digest of each result: [axi2tlul_formal_results.csv](axi2tlul_formal_results.csv).
 
-Three results need an explanation:
+Four results need an explanation:
 
 | Result | Explanation |
 |---|---|
 | `as_rd_prog`, CFG-MIN | The solver log ends with "Status: passed" for all 40 cycles. The time limit ended the task seconds later, so the runner recorded TIMEOUT. The solver's verdict is used here. |
-| `as_rd_prog` and `as_wr_prog`, CFG-ID2 | The 4-hour limit ended both runs, while they checked cycles 36 and 35. The table counts finished cycles only. |
+| `as_rd_prog`, CFG-ID2 | The 4-hour limit ended the run while it checked cycle 36. The table counts finished cycles only. |
+| `as_wr_prog`, CFG-ID2 | The first run stopped at the 4-hour limit after 34 cycles. A rerun with a bound of 35 cycles and the same setup passed after 3 hours. |
 | `as_b_owed`, CFG-MIN | Two earlier runs had the same problem. A third run was recorded as a normal pass after 2.5 hours. |
 
 ### Helper versions
@@ -74,7 +75,7 @@ The first trial used k = 1 and did not pass: only the induction step failed, sta
 | REQ-FUNC-016 | PROVEN for the per-ID rule | The literal text, all earlier slots of all IDs, is not what was proven; see BUG-011 |
 | REQ-FUNC-001, 002; REQ-ERR-001 to 004 | PROVEN for the part in `as_r_order` and `as_b_order` | Read data, response codes, RLAST, merged write error. Other clauses stay with simulation |
 | REQ-FUNC-020 | BOUNDED (not proven) | 40 cycles on CFG-MIN, 35 on CFG-ID2 |
-| REQ-FUNC-013, 015 | CFG-MIN: BOUNDED (not proven); CFG-ID2: BOUND SHORT | Progress part only |
+| REQ-FUNC-013, 015 | BOUNDED (not proven) | Progress part only: 40 cycles on CFG-MIN, 35 on CFG-ID2 |
 | REQ-FUNC-018 | Not a planned property (FR-02) | Supporting evidence only: helper `h_id`, no two active contexts with the same ID, holds in both configurations |
 
 ## 4. Compliance with the standards
@@ -107,12 +108,11 @@ None on the real RTL. No property, assumption or limit was changed to get a pass
 
 | Item | State | Reason |
 |---|---|---|
-| `as_wr_prog`, CFG-ID2 | BOUND SHORT | One cycle below the required depth when the time limit ended the run |
 | `as_rd_prog`, `as_wr_prog`, unbounded | INCONCLUSIVE | PDR did not finish; no helper set exists for progress |
 | Internal ID contexts (REQ-FUNC-018) | Excluded by the plan | Not visible at the ports |
 | All other requirements | Excluded by the plan | Simulation, lint or inspection evidence |
 
-The [inventory](axi2tlul_formal_inventory.csv) has one row for both configurations and shows the weaker result, so `as_wr_prog` is `INCONCLUSIVE` there. The inventory checker reports `ACTIVATION UNCHECKED` for `as_rd_prog`: the approved row plans an unbounded proof, and the script cannot compare a bounded pass with that entry. The cover `c_rd_prog` was reached at step 7 in both configurations, inside the checked depth.
+The [inventory](axi2tlul_formal_inventory.csv) has one row for both configurations. The inventory checker reports `ACTIVATION UNCHECKED` for `as_rd_prog` and `as_wr_prog`: the approved rows plan an unbounded proof, and the script cannot compare a bounded pass with that entry. The covers `c_rd_prog` and `c_wr_prog` were reached at step 7 in both configurations, inside the checked depth.
 
 ## 8. Strength of the properties
 

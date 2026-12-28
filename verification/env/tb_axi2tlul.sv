@@ -71,9 +71,9 @@ module tb_axi2tlul;
   reg d_sink = 0;
   reg [13:0] d_user = 0;
   always @(posedge clk) if (!scen) begin
-    if (!(awvalid === 1'b1 && awready !== 1'b1)) aw_side <= $urandom(side_seed);
-    if (!(arvalid === 1'b1 && arready !== 1'b1)) ar_side <= $urandom(side_seed);
-    if (!(d_valid === 1'b1 && d_ready !== 1'b1)) {d_param, d_size, d_sink, d_user} <= $urandom(side_seed);
+    if (!(awvalid === 1'b1 && awready !== 1'b1)) aw_side <= $unsigned($random(side_seed));
+    if (!(arvalid === 1'b1 && arready !== 1'b1)) ar_side <= $unsigned($random(side_seed));
+    if (!(d_valid === 1'b1 && d_ready !== 1'b1)) {d_param, d_size, d_sink, d_user} <= $unsigned($random(side_seed));
   end
 
   m_vlsit_axi2tlul_top #(.PARA_DATA_W(DW), .PARA_ADDR_W(AW), .PARA_AXI_ID_W(IDW), .PARA_TL_SRC_W(SRCW),
@@ -219,21 +219,21 @@ module tb_axi2tlul;
     reg [DW-1:0] dat;
     reg [SB-1:0] st;
     begin
-      sz = $urandom(seed) % (BW + 1);
-      bt = $urandom(seed) % 3;
-      id = $urandom(seed) % kn_ids;
-      a = $urandom(seed); a = a & 20'h7FFFF;
+      sz = $unsigned($random(seed)) % (BW + 1);
+      bt = $unsigned($random(seed)) % 3;
+      id = $unsigned($random(seed)) % kn_ids;
+      a = $unsigned($random(seed)); a = a & 20'h7FFFF;
       if (is_wr) a = a | 20'h80000;
-      pr = $urandom(seed);
+      pr = $unsigned($random(seed));
       case (bt)
-        0: ln = $urandom(seed) % 16;
-        2: begin sel = $urandom(seed) % 4; ln = (sel == 0) ? 1 : (sel == 1) ? 3 : (sel == 2) ? 7 : 15; a = (a >> sz) << sz; end
-        default: ln = ($urandom(seed) % 16 == 0) ? 255 : ($urandom(seed) % 40);
+        0: ln = $unsigned($random(seed)) % 16;
+        2: begin sel = $unsigned($random(seed)) % 4; ln = (sel == 0) ? 1 : (sel == 1) ? 3 : (sel == 2) ? 7 : 15; a = (a >> sz) << sz; end
+        default: ln = ($unsigned($random(seed)) % 16 == 0) ? 255 : ($unsigned($random(seed)) % 40);
       endcase
       if (bt == 1)
         while ((((a / (1 << sz)) * (1 << sz)) % 4096) + (ln + 1) * (1 << sz) > 4096) ln = ln / 2;
-      if (kn_illegal && ($urandom(seed) % 8) == 0) begin
-        case ($urandom(seed) % 5)
+      if (kn_illegal && ($unsigned($random(seed)) % 8) == 0) begin
+        case ($unsigned($random(seed)) % 5)
           0: bt = 3;
           1: begin bt = 2; ln = 2; a = (a >> sz) << sz; end
           2: begin bt = 0; ln = 20; end
@@ -248,21 +248,21 @@ module tb_axi2tlul;
         a = (a & 20'hFF000) | (4096 - (256 << sz));
       end
       // address bits above 19: random, or all ones (the first write of a long batch ends at the top of the address space)
-      hia = {$urandom(side_seed), $urandom(side_seed)};
-      if (($urandom(side_seed) % 8 == 0) || (kn_long && n == 0)) hia = '1;
+      hia = {$unsigned($random(side_seed)), $unsigned($random(side_seed))};
+      if (($unsigned($random(side_seed)) % 8 == 0) || (kn_long && n == 0)) hia = '1;
       a = {hia[AW-1:20], a[19:0]};
       illg = is_illegal(a, ln, sz, bt);
       if (is_wr) begin
         w_id[n] = id; w_addr[n] = a; w_len[n] = ln; w_size[n] = sz; w_burst[n] = bt; w_prot[n] = pr; w_ill[n] = illg;
-        w_wlbad[n] = kn_wlast && ($urandom(seed) % 4 == 0) && (ln >= 1);
+        w_wlbad[n] = kn_wlast && ($unsigned($random(seed)) % 4 == 0) && (ln >= 1);
         w_err[n] = 0;
         for (k = 0; k <= ln; k = k + 1) begin
           ba = beat_addr(a, ln, sz, bt, k);
           lo = lane_lo(ba, sz, bt, k); hi = lane_hi(ba, sz);
-          for (i = 0; i < DW/32; i = i + 1) dat[i*32 +: 32] = $urandom(seed);
+          for (i = 0; i < DW/32; i = i + 1) dat[i*32 +: 32] = $unsigned($random(seed));
           st = '0;
-          for (i = 0; i < SB; i = i + 1) if (i >= lo && i <= hi) st[i] = ($urandom(seed) % 4 != 0);
-          if (illg) st = $urandom(seed);
+          for (i = 0; i < SB; i = i + 1) if (i >= lo && i <= hi) st[i] = ($unsigned($random(seed)) % 4 != 0);
+          if (illg) st = $unsigned($random(seed));
           wd[n*MAXB + k] = dat; ws[n*MAXB + k] = st;
           if (!illg && beat_err(ba)) w_err[n] = 1;
         end
@@ -276,7 +276,7 @@ module tb_axi2tlul;
   task ar_send(input integer n);
     begin
       arvalid <= 1; arid <= r_id[n]; araddr <= r_addr[n]; arlen <= r_len[n]; arsize <= r_size[n]; arburst <= r_burst[n];
-      arprot <= {r_prot[n], 2'b00} | ($urandom(side_seed) & 3);
+      arprot <= {r_prot[n], 2'b00} | ($unsigned($random(side_seed)) & 3);
       @(posedge clk);
       while (!arready) @(posedge clk);
       r_issued = n + 1;
@@ -286,7 +286,7 @@ module tb_axi2tlul;
   task aw_send(input integer n);
     begin
       awvalid <= 1; awid <= w_id[n]; awaddr <= w_addr[n]; awlen <= w_len[n]; awsize <= w_size[n]; awburst <= w_burst[n];
-      awprot <= {w_prot[n], 2'b00} | ($urandom(side_seed) & 3);
+      awprot <= {w_prot[n], 2'b00} | ($unsigned($random(side_seed)) & 3);
       @(posedge clk);
       while (!awready) @(posedge clk);
       w_issued = n + 1;
@@ -298,7 +298,7 @@ module tb_axi2tlul;
     reg [AW-1:0] ba;
     reg lastv;
     begin
-      gap = (gap_ok && !kn_ideal && ($urandom(seed) % 3 == 0)) ? ($urandom(seed) % 3) : 0;
+      gap = (gap_ok && !kn_ideal && ($unsigned($random(seed)) % 3 == 0)) ? ($unsigned($random(seed)) % 3) : 0;
       repeat (gap) @(posedge clk);
       lastv = (k == w_len[n]);
       // wrong WLAST: early and on the last beat, missing, or early only (two wrong beats)
@@ -433,7 +433,7 @@ module tb_axi2tlul;
   reg dev_hold = 0;
   always @(posedge clk) if (!scen) begin
     if (dev_hold) a_ready <= 1'b0;
-    else a_ready <= kn_ideal ? 1'b1 : (($urandom(seed) % 4) != 0);
+    else a_ready <= kn_ideal ? 1'b1 : (($unsigned($random(seed)) % 4) != 0);
   end
   always @(posedge clk) if (!scen && rst_n === 1'b1 && a_valid && a_ready) begin : devacc
     integer slot, i, base;
@@ -456,7 +456,7 @@ module tb_axi2tlul;
       if (dev_flip_op) begin q_op[slot] = (a_opcode == 3'd4) ? 3'd0 : 3'd1; dev_flip_op = 0; end
       if (e && a_opcode == 3'd4) q_data[slot] = {DW{1'b1}};
       q_err[slot] = e; q_src[slot] = a_src;
-      q_time[slot] = cycle + 1 + (kn_ideal ? 0 : ($urandom(seed) % (kn_dmx + 1)));
+      q_time[slot] = cycle + 1 + (kn_ideal ? 0 : ($unsigned($random(seed)) % (kn_dmx + 1)));
       q_used[slot] = 1;
       q_seq[slot] = seq_ctr; seq_ctr = seq_ctr + 1;
     end
@@ -472,7 +472,7 @@ module tb_axi2tlul;
       for (i = 0; i < 64; i = i + 1)
         if (q_used[i] && q_time[i] <= cycle) begin
           if (dev_rev) begin if (pick < 0 || q_seq[i] > q_seq[pick]) pick = i; end
-          else if (kn_reorder && ($urandom(seed) % (cnt + 1) == 0)) pick = i;
+          else if (kn_reorder && ($unsigned($random(seed)) % (cnt + 1) == 0)) pick = i;
           else if (!kn_reorder && pick < 0) pick = i;
           cnt = cnt + 1;
         end
@@ -490,8 +490,8 @@ module tb_axi2tlul;
   // ---------------- R and B readiness
   reg rb_free = 0;
   always @(posedge clk) if (!scen) begin
-    rready <= (kn_ideal || rb_free) ? 1'b1 : (($urandom(seed) % kn_bpr) != 0);
-    bready <= (kn_ideal || rb_free) ? 1'b1 : (($urandom(seed) % kn_bpr) != 0);
+    rready <= (kn_ideal || rb_free) ? 1'b1 : (($unsigned($random(seed)) % kn_bpr) != 0);
+    bready <= (kn_ideal || rb_free) ? 1'b1 : (($unsigned($random(seed)) % kn_bpr) != 0);
   end
 
   // ---------------- one batch of transactions
@@ -514,7 +514,7 @@ module tb_axi2tlul;
         begin : arl
           integer k, gap;
           for (k = 0; k < n; k = k + 1) begin
-            gap = kn_ideal ? 0 : ($urandom(seed) % 4);
+            gap = kn_ideal ? 0 : ($unsigned($random(seed)) % 4);
             repeat (gap) @(posedge clk);
             ar_send(k);
           end
@@ -522,7 +522,7 @@ module tb_axi2tlul;
         begin : awl
           integer k, gap;
           for (k = 0; k < n; k = k + 1) begin
-            gap = kn_ideal ? 0 : ($urandom(seed) % 5);
+            gap = kn_ideal ? 0 : ($unsigned($random(seed)) % 5);
             repeat (gap) @(posedge clk);
             aw_send(k);
           end

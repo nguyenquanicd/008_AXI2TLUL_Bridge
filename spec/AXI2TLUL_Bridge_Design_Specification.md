@@ -14,7 +14,7 @@ csr_spec: "VLSIT_CSR_Specification_Template.xlsx"
 
 > **Purpose:** Normative design contract for architecture, RTL, verification, DFT, and physical integration of this IP.
 >
-> **Status of this draft:** The decisions DEC-001 to DEC-023 and DEC-025 to DEC-027 were taken by the requester; ASM-002, ASM-004, and ASM-006 to ASM-017 are choices of the author that need the requester's confirmation (Section 20; ASM-001, ASM-003, and ASM-005 were closed as DEC-015 to DEC-017). The timing and area targets are open (TBD-001). The RTL is in the folder `rtl` and its verification in the folder `verification`.
+> **Status of this draft:** The decisions DEC-001 to DEC-023 and DEC-025 to DEC-027 were taken by the requester; ASM-002, ASM-004, and ASM-006 to ASM-017 are choices of the author that need the requester's confirmation (Section 20; ASM-001, ASM-003, and ASM-005 were closed as DEC-015 to DEC-017). The clock target is 800 MHz (given by the requester on 2026-12-28); the library, the corners, and the area and power targets are open (TBD-001). The RTL is in the folder `rtl` and its verification in the folder `verification`.
 >
 > Requirement terms: **shall** = mandatory and testable; **should** = recommended; **may** = optional. Every mandatory requirement has a stable REQ-<AREA>-<NNN> identifier and a verification method.
 
@@ -383,7 +383,7 @@ There is no interrupt. Four status pulses go to the SoC (for example to an error
 
 | Domain | Clock port | Edge | Frequency range | Source | Relationship to other clocks | Gating policy |
 |---|---|---|---|---|---|---|
-| CLK-MAIN | `i_clk_main` | Rising | TBD-001 | SoC clock controller | Single clock for the AXI side and the TL-UL side; the Manager and the device shall use the same clock | No clock gating inside the IP |
+| CLK-MAIN | `i_clk_main` | Rising | 800 MHz target | SoC clock controller | Single clock for the AXI side and the TL-UL side; the Manager and the device shall use the same clock | No clock gating inside the IP |
 
 ### 7.2 CDC and RDC
 
@@ -723,7 +723,7 @@ Resource exhaustion (no free slot) is not an error: the engines wait. Simultaneo
 
 ## 13. Performance, power, and area
 
-The latency and throughput figures are hard requirements and hold for every configuration with at least three slots per direction. The frequency, area, and power numbers are not provided yet (TBD-001); they are recorded as goals to be set before the RTL is signed off.
+The latency and throughput figures are hard requirements and hold for every configuration with at least three slots per direction. The frequency goal is 800 MHz. The library, the corners, and the area and power numbers are not provided yet (TBD-001); they are to be set before the RTL is signed off.
 
 | Metric ID | Metric | Target / limit | Conditions | Measurement method | Hard / goal |
 |---|---|---|---|---|---|
@@ -731,7 +731,7 @@ The latency and throughput figures are hard requirements and hold for every conf
 | PERF-002 | Response latency: cycles from the channel-D handshake cycle of a head slot to the first cycle with `o_axi_rvalid` = 1 (read) or, for the last beat, `o_axi_bvalid` = 1 (write) | 1 cycle (bypass); 2 cycles for a stored read beat | `i_axi_rready` / `i_axi_bready` low or high, R and B register free | Simulation cycle count | Hard |
 | PERF-003 | Sustained throughput per direction | 1 beat per cycle (0 bubbles between beats of a burst and between consecutive bursts) | Inputs valid, receivers ready, device answers one beat per cycle, enough slots | Simulation throughput run (TEST-015) | Hard |
 | PERF-004 | Outstanding capacity | `PARA_NUM_RD` read beats and `PARA_NUM_WR` write beats, over at most `PARA_NUM_ID_RD` and `PARA_NUM_ID_WR` different IDs; full rate needs `PARA_NUM_RD` ≥ 3 + extra device and Manager delay in cycles and a stream of at most `PARA_NUM_ID_RD` IDs | Round trip = device delay + 3 | Analysis and TEST-015 | Hard |
-| PPA-001 | Maximum frequency | TBD-001 | Corner, voltage, and configuration to be set | STA with the named constraints of Section 17 | Goal |
+| PPA-001 | Maximum frequency | 800 MHz | Library, corner, voltage, and configuration to be set (TBD-001) | STA with the named constraints of Section 17 | Goal |
 | PPA-002 | Area | TBD-001 | Library to be set | Cell area | Goal |
 | PPA-003 | Dynamic and leakage power | TBD-001 | Activity and corner to be set | Power analysis | Goal |
 
@@ -854,13 +854,13 @@ Assertions and coverage are verification code, kept outside the synthesis RTL. T
 
 ### 17.1 Timing constraints and budgets
 
-The IP is single-clock and fully synchronous. Concrete clock frequency, corners, and I/O delays are not provided (TBD-001); the structure of the constraint file that the IP delivers is fixed here, with the period as a variable. Constraints are owned by the IP except the I/O delays and the clock definition on the SoC side.
+The IP is single-clock and fully synchronous. The clock target is 800 MHz (`T_MAIN` = 1.25 ns); the corners and the I/O delays are not provided (TBD-001); the structure of the constraint file that the IP delivers is fixed here, with the period as a variable. Constraints are owned by the IP except the I/O delays and the clock definition on the SoC side.
 
 #### 17.1.1 Clock and analysis scenarios
 
 | Clock ID | Port / source object | Primary/generated and master | Period, waveform, phase / ratio | Latency / uncertainty / transition | Clock group / mode | Constraint source |
 |---|---|---|---|---|---|---|
-| CLK-MAIN | `i_clk_main` | Primary | Period `T_MAIN` (TBD-001), 50 % duty | Set by the SoC | Single group, single mode | `sdc/axi2tlul_bridge.sdc` (to be delivered with the RTL) |
+| CLK-MAIN | `i_clk_main` | Primary | Period `T_MAIN` = 1.25 ns (800 MHz), 50 % duty | Set by the SoC | Single group, single mode | `sdc/axi2tlul_bridge.sdc` (to be delivered with the RTL) |
 
 #### 17.1.2 Interface timing budgets
 
@@ -1034,7 +1034,7 @@ Decisions (DEC) were taken by the requester in the question rounds of 2026-10-26
 | DEP-004 | Dependency | Reaction of OpenTitan devices to a request with an invalid integrity code was not verified (only the generator and checker modules were read, not the device files) | REQ-INT-001 | Open, to verify at integration |
 | DEP-005 | Dependency | Stand-in macro model VLSIT_CELL_SRAM_1W1R (common_rtl/000_Common/rtl_cells) until a real macro is mapped | MEM-001 | Available |
 | DEP-006 | Dependency | SoC reset controller that releases i_rst_n_main synchronously, and a reset that also resets the Manager and the device (mandatory; the only exception is the drain of DEC-026) | Section 7.3, DEC-026 | External |
-| TBD-001 | Unresolved decision | Frequency, area, power targets, library, corner, and the I/O delay budgets are not provided. Impact: PPA-001 to PPA-003 and the SDC of Section 17 cannot be fixed; the fractions of Section 17.1.2 are goals only. Decision needed: target clock frequency and technology | Sections 13 and 17 | Open (the requester chose to keep it open on 2026-10-26) |
+| TBD-001 | Unresolved decision | The frequency target is set: 800 MHz (requester, 2026-12-28). Area and power targets, library, corner, and the I/O delay budgets are not provided. Impact: PPA-001 to PPA-003 and the SDC of Section 17 cannot be fixed; the fractions of Section 17.1.2 are goals only. Decision needed: technology and library, corner, area and power targets | Sections 13 and 17 | Open (the requester chose to keep it open on 2026-10-26) |
 
 ### 20.1 Open assumptions by risk
 

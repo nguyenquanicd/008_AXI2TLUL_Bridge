@@ -125,7 +125,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Confidence | FACT (see the assessment) |
 | Severity | High. No clock, library, area or power target (TBD-001). |
 | Proposed action | Need more info: Set the target frequency, technology, corner and the reference configuration before RTL freeze. |
-| Conclusion | No clock, library, area or power target (TBD-001). Proposed: Need more info. VI: Chưa có tần số, thư viện, diện tích, công suất mục tiêu. Đường logic dài 84 mức nên con số này quyết định có phải đổi pipeline hay không. |
+| Conclusion | No clock, library, area or power target (TBD-001). Proposed: Need more info. Update 2026-12-28: the requester set the clock target to 800 MHz; library, corner, area and power targets are still open. VI: Chưa có tần số, thư viện, diện tích, công suất mục tiêu. Đường logic dài 84 mức nên con số này quyết định có phải đổi pipeline hay không. |
 | Engineer Confirmation | Pending |
 | Engineer |  |
 | Date |  |

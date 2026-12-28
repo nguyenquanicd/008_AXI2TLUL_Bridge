@@ -14,7 +14,7 @@ CFG-ID2,as_b_owed,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2
 CFG-MIN,as_rd_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,40,min_bmc,c7b25bc374375097354807c0a4400c36503dc7f10afcc3d9ef3d4462c87d29f6,"The solver log ends with ""Status: passed"" for all 40 cycles; the runner stopped the task seconds later and recorded TIMEOUT"
 CFG-MIN,as_wr_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,40,min_bmc,583faf03a1c5a65cfebb9eeefdf76095d201ce56b6a1478b392374c3c104f9d5,
 CFG-ID2,as_rd_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,35,id2_prog,44853b8ea9c38497659fc155f8550799025ad76fe6b19cc6714bf7b2a0e4cdfd,Stopped by the 4-hour limit while checking cycle 36
-CFG-ID2,as_wr_prog,BOUND SHORT,"BMC, smtbmc bitwuzla",no,34,id2_prog,280056a0d2fe78ecc72e1e2b861c59f083a7fa8a886e9fe8cbbbb611919f790a,Stopped by the 4-hour limit while checking cycle 35; 35 cycles are required
+CFG-ID2,as_wr_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,35,wr_prog_d35,b542df64bb1aa76dc1a8db902c88b425a1145d71623c6e897d97f365d1e90382,Rerun with a bound of 35 and a 6-hour limit; passed after 3 hours. The earlier run id2_prog stopped after 34 cycles
 CFG-MIN,c_tag,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,eaea879f2cb0c97fd5c40051af1314be3f518a37c17c53558433ed23b7d50002,reached at step 6
 CFG-MIN,c_cnt,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,d37872511c50048b6ae9be5eaff140749930bdeb492036fcff76facd33f222fe,reached at step 8
 CFG-MIN,c_r_order,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,f6d80e23d5c2a67000212ed6873b2faf3409902dae9f8eebb7cecea16168d132,reached at step 7

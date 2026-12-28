@@ -1,13 +1,13 @@
 # axi2tlul_bridge.sdc - timing constraints of m_vlsit_axi2tlul_top (specification section 17.1)
 # Single clock, fully synchronous, no timing exception (EXC-001 is "none").
-# TBD-001: the clock period and the I/O delay fractions are not decided yet. Set T_MAIN (ns) before use.
+# Clock target: 800 MHz (T_MAIN = 1.25 ns). TBD-001: the I/O delay fractions are not decided yet.
 # The fractions below are the goals of section 17.1.2; the SoC integrator owns the real I/O delays.
 #
-#   set T_MAIN 2.0
+#   set T_MAIN 1.25
 #   source axi2tlul_bridge.sdc
 
 if {![info exists T_MAIN]} {
-  error "axi2tlul_bridge.sdc: set T_MAIN (clock period in ns, TBD-001) before sourcing this file"
+  error "axi2tlul_bridge.sdc: set T_MAIN (clock period in ns, 1.25 for the 800 MHz target) before sourcing this file"
 }
 
 # Clock (CLK-MAIN): primary clock, 50 % duty cycle.
