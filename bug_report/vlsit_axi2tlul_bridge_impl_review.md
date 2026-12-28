@@ -25,12 +25,12 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-001 | A write with AWPROT[2] = 1 is sent as an instruction access and is rejected by OpenTitan devices | High | Specification defect | Fix RTL | Fix RTL | Closed |
 | BUG-002 | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | Update document | Update document | Closed |
 | BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-004 | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | Need more info | Pending | Open |
+| BUG-004 | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | Need more info | Fix RTL | Fixed - awaiting regression |
 | BUG-005 | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | Fix RTL | Pending | Open |
 | BUG-006 | The delivered lint file list does not elaborate | Medium | Tool or flow issue | Fix setup | Fix setup | Closed |
 | BUG-007 | Illegal parameter values are not rejected | Low | RTL defect | Fix RTL | Pending | Open |
 | BUG-008 | Some planned stimulus is constant and two reset checks cannot fail | Medium | Testbench defect | Fix setup | Fix setup | Closed |
-| BUG-009 | No formal, coverage, synthesis or timing result exists | Medium | Tool or flow issue | Fix setup | Pending | Open |
+| BUG-009 | No formal, coverage, synthesis or timing result exists | Medium | Tool or flow issue | Fix setup | Fix setup | Open |
 | BUG-010 | The guide and the Makefile are out of date | Low | Tool or flow issue | Update document | Pending | Open |
 
 ## 2. Summary
@@ -42,8 +42,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 1 |
 | Medium | 5 |
 | Low | 4 |
-| Pending confirmation | 5 |
-| Engineer confirmed | 5 |
+| Pending confirmation | 3 |
+| Engineer confirmed | 7 |
 | Closed | 5 |
 
 ## 3. Bugs
@@ -145,24 +145,24 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found on | 2026-12-26 |
 | Level | review |
 | Found by | RTL review, item analysis |
-| Testcase | not applicable |
-| Seed | not applicable |
+| Testcase | tb_axi2tlul, latency check (REQ-PERF-001, 002) and `slot_rate` |
+| Seed | 1 |
 | Log | not run |
 | Reproduction | Inspect `rtl/m_vlsit_axi2tlul_skid.sv:57`, `rtl/m_vlsit_axi2tlul_rd_req.sv:219-228`, `rtl/m_vlsit_axi2tlul_arb.sv:182-183`, `rtl/m_vlsit_axi2tlul_wr_req.sv:290-293` |
 | Symptom | FACT: Yosys measures 84 generic gate levels for the default configuration (generic gates, no library, so no frequency follows from it). INFERENCE: section 1.4 names a 500 MHz fabric; a path of this depth is unlikely to fit 45 % of a 2 ns period, and it starts at an input port when the slice is empty. Larger slot tables make it longer. |
 | Expected | After the change: The read legality result then no longer passes through the arbiter into the write allocation in the same cycle. |
 | Root-cause analysis | The slice is cut-through at `rtl/m_vlsit_axi2tlul_skid.sv:57` and the write grant depends on the read request at `rtl/m_vlsit_axi2tlul_arb.sv:183` |
-| Evidence | `rtl/m_vlsit_axi2tlul_skid.sv:57`, `rtl/m_vlsit_axi2tlul_rd_req.sv:219-228`, `rtl/m_vlsit_axi2tlul_arb.sv:182-183`, `rtl/m_vlsit_axi2tlul_wr_req.sv:290-293`; timing estimate at 800 MHz, 2026-12-28: `synth/timing_report.md`; draft plan: `bug_fix/BUG-004/fix_plan.md` |
+| Evidence | `rtl/m_vlsit_axi2tlul_skid.sv:57`, `rtl/m_vlsit_axi2tlul_rd_req.sv:219-228`, `rtl/m_vlsit_axi2tlul_arb.sv:182-183`, `rtl/m_vlsit_axi2tlul_wr_req.sv:290-293`; timing estimate at 800 MHz, 2026-12-28: `synth/timing_report.md`; draft plan: `bug_fix/BUG-004/fix_plan.md`; after the change, 2026-12-29: `synth/timing_report.md`, `bug_fix/BUG-004/runs.json` |
 | Classification | Specification ambiguity |
 | Confidence | FACT (see the assessment) |
 | Severity | Medium. The deepest path has 84 logic levels and links the read input to the write engine. |
 | Proposed action | Need more info: First set the clock target (TBD-001). Then precompute the legality and the slot need in a registered stage after the slice, or let the arbiter use a registered read request. Either change adds one cycle of request latency, so REQ-PERF-001 must change with it. |
 | Conclusion | The deepest path has 84 logic levels and links the read input to the write engine. Proposed: Need more info. VI: Đường sâu nhất dài 84 mức cổng, đi từ AR qua kiểm tra burst đọc, arbiter rồi sang engine ghi. Chưa có mục tiêu tần số nên chưa kết luận được đạt hay không, nhưng khó đạt mức 500 MHz nêu ở §1.4. Sửa sẽ tốn thêm 1 chu kỳ trễ nên cần quyết định ở spec. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | Option C of `bug_fix/BUG-004/fix_plan.md`, chosen in chat on 2026-12-29. The input slices have no cut-through, and one request slice per direction (`u_rd_rq_skid`, `u_wr_rq_skid`) lies between the request engine and the arbiter; its entries already own a slot. Specification: DEC-028, REQ-PERF-001 (3 cycles instead of 1), PERF-004 (4 slots instead of 3), sections 5, 10, 13 and 17, block diagram and 19 waveforms. Run IDs: bug004_before_base_s1 fails before; bug004_after_base_s1, _min_s1, _id2_s1 and _rdlim_s1 pass after. Full regression on the working tree: 33/33 PASS; 19/19 waveforms MATCH; 33/33 injected bugs caught; lint without new warnings. Timing estimate with the generated library: 800 MHz met for `min`, `base` and `wide`, not met for `slots128`, which the engineer left out of the target. Committed on branch `fix/bug-001` on 2026-12-29. |
+| Status | Fixed - awaiting regression |
 
 ### BUG-005 The current rule check reports two COM-13 errors and one R-100 warning
 
@@ -302,10 +302,10 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Confidence | FACT (see the assessment) |
 | Severity | Medium. No formal, coverage, synthesis or timing result exists. |
 | Proposed action | Fix setup: Prove tag uniqueness, order per ID, slot count and absence of deadlock on the smallest configuration; collect code and functional coverage; run synthesis and timing when the target is known. |
-| Conclusion | No formal, coverage, synthesis or timing result exists. Proposed: Fix setup. VI: Spec yêu cầu formal cho 5 yêu cầu nhưng chưa chạy; cũng chưa có coverage, tổng hợp theo thư viện hay STA. Update 2026-12-28: the formal part was run on two small configurations and no property failed. Tag uniqueness, slot count and order per ID (bursts of 1 to 4 beats) are proven. Absence of deadlock is only bounded: 40 cycles on CFG-MIN; 35 cycles on CFG-ID2, which is the required depth. Coverage of 33 passing runs: line 96.6 %, branch 96.0 %, expression 92.2 %, state machines 100 %, functional 40 of 40 points in at least one configuration; toggle in `slots128` only 61.4 %. Synthesis and timing were estimated with a generated library at 800 MHz: not met, see BUG-004. Still missing: a run with the real cell library (BUG-013). VI: Phần formal đã chạy, không có property nào sai. Đã chứng minh tag duy nhất, số slot và thứ tự theo ID (burst 1 đến 4 beat). Không deadlock mới chỉ kiểm tra trong số chu kỳ giới hạn. Đã đo coverage và ước lượng timing bằng thư viện tự tạo: chưa đạt 800 MHz (xem BUG-004). Còn thiếu lần chạy với thư viện cell thật. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
+| Conclusion | No formal, coverage, synthesis or timing result exists. Proposed: Fix setup. VI: Spec yêu cầu formal cho 5 yêu cầu nhưng chưa chạy; cũng chưa có coverage, tổng hợp theo thư viện hay STA. Update 2026-12-28: the formal part was run on two small configurations and no property failed. Tag uniqueness, slot count and order per ID (bursts of 1 to 4 beats) are proven. Absence of deadlock is only bounded: 40 cycles on CFG-MIN; 35 cycles on CFG-ID2, which is the required depth. Coverage of 33 passing runs: line 96.6 %, branch 96.0 %, expression 92.2 %, state machines 100 %, functional 40 of 40 points in at least one configuration; toggle in `slots128` only 61.4 %. Synthesis and timing were estimated with a generated library at 800 MHz: not met, see BUG-004. Still missing: a run with the real cell library (BUG-013). VI: Phần formal đã chạy, không có property nào sai. Đã chứng minh tag duy nhất, số slot và thứ tự theo ID (burst 1 đến 4 beat). Không deadlock mới chỉ kiểm tra trong số chu kỳ giới hạn. Đã đo coverage và ước lượng timing bằng thư viện tự tạo: chưa đạt 800 MHz (xem BUG-004). Còn thiếu lần chạy với thư viện cell thật. Update 2026-12-29: the engineer accepted Yosys with the generated library as timing evidence, so no run with another library is needed. The formal proofs were made on the RTL before BUG-004 and do not carry over; the formal report gives the state on the new RTL. VI: Kỹ sư chấp nhận Yosys với thư viện tự tạo làm bằng chứng timing, không cần chạy thư viện khác. Các chứng minh formal thuộc RTL trước BUG-004 nên không còn áp dụng; trạng thái trên RTL mới nằm trong báo cáo formal. |
+| Engineer Confirmation | Fix setup |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
 | Resolution |  |
 | Status | Open |
 

@@ -162,7 +162,7 @@ module axi2tlul_checks #(
     defn(66, "REL-07 o_evt_axi_err_rd and o_evt_axi_err_wr once per illegal burst or WLAST mismatch (REQ-ERR-003, 006)");
     defn(67, "REL-08 wrong opcode gives SLVERR and one bad pulse (REQ-ERR-004)");
     defn(68, "REL-09 orphaned response gives one orphan pulse and no AXI effect (REQ-ERR-005)");
-    defn(69, "REL-10 request latency 1 cycle, response latency 1 cycle (REQ-PERF-001, 002)");
+    defn(69, "REL-10 request latency 3 cycles, response latency 1 cycle (REQ-PERF-001, 002)");
     defn(70, "REL-11 outstanding beats never above the slot tables (REQ-PARAM-003, PERF-004)");
     defn(71, "REL-12 one beat per cycle without bubble in a burst (REQ-PERF-003)");
     defn(72, "REL-13 AWPROT[2] = 1 write OKAY, ARPROT[2] read True (REQ-FUNC-008)");
@@ -175,6 +175,7 @@ module axi2tlul_checks #(
     defn(83, "REL-24 every output is 0 in reset (REQ-RESET-001)");
     defn(84, "REL-25 reset in traffic: one orphan per owed response (REQ-RESET-003)");
     defn(85, "REL-26 stimulus reached: ignored inputs, PROT, 256 beats, address bits");
+    defn(86, "REL-27 one long burst runs at min(1, slots / (4 + k)) requests per cycle (REQ-PERF-003, 004)");
     defn(75, "REL-16 one orphan pulse for one beat presented in the first cycle after reset (REQ-RESET-003)");
     defn(76, "REL-17 bursts of two IDs complete with right data and RID when the device answers in reverse order (REQ-FUNC-009, 010)");
     defn(77, "REL-18 different IDs overtake with two ID contexts, are serialized with one (REQ-FUNC-009, 018, 019)");

@@ -1,6 +1,6 @@
 # Fix plan - BUG-004
 
-Status: **DRAFT, 2026-12-28, not approved.** No RTL of the repository was changed. BUG-004 stays `Pending` until the engineer sets `Fix RTL` and chooses an option.
+Status: **APPROVED, option C, 2026-12-29** (Nguyen Quan, in chat: "Implement option C"). Implemented on the working tree; results are in section 8.
 
 Goal: `i_clk_main` at 800 MHz (`T_MAIN` = 1.25 ns, given by the requester on 2026-12-28).
 
@@ -107,3 +107,16 @@ The full regression (11 configurations, 3 seeds) follows before the bug can clos
 2. **Table size.** Must 128 slots also run at 800 MHz? If yes, this plan needs a second part for the slot tables, probably with more response latency. If no, the specification has to limit 800 MHz to a maximum table size, which must first be measured.
 3. **Library.** Which process and library is the target? Without it nobody can state that 800 MHz is met. If its FO4 is slower than about 10 ps at the sign-off corner, C is probably not enough. The next step would then be a register on the channel-D inputs (one more cycle of response latency, REQ-PERF-002) and a registered next-address calculation.
 4. **Input budget.** BUG-015 is open: the specification and the SDC disagree on the budget of the ready inputs (35 % or 45 %). This plan uses the 45 % of the SDC.
+
+## 8. Results, 2026-12-29
+
+| Check | Result |
+|---|---|
+| Fail before, pass after | `base` seed 1: request latency check fails on the old RTL, passes on the new RTL (`runs.json`) |
+| Regression, 11 configurations, seeds 1 to 3 | 33/33 PASS |
+| Waveforms of the specification | 19/19 MATCH |
+| Injected bugs | 33/33 caught |
+| Lint | No new warning in `base`, `min`, `wide`, `macro` |
+| Timing estimate at 800 MHz | Met for `min`, `base`, `wide`; not met for `slots128`, which is outside the target (`synth/timing_report.md`) |
+| Coverage | `coverage/coverage_report.md` |
+| Formal | Covers reached. The old proofs do not carry over; a bounded rerun is in progress |

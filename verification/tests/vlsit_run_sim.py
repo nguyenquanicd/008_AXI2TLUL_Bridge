@@ -370,6 +370,10 @@ MUTANTS = [
     ('read_addr_high_lost', 'm_vlsit_axi2tlul_rd_req.sv', "assign w_ar_addr  = i_ar_data[", "assign w_ar_addr  = PARA_ADDR_W'(20'hFFFFF) & i_ar_data["),
     ('write_len_bit7_lost', 'm_vlsit_axi2tlul_wr_req.sv', "assign w_aw_len   = i_aw_data[", "assign w_aw_len   = 8'h7F & i_aw_data["),
     ('ready_high_in_reset', 'm_vlsit_axi2tlul_skid.sv', "reg_ready <= 1'b0;", "reg_ready <= 1'b1;"),
+    ('rd_request_slot_not_kept', 'm_vlsit_axi2tlul_top.sv', ".i_rd_slot     (w_rd_rq_slot)", ".i_rd_slot     (w_rd_slot)"),
+    ('wr_request_data_not_kept', 'm_vlsit_axi2tlul_top.sv', ".i_wr_data     (w_wr_rq_wdata)", ".i_wr_data     (w_wr_req_data)"),
+    ('slice_second_beat_lost', 'm_vlsit_axi2tlul_skid.sv', "          w_data_0_nxt = reg_data_1;", "          w_data_0_nxt = i_data;"),
+    ('slice_bubble', 'm_vlsit_axi2tlul_skid.sv', "reg_ready <= (w_cnt_nxt != LPARA_FULL_CNT[1:0]);", "reg_ready <= (w_cnt_nxt == LPARA_EMPTY_CNT[1:0]);"),
     ('orphans_merged', 'm_vlsit_axi2tlul_evt.sv', "reg_orphan  <= i_orphan;", "reg_orphan  <= i_orphan & ~reg_orphan;"),
 ]
 

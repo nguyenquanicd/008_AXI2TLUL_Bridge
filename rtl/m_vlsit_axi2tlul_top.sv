@@ -6,17 +6,17 @@
  * Date         : 2026-10-26
  * Description  : Structural top of the AXI2TLUL bridge: one AXI4 Subordinate port to one OpenTitan
  *                TL-UL host port on one clock. It splits AXI4 bursts (INCR, WRAP, FIXED, narrow,
- *                unaligned) into single-beat TL-UL requests with a tag in a_source, and returns the
- *                TL-UL responses as AXI read data and write responses in the order that AXI
- *                requires for each ID. It has two-entry input slices, a request engine per
- *                direction, an arbiter with the channel A register, a response decoder, a slot
- *                table with ID contexts per direction, and a read data storage. All outputs are
- *                flip-flops. Exclusive access is completed as a normal access with OKAY; ARPROT[2]
- *                becomes the TL-UL instr_type of a Get and a Put always has instr_type False;
- *                AWPROT, AxCACHE, AxQOS, AxREGION, d_param, d_sink, d_user, and d_size are
- *                ignored. The integrity bits of a_user are at their default value, so the integrity
- *                generator of OpenTitan must follow the bridge when the target devices check
- *                integrity.
+ *                unaligned) into single-beat TL-UL requests with a tag in a_source, and returns
+ *                the TL-UL responses as AXI read data and write responses in the order that AXI
+ *                requires for each ID. It has two-entry input slices, a request engine and a
+ *                request slice per direction, an arbiter with the channel A register, a response
+ *                decoder, a slot table with ID contexts per direction, and a read data storage.
+ *                All outputs are flip-flops. Exclusive access is completed as a normal access with
+ *                OKAY; ARPROT[2] becomes the TL-UL instr_type of a Get and a Put always has
+ *                instr_type False; AWPROT, AxCACHE, AxQOS, AxREGION, d_param, d_sink, d_user, and
+ *                d_size are ignored. The integrity bits of a_user are at their default value, so
+ *                the integrity generator of OpenTitan must follow the bridge when the target
+ *                devices check integrity.
  */
 `timescale 1ns/1ps
 
@@ -86,7 +86,12 @@ module m_vlsit_axi2tlul_top #(
   localparam logic [31:0] LPARA_CNT_W = $clog2(PARA_NUM_RD) + 1,
   localparam logic [31:0] LPARA_AR_W = PARA_AXI_ID_W + PARA_ADDR_W + 14,
   localparam logic [31:0] LPARA_AW_W = PARA_AXI_ID_W + PARA_ADDR_W + 13,
-  localparam logic [31:0] LPARA_W_W = PARA_DATA_W + PARA_DATA_W / 8 + 1
+  localparam logic [31:0] LPARA_W_W = PARA_DATA_W + PARA_DATA_W / 8 + 1,
+  localparam logic [31:0] LPARA_OPCODE_W = 3,
+  localparam logic [31:0] LPARA_RD_RQ_W =
+    PARA_ADDR_W + LPARA_SIZE_W + LPARA_STRB_W + 1 + LPARA_RD_IDX_W,
+  localparam logic [31:0] LPARA_WR_RQ_W =
+    LPARA_OPCODE_W + PARA_ADDR_W + LPARA_SIZE_W + LPARA_STRB_W + PARA_DATA_W + LPARA_WR_IDX_W
 ) (
   // Clock and reset
   // Inputs ignored by specification (AxLOCK, AxCACHE, AxQOS, AxREGION, ARPROT[1:0], AWPROT,
@@ -188,7 +193,7 @@ module m_vlsit_axi2tlul_top #(
   logic                       w_w_sk_ready;
   logic [LPARA_W_W-1:0]       w_w_sk_data;
 
-  // Interconnect: request engines to the arbiter.
+  // Interconnect: request engines to the request slices.
   logic                       w_rd_req_valid;
   logic                       w_rd_req_gnt;
   logic [PARA_ADDR_W-1:0]     w_rd_req_addr;
@@ -204,6 +209,25 @@ module m_vlsit_axi2tlul_top #(
   logic [LPARA_STRB_W-1:0]    w_wr_req_mask;
   logic [PARA_DATA_W-1:0]     w_wr_req_data;
   logic [LPARA_WR_IDX_W-1:0]  w_wr_slot;
+
+  // Interconnect: request slices to the arbiter.
+  logic                       w_rd_rq_valid;
+  logic                       w_rd_rq_gnt;
+  logic [LPARA_RD_RQ_W-1:0]   w_rd_rq_data;
+  logic [PARA_ADDR_W-1:0]     w_rd_rq_addr;
+  logic [LPARA_SIZE_W-1:0]    w_rd_rq_size;
+  logic [LPARA_STRB_W-1:0]    w_rd_rq_mask;
+  logic                       w_rd_rq_instr;
+  logic [LPARA_RD_IDX_W-1:0]  w_rd_rq_slot;
+  logic                       w_wr_rq_valid;
+  logic                       w_wr_rq_gnt;
+  logic [LPARA_WR_RQ_W-1:0]   w_wr_rq_data;
+  logic [2:0]                 w_wr_rq_opcode;
+  logic [PARA_ADDR_W-1:0]     w_wr_rq_addr;
+  logic [LPARA_SIZE_W-1:0]    w_wr_rq_size;
+  logic [LPARA_STRB_W-1:0]    w_wr_rq_mask;
+  logic [PARA_DATA_W-1:0]     w_wr_rq_wdata;
+  logic [LPARA_WR_IDX_W-1:0]  w_wr_rq_slot;
 
   // Interconnect: request engines to the slot tables.
   logic                       w_rd_alloc_en;
@@ -347,6 +371,44 @@ module m_vlsit_axi2tlul_top #(
     .o_evt_axi_err  (w_evt_axi_err_wr)
   );
 
+  // Request slice of the read direction: cuts the path from the burst check and the slot table to
+  // the arbiter. A request in the slice already owns its slot, so the slot index travels with it.
+  m_vlsit_axi2tlul_skid #(
+    .PARA_PAYLOAD_W (LPARA_RD_RQ_W)
+  ) u_rd_rq_skid (
+    .i_clk_main   (i_clk_main),
+    .i_rst_n_main (i_rst_n_main),
+    .i_valid      (w_rd_req_valid),
+    .o_ready      (w_rd_req_gnt),
+    .i_data       ({w_rd_req_addr, w_rd_req_size, w_rd_req_mask, w_rd_req_instr,
+                    w_rd_slot}),
+    .o_valid      (w_rd_rq_valid),
+    .i_ready      (w_rd_rq_gnt),
+    .o_data       (w_rd_rq_data)
+  );
+
+  // Fields of the read request that the slice offers to the arbiter.
+  assign {w_rd_rq_addr, w_rd_rq_size, w_rd_rq_mask, w_rd_rq_instr, w_rd_rq_slot} = w_rd_rq_data;
+
+  // Request slice of the write direction: the same, with the opcode and the write data.
+  m_vlsit_axi2tlul_skid #(
+    .PARA_PAYLOAD_W (LPARA_WR_RQ_W)
+  ) u_wr_rq_skid (
+    .i_clk_main   (i_clk_main),
+    .i_rst_n_main (i_rst_n_main),
+    .i_valid      (w_wr_req_valid),
+    .o_ready      (w_wr_req_gnt),
+    .i_data       ({w_wr_req_opcode, w_wr_req_addr, w_wr_req_size, w_wr_req_mask,
+                    w_wr_req_data, w_wr_slot}),
+    .o_valid      (w_wr_rq_valid),
+    .i_ready      (w_wr_rq_gnt),
+    .o_data       (w_wr_rq_data)
+  );
+
+  // Fields of the write request that the slice offers to the arbiter.
+  assign {w_wr_rq_opcode, w_wr_rq_addr, w_wr_rq_size, w_wr_rq_mask, w_wr_rq_wdata,
+          w_wr_rq_slot} = w_wr_rq_data;
+
   // Arbiter and TL-UL channel A register: grants one request and builds the tag and user bits.
   m_vlsit_axi2tlul_arb #(
     .PARA_ADDR_W     (PARA_ADDR_W),
@@ -360,21 +422,21 @@ module m_vlsit_axi2tlul_top #(
   ) u_arb (
     .i_clk_main    (i_clk_main),
     .i_rst_n_main  (i_rst_n_main),
-    .i_rd_valid    (w_rd_req_valid),
-    .o_rd_gnt      (w_rd_req_gnt),
-    .i_rd_addr     (w_rd_req_addr),
-    .i_rd_size     (w_rd_req_size),
-    .i_rd_mask     (w_rd_req_mask),
-    .i_rd_instr    (w_rd_req_instr),
-    .i_rd_slot     (w_rd_slot),
-    .i_wr_valid    (w_wr_req_valid),
-    .o_wr_gnt      (w_wr_req_gnt),
-    .i_wr_opcode   (w_wr_req_opcode),
-    .i_wr_addr     (w_wr_req_addr),
-    .i_wr_size     (w_wr_req_size),
-    .i_wr_mask     (w_wr_req_mask),
-    .i_wr_data     (w_wr_req_data),
-    .i_wr_slot     (w_wr_slot),
+    .i_rd_valid    (w_rd_rq_valid),
+    .o_rd_gnt      (w_rd_rq_gnt),
+    .i_rd_addr     (w_rd_rq_addr),
+    .i_rd_size     (w_rd_rq_size),
+    .i_rd_mask     (w_rd_rq_mask),
+    .i_rd_instr    (w_rd_rq_instr),
+    .i_rd_slot     (w_rd_rq_slot),
+    .i_wr_valid    (w_wr_rq_valid),
+    .o_wr_gnt      (w_wr_rq_gnt),
+    .i_wr_opcode   (w_wr_rq_opcode),
+    .i_wr_addr     (w_wr_rq_addr),
+    .i_wr_size     (w_wr_rq_size),
+    .i_wr_mask     (w_wr_rq_mask),
+    .i_wr_data     (w_wr_rq_wdata),
+    .i_wr_slot     (w_wr_rq_slot),
     .o_tl_a_valid  (o_tl_a_valid),
     .i_tl_a_ready  (i_tl_a_ready),
     .o_tl_a_opcode (o_tl_a_opcode),

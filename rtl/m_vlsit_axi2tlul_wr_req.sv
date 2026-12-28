@@ -10,10 +10,11 @@
  *                address aligned to the size, the size, the strobe mask (WSTRB AND the byte lanes
  *                of the beat), the opcode (PutFullData when the mask covers the whole aligned
  *                transfer, else PutPartialData), and the data. The first request is presented in
- *                the same cycle as the AW and W beats (cut-through). W data may be waiting in its
- *                slice before the AW beat arrives. The write data of an illegal burst is dropped
- *                and one error slot is allocated after its last beat. An illegal burst, or a legal
- *                burst with a WLAST that does not match AWLEN, raises one event of one cycle.
+ *                the same cycle in which the slices offer the AW and W beats. W data may be
+ *                waiting in its slice before the AW beat arrives. The write data of an illegal
+ *                burst is dropped and one error slot is allocated after its last beat. An illegal
+ *                burst, or a legal burst with a WLAST that does not match AWLEN, raises one event
+ *                of one cycle.
  */
 `timescale 1ns/1ps
 
@@ -240,7 +241,7 @@ module m_vlsit_axi2tlul_wr_req #(
     endcase
   end
 
-  // Current beat: the AW beat itself while the engine is idle (cut-through of the first beat), the
+  // Current beat: the AW beat of the slice while the engine is idle (no extra cycle), the
   // stored burst state otherwise. FIXED beats always use the byte lanes of the start address.
   always_comb begin : p_com_cur
     w_cur_addr  = reg_addr;

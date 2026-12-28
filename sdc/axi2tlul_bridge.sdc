@@ -1,6 +1,6 @@
 # axi2tlul_bridge.sdc - timing constraints of m_vlsit_axi2tlul_top (specification section 17.1)
 # Single clock, fully synchronous, no timing exception (EXC-001 is "none").
-# Clock target: 800 MHz (T_MAIN = 1.25 ns). TBD-001: the I/O delay fractions are not decided yet.
+# Clock target: 800 MHz (T_MAIN = 1.25 ns). TBD-001 is waived: the I/O delay fractions are goals of this IP.
 # The fractions below are the goals of section 17.1.2; the SoC integrator owns the real I/O delays.
 #
 #   set T_MAIN 1.25
@@ -13,8 +13,8 @@ if {![info exists T_MAIN]} {
 # Clock (CLK-MAIN): primary clock, 50 % duty cycle.
 create_clock -name CLK_MAIN -period $T_MAIN -waveform [list 0.0 [expr {$T_MAIN * 0.5}]] [get_ports i_clk_main]
 
-# Inputs: the AXI request inputs and the TL-UL response inputs reach flip-flops through the address, mask,
-# tag-decode, and arbitration logic (cut-through). The external delay leaves 55 % of the period to the IP
+# Inputs: the AXI request inputs go straight into the input slices (DEC-028); the TL-UL response inputs reach
+# flip-flops through the tag decode. The external delay is 55 % of the period, so the IP gets 45 %
 # (goal of section 17.1.2); the inputs that fan out to the engine states get the same value as a first
 # estimate (35 % budget, to be tightened with the real netlist).
 set_input_delay -clock CLK_MAIN -max [expr {$T_MAIN * 0.55}] [get_ports {i_axi_* i_tl_*}]

@@ -2,42 +2,42 @@
  "signal": [
   {
    "name": "i_clk_main",
-   "wave": "p.........."
+   "wave": "p............"
   },
   [
    "AXI AR",
    {
     "name": "i_axi_arvalid",
-    "wave": "01000000000"
+    "wave": "0100000000000"
    },
    {
     "name": "o_axi_arready",
-    "wave": "01111111111"
+    "wave": "0111111111111"
    },
    {
     "name": "i_axi_araddr",
-    "wave": "x=xxxxxxxxx",
+    "wave": "x=xxxxxxxxxxx",
     "data": [
      "0x100"
     ]
    },
    {
     "name": "i_axi_arlen",
-    "wave": "x=xxxxxxxxx",
+    "wave": "x=xxxxxxxxxxx",
     "data": [
      "3"
     ]
    },
    {
     "name": "i_axi_arsize",
-    "wave": "x=xxxxxxxxx",
+    "wave": "x=xxxxxxxxxxx",
     "data": [
      "2"
     ]
    },
    {
     "name": "i_axi_arburst",
-    "wave": "x=xxxxxxxxx",
+    "wave": "x=xxxxxxxxxxx",
     "data": [
      "INCR"
     ]
@@ -47,32 +47,32 @@
    "TL-UL A",
    {
     "name": "o_tl_a_valid",
-    "wave": "00111111000"
+    "wave": "0000111111000"
    },
    {
     "name": "i_tl_a_ready",
-    "wave": "11100111111"
+    "wave": "1111100111111"
    },
    {
     "name": "o_tl_a_opcode",
-    "wave": "xx=.....xxx",
+    "wave": "xxxx=.....xxx",
     "data": [
      "Get"
     ]
    },
    {
     "name": "o_tl_a_src",
-    "wave": "xx==..==xxx",
+    "wave": "xxxx==..==xxx",
     "data": [
      "rd0",
      "rd1",
-     "rd0",
-     "rd2"
+     "rd2",
+     "rd3"
     ]
    },
    {
     "name": "o_tl_a_addr",
-    "wave": "xx==..==xxx",
+    "wave": "xxxx==..==xxx",
     "data": [
      "0x100",
      "0x104",
@@ -82,14 +82,14 @@
    },
    {
     "name": "o_tl_a_size",
-    "wave": "xx=.....xxx",
+    "wave": "xxxx=.....xxx",
     "data": [
      "2"
     ]
    },
    {
     "name": "o_tl_a_mask",
-    "wave": "xx=.....xxx",
+    "wave": "xxxx=.....xxx",
     "data": [
      "1111"
     ]
@@ -99,15 +99,15 @@
    "TL-UL D",
    {
     "name": "i_tl_d_valid",
-    "wave": "00010011100"
+    "wave": "0000010011100"
    },
    {
     "name": "o_tl_d_ready",
-    "wave": "01111111111"
+    "wave": "0111111111111"
    },
    {
     "name": "i_tl_d_opcode",
-    "wave": "xxx=xx=..xx",
+    "wave": "xxxxx=xx=..xx",
     "data": [
      "AckData",
      "AckData"
@@ -115,17 +115,17 @@
    },
    {
     "name": "i_tl_d_src",
-    "wave": "xxx=xx===xx",
+    "wave": "xxxxx=xx===xx",
     "data": [
      "rd0",
      "rd1",
-     "rd0",
-     "rd2"
+     "rd2",
+     "rd3"
     ]
    },
    {
     "name": "i_tl_d_data",
-    "wave": "xxx=xx===xx",
+    "wave": "xxxxx=xx===xx",
     "data": [
      "D0",
      "D1",
@@ -135,22 +135,22 @@
    },
    {
     "name": "i_tl_d_err",
-    "wave": "00000000000"
+    "wave": "0000000000000"
    }
   ],
   [
    "AXI R",
    {
     "name": "o_axi_rvalid",
-    "wave": "00001111110"
+    "wave": "0000001111110"
    },
    {
     "name": "i_axi_rready",
-    "wave": "11110011111"
+    "wave": "1111110011111"
    },
    {
     "name": "o_axi_rdata",
-    "wave": "xxxx=..===x",
+    "wave": "xxxxxx=..===x",
     "data": [
      "D0",
      "D1",
@@ -160,14 +160,14 @@
    },
    {
     "name": "o_axi_rresp",
-    "wave": "xxxx=.....x",
+    "wave": "xxxxxx=.....x",
     "data": [
      "OKAY"
     ]
    },
    {
     "name": "o_axi_rlast",
-    "wave": "00000000010"
+    "wave": "0000000000010"
    }
   ]
  ],

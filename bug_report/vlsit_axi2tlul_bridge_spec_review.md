@@ -24,7 +24,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 |---|---|---|---|---|---|---|
 | BUG-011 | REQ-FUNC-016 orders all write IDs and contradicts the per-ID rule | Medium | Specification defect | Update document | Pending | Open |
 | BUG-012 | The hard throughput limit cannot be met by long reads in the default configuration | Medium | Specification defect | Update document | Pending | Open |
-| BUG-013 | No clock, library, area or power target (TBD-001) | High | Specification ambiguity | Need more info | Pending | Open |
+| BUG-013 | No clock, library, area or power target (TBD-001) | High | Specification ambiguity | Need more info | Waive | Closed |
 | BUG-014 | FEAT-009 suggests that a lock works, but an exclusive access never succeeds | Medium | Specification defect | Update document | Pending | Open |
 | BUG-015 | The timing budgets of section 17 and the SDC contradict each other | Medium | Constraint defect | Fix SDC | Pending | Open |
 | BUG-016 | Several statements are out of date | Low | Specification defect | Update document | Pending | Open |
@@ -39,9 +39,9 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 1 |
 | Medium | 4 |
 | Low | 2 |
-| Pending confirmation | 7 |
-| Engineer confirmed | 0 |
-| Closed | 0 |
+| Pending confirmation | 6 |
+| Engineer confirmed | 1 |
+| Closed | 1 |
 
 ## 3. Bugs
 
@@ -125,12 +125,12 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Confidence | FACT (see the assessment) |
 | Severity | High. No clock, library, area or power target (TBD-001). |
 | Proposed action | Need more info: Set the target frequency, technology, corner and the reference configuration before RTL freeze. |
-| Conclusion | No clock, library, area or power target (TBD-001). Proposed: Need more info. Update 2026-12-28: the requester set the clock target to 800 MHz; library, corner, area and power targets are still open. VI: Chưa có tần số, thư viện, diện tích, công suất mục tiêu. Đường logic dài 84 mức nên con số này quyết định có phải đổi pipeline hay không. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Conclusion | No clock, library, area or power target (TBD-001). Proposed: Need more info. Update 2026-12-28: the requester set the clock target to 800 MHz; library, corner, area and power targets are still open. VI: Chưa có tần số, thư viện, diện tích, công suất mục tiêu. Đường logic dài 84 mức nên con số này quyết định có phải đổi pipeline hay không. Update 2026-12-29: waived by the engineer. VI: Kỹ sư chấp nhận bỏ qua vì không có thư viện mục tiêu. |
+| Engineer Confirmation | Waive |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | Waiver WVR-001: the engineer has no library target and asked to ignore this point (chat, 2026-12-29). The clock target is 800 MHz. The timing evidence is the estimate with the generated library in `synth/timing_report.md`; it is not sign-off. TBD-001 of the specification is marked as waived. No RTL change. |
+| Status | Closed |
 
 ### BUG-014 FEAT-009 suggests that a lock works, but an exclusive access never succeeds
 

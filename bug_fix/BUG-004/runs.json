@@ -1,0 +1,45 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "bug004_before_base_s1",
+      "test": "tb_axi2tlul",
+      "config": "base",
+      "seed": "1",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "bug004_after_base_s1",
+      "test": "tb_axi2tlul",
+      "config": "base",
+      "seed": "1",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "bug004_after_min_s1",
+      "test": "tb_axi2tlul",
+      "config": "min",
+      "seed": "1",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "bug004_after_id2_s1",
+      "test": "tb_axi2tlul",
+      "config": "id2",
+      "seed": "1",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "bug004_after_rdlim_s1",
+      "test": "tb_axi2tlul",
+      "config": "rdlim",
+      "seed": "1",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

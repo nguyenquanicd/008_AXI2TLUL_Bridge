@@ -127,7 +127,7 @@ module tb_axi2tlul;
 
   // ---------------- knobs of the current batch
   reg kn_illegal = 0, kn_err = 0, kn_wlast = 0, kn_reorder = 1, kn_ideal = 0, kn_long = 0;
-  integer kn_dmx = 4, kn_bpr = 3, kn_ids = 6;
+  integer kn_dmx = 4, kn_bpr = 3, kn_ids = 6, kn_dly = 0;
 
   // ---------------- transaction tables of the current batch
   reg [IDW-1:0] r_id [0:MAXTX-1];
@@ -456,7 +456,7 @@ module tb_axi2tlul;
       if (dev_flip_op) begin q_op[slot] = (a_opcode == 3'd4) ? 3'd0 : 3'd1; dev_flip_op = 0; end
       if (e && a_opcode == 3'd4) q_data[slot] = {DW{1'b1}};
       q_err[slot] = e; q_src[slot] = a_src;
-      q_time[slot] = cycle + 1 + (kn_ideal ? 0 : ($unsigned($random(seed)) % (kn_dmx + 1)));
+      q_time[slot] = cycle + 1 + kn_dly + (kn_ideal ? 0 : ($unsigned($random(seed)) % (kn_dmx + 1)));
       q_used[slot] = 1;
       q_seq[slot] = seq_ctr; seq_ctr = seq_ctr + 1;
     end
@@ -576,6 +576,7 @@ module tb_axi2tlul;
   reg [255:0] seq_str;
   integer pulse_cnt;
 
+  localparam integer REQ_LAT = 3;   // request latency in cycles (REQ-PERF-001)
   // single AXI read in an idle bridge with ideal handshakes: request latency and response latency
   task single_read(input [IDW-1:0] id, input [AW-1:0] a, input [7:0] ln);
     integer c_ar, c_a, c_d, c_r;
@@ -597,8 +598,8 @@ module tb_axi2tlul;
           end
         end
       join
-      chk_i.chk(69, 1'b1, (c_a == c_ar + 1) && (c_r == c_d + 1));
-      if (!((c_a == c_ar + 1) && (c_r == c_d + 1))) $display("  latency: AR %0d A %0d D %0d R %0d", c_ar, c_a, c_d, c_r);
+      chk_i.chk(69, 1'b1, (c_a == c_ar + REQ_LAT) && (c_r == c_d + 1));
+      if (!((c_a == c_ar + REQ_LAT) && (c_r == c_d + 1))) $display("  latency: AR %0d A %0d D %0d R %0d", c_ar, c_a, c_d, c_r);
     end
   endtask
   task single_write(input [IDW-1:0] id, input [AW-1:0] a);
@@ -624,8 +625,8 @@ module tb_axi2tlul;
           end
         end
       join
-      chk_i.chk(69, 1'b1, (c_a == c_aw + 1) && (c_b == c_d + 1));
-      if (!((c_a == c_aw + 1) && (c_b == c_d + 1))) $display("  latency: AW %0d A %0d D %0d B %0d", c_aw, c_a, c_d, c_b);
+      chk_i.chk(69, 1'b1, (c_a == c_aw + REQ_LAT) && (c_b == c_d + 1));
+      if (!((c_a == c_aw + REQ_LAT) && (c_b == c_d + 1))) $display("  latency: AW %0d A %0d D %0d B %0d", c_aw, c_a, c_d, c_b);
     end
   endtask
 
@@ -714,6 +715,49 @@ module tb_axi2tlul;
         chk_i.chk(71, 1'b1, ok);
         if (!ok) $display("  continuity: requests %0d span %0d, R beats %0d span %0d (expected %0d)", na, last_a - first_a, nr, last_r - first_r, exp_n);
       end
+    end
+  endtask
+
+  // rate of one long burst against the slot formula (REQ-PERF-003, REQ-PERF-004): a slot comes back after 4 + k cycles,
+  // k = extra cycles of the device. This device model answers one cycle later than the ideal device of the specification,
+  // so k = k_dly + 1. N slots carry N requests per 4 + k cycles, at most one request per cycle.
+  task slot_rate(input is_wr, input integer k_dly);
+    localparam integer NB = 32;
+    integer n, trip, exp_span, na, first_a, last_a, c, k;
+    begin
+      n = is_wr ? NWR : NRD; trip = 4 + (k_dly + 1);
+      exp_span = (n >= trip) ? NB - 1 : ((NB - 1) / n) * trip + (NB - 1) % n;
+      na = 0; first_a = 0; last_a = 0; kn_dly = k_dly;
+      fork
+        begin
+          @(posedge clk);
+          if (is_wr) begin
+            awvalid <= 1; awid <= 1; awaddr <= 20'h84000; awlen <= NB - 1; awsize <= 2; awburst <= 1; awprot <= 0;
+            @(posedge clk); while (!awready) @(posedge clk);
+            awvalid <= 0;
+          end else begin
+            arvalid <= 1; arid <= 1; araddr <= 20'h4000; arlen <= NB - 1; arsize <= 2; arburst <= 1; arprot <= 0;
+            @(posedge clk); while (!arready) @(posedge clk);
+            arvalid <= 0;
+          end
+        end
+        if (is_wr) begin
+          @(posedge clk);
+          for (k = 0; k < NB; k = k + 1) begin
+            wvalid <= 1; wdata <= k; wstrb <= '0; wlast <= (k == NB - 1);
+            @(posedge clk); while (!wready) @(posedge clk);
+          end
+          wvalid <= 0; wlast <= 0;
+        end
+        for (c = 0; c < 40 + NB * trip; c = c + 1) begin
+          @(posedge clk);
+          if (a_valid && a_ready) begin if (na == 0) first_a = cycle; last_a = cycle; na = na + 1; end
+        end
+      join
+      kn_dly = 0;
+      chk_i.chk(86, 1'b1, (na == NB) && (last_a - first_a == exp_span));
+      if (!((na == NB) && (last_a - first_a == exp_span)))
+        $display("  slot rate: %0s, %0d slots, k = %0d: %0d requests, span %0d (expected %0d)", is_wr ? "write" : "read", n, k_dly + 1, na, last_a - first_a, exp_span);
     end
   endtask
 
@@ -1190,6 +1234,8 @@ module tb_axi2tlul;
       single_read(2, 20'h104, 3); idle_wait(10);
       single_write(3, 20'h80200); idle_wait(8);
       burst_continuity; idle_wait(10);
+      slot_rate(1'b0, 0); idle_wait(6); slot_rate(1'b1, 0); idle_wait(6);
+      slot_rate(1'b0, 3); idle_wait(6); slot_rate(1'b1, 3); idle_wait(6);
       instr_access; idle_wait(6);
       // phase 2: arbitration order of simultaneous requests, after a reset: the first tie goes to the read request
       do_reset(3); idle_wait(5);

@@ -3,8 +3,8 @@
  "out_name": "vlsit_block_diagram.drawio",
  "table_suffix": "",
  "layout": {
-  "gap_h": 70,
-  "gap_v": 120,
+  "gap_h": 120,
+  "gap_v": 230,
   "margin": 40,
   "block_h": 60
  },
@@ -25,7 +25,7 @@
  },
  "frame_row": [
   "TOP (m_vlsit_axi2tlul_top) frame",
-  "Structural top of the bridge. It instantiates the input slices, the two request engines, the arbiter, the response decoder, the two slot tables, and the storage, and holds no logic of its own. The AXI4 interface is on the left and top, the TL-UL interface on top and bottom.",
+  "Structural top of the bridge. It instantiates the input slices, the two request engines with their request slices, the arbiter, the response decoder, the two slot tables, and the storage, and holds no logic of its own. The AXI4 interface is on the left and top, the TL-UL interface on top and bottom.",
   "Section 14.2"
  ],
  "frame_interfaces": [
@@ -50,7 +50,7 @@
    "row": 0,
    "col": 0,
    "row_name": "u_ar_skid (m_vlsit_axi2tlul_skid)",
-   "function": "Two-entry slice of the read address channel with registered ready; an empty slice passes a beat in the same cycle.",
+   "function": "Two-entry slice of the read address channel with registered ready; a beat is offered in the cycle after it was accepted.",
    "source": "Section 14.2"
   },
   {
@@ -63,7 +63,7 @@
    "row": 1,
    "col": 0,
    "row_name": "u_aw_skid (m_vlsit_axi2tlul_skid)",
-   "function": "Two-entry slice of the write address channel with registered ready; an empty slice passes a beat in the same cycle.",
+   "function": "Two-entry slice of the write address channel with registered ready; a beat is offered in the cycle after it was accepted.",
    "source": "Section 14.2"
   },
   {
@@ -106,6 +106,32 @@
    "source": "Section 14.2"
   },
   {
+   "key": "rrq",
+   "label": [
+    "u_rd_rq_skid",
+    "(m_vlsit_axi2tlul_skid)"
+   ],
+   "width": 240,
+   "row": 0,
+   "col": 2,
+   "row_name": "u_rd_rq_skid (m_vlsit_axi2tlul_skid)",
+   "function": "Two-entry slice between the read request engine and the arbiter; holds read requests that already own a slot.",
+   "source": "Section 14.2"
+  },
+  {
+   "key": "wrq",
+   "label": [
+    "u_wr_rq_skid",
+    "(m_vlsit_axi2tlul_skid)"
+   ],
+   "width": 240,
+   "row": 1,
+   "col": 2,
+   "row_name": "u_wr_rq_skid (m_vlsit_axi2tlul_skid)",
+   "function": "Two-entry slice between the write request engine and the arbiter; holds write requests, with their data, that already own a slot.",
+   "source": "Section 14.2"
+  },
+  {
    "key": "ab",
    "label": [
     "u_arb",
@@ -113,7 +139,7 @@
    ],
    "width": 240,
    "row": 0,
-   "col": 2,
+   "col": 3,
    "row_name": "u_arb (m_vlsit_axi2tlul_arb)",
    "function": "Selects the read or the write request by the arbitration mode, builds the tag and the user bits, and loads the request output register that holds the request until the device accepts it.",
    "source": "Section 14.2"
@@ -126,7 +152,7 @@
    ],
    "width": 240,
    "row": 1,
-   "col": 2,
+   "col": 3,
    "row_name": "u_rsp_dec (m_vlsit_axi2tlul_rsp_dec)",
    "function": "Accepts every response beat, decodes the direction and slot from the tag, checks the slot and the opcode, and reports orphaned and wrong-opcode responses.",
    "source": "Section 14.2"
@@ -139,7 +165,7 @@
    ],
    "width": 240,
    "row": 0,
-   "col": 3,
+   "col": 4,
    "row_name": "u_rd_rob (m_vlsit_axi2tlul_rd_rob)",
    "function": "Read slot table with ID contexts: reserves a slot per request, keeps the slots of one ID in request order, chooses the burst to return, passes the data straight to the read output register when possible, keeps other data in the storage, and never interleaves bursts.",
    "source": "Section 14.2"
@@ -152,7 +178,7 @@
    ],
    "width": 240,
    "row": 1,
-   "col": 3,
+   "col": 4,
    "row_name": "u_wr_rob (m_vlsit_axi2tlul_wr_rob)",
    "function": "Write slot table with ID contexts: reserves a slot per request, keeps the slots of one ID in request order, accumulates the error of a burst, and loads the write response register at the last beat of a burst.",
    "source": "Section 14.2"
@@ -165,7 +191,7 @@
    ],
    "width": 240,
    "row": 2,
-   "col": 3,
+   "col": 5,
    "row_name": "u_evt (m_vlsit_axi2tlul_evt)",
    "function": "Registers the three status pulses: the orphaned and wrong-opcode conditions of the response decoder and the illegal-burst conditions of the two request engines, one cycle later.",
    "source": "Section 14.2"
@@ -178,7 +204,7 @@
    ],
    "width": 240,
    "row": 0,
-   "col": 4,
+   "col": 5,
    "row_name": "u_rd_store (m_vlsit_axi2tlul_store)",
    "function": "Read data storage with one write port and one read port and a read latency of one cycle; an array or an SRAM macro.",
    "source": "Section 14.2"
@@ -207,32 +233,46 @@
    "dst_side": "B"
   },
   {
-   "id": "GET",
+   "id": "GETQ",
    "src": "rq",
+   "src_side": "R",
+   "dst": "rrq",
+   "dst_side": "L"
+  },
+  {
+   "id": "GET",
+   "src": "rrq",
    "src_side": "R",
    "dst": "ab",
    "dst_side": "L"
   },
   {
-   "id": "PUT",
+   "id": "PUTQ",
    "src": "wq",
+   "src_side": "R",
+   "dst": "wrq",
+   "dst_side": "L"
+  },
+  {
+   "id": "PUT",
+   "src": "wrq",
    "src_side": "R",
    "dst": "ab",
    "dst_side": "L"
   },
   {
    "id": "RALOC",
-   "src": "ab",
-   "src_side": "R",
+   "src": "rq",
+   "src_side": "T",
    "dst": "rr",
-   "dst_side": "L"
+   "dst_side": "T"
   },
   {
    "id": "WALOC",
-   "src": "ab",
-   "src_side": "R",
+   "src": "wq",
+   "src_side": "B",
    "dst": "wr",
-   "dst_side": "L"
+   "dst_side": "B"
   },
   {
    "id": "RDONE",
@@ -311,9 +351,9 @@
   {
    "id": "AXB",
    "block": "wr",
-   "side": "R",
+   "side": "B",
    "dir": "out",
-   "pos": 0,
+   "pos": 60,
    "text": [
     "AXB",
     "o_axi_b*, i_axi_bready"
@@ -463,32 +503,46 @@
    "signals": "u_w_skid -> u_wr_req: w_w_valid, w_w_payload; u_wr_req -> u_w_skid: w_w_ready"
   },
   {
+   "id": "GETQ",
+   "name": "Read request of the engine",
+   "category": "handshake",
+   "active": "u_rd_req -> u_rd_rq_skid",
+   "signals": "u_rd_req -> u_rd_rq_skid: w_rd_req_valid, w_rd_req_addr, w_rd_req_size, w_rd_req_mask, w_rd_req_instr, w_rd_slot; u_rd_rq_skid -> u_rd_req: w_rd_req_gnt"
+  },
+  {
    "id": "GET",
    "name": "Read request",
    "category": "handshake",
-   "active": "u_rd_req -> u_arb",
-   "signals": "u_rd_req -> u_arb: w_rd_req_valid, w_rd_req_payload; u_arb -> u_rd_req: w_rd_req_gnt"
+   "active": "u_rd_rq_skid -> u_arb",
+   "signals": "u_rd_rq_skid -> u_arb: w_rd_rq_valid, w_rd_rq_addr, w_rd_rq_size, w_rd_rq_mask, w_rd_rq_instr, w_rd_rq_slot; u_arb -> u_rd_rq_skid: w_rd_rq_gnt"
+  },
+  {
+   "id": "PUTQ",
+   "name": "Write request of the engine",
+   "category": "handshake",
+   "active": "u_wr_req -> u_wr_rq_skid",
+   "signals": "u_wr_req -> u_wr_rq_skid: w_wr_req_valid, w_wr_req_opcode, w_wr_req_addr, w_wr_req_size, w_wr_req_mask, w_wr_req_data, w_wr_slot; u_wr_rq_skid -> u_wr_req: w_wr_req_gnt"
   },
   {
    "id": "PUT",
    "name": "Write request",
    "category": "handshake",
-   "active": "u_wr_req -> u_arb",
-   "signals": "u_wr_req -> u_arb: w_wr_req_valid, w_wr_req_payload; u_arb -> u_wr_req: w_wr_req_gnt"
+   "active": "u_wr_rq_skid -> u_arb",
+   "signals": "u_wr_rq_skid -> u_arb: w_wr_rq_valid, w_wr_rq_opcode, w_wr_rq_addr, w_wr_rq_size, w_wr_rq_mask, w_wr_rq_wdata, w_wr_rq_slot; u_arb -> u_wr_rq_skid: w_wr_rq_gnt"
   },
   {
    "id": "RALOC",
    "name": "Read slot allocation",
    "category": "custom",
-   "active": "u_arb -> u_rd_rob",
-   "signals": "u_arb -> u_rd_rob: w_rd_aloc, w_rd_aloc_meta; u_rd_rob -> u_arb: w_rd_slot, w_rd_slot_free"
+   "active": "u_rd_req -> u_rd_rob",
+   "signals": "u_rd_req -> u_rd_rob: w_rd_alloc_en, w_rd_alloc_gen, w_rd_alloc_id, w_rd_alloc_last, w_rd_alloc_need, w_rd_pin_valid, w_rd_pin_id; u_rd_rob -> u_rd_req: w_rd_alloc_ok"
   },
   {
    "id": "WALOC",
    "name": "Write slot allocation",
    "category": "custom",
-   "active": "u_arb -> u_wr_rob",
-   "signals": "u_arb -> u_wr_rob: w_wr_aloc, w_wr_aloc_meta; u_wr_rob -> u_arb: w_wr_slot, w_wr_slot_free"
+   "active": "u_wr_req -> u_wr_rob",
+   "signals": "u_wr_req -> u_wr_rob: w_wr_alloc_en, w_wr_alloc_gen, w_wr_alloc_id, w_wr_alloc_last, w_wr_pin_valid, w_wr_pin_id; u_wr_rob -> u_wr_req: w_wr_alloc_ok"
   },
   {
    "id": "RDONE",

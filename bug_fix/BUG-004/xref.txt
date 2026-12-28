@@ -1,0 +1,34 @@
+== o_valid: assign 1, decl 1, read 1
+  m_vlsit_axi2tlul_skid.sv:37  decl    -                        output logic                      o_valid,
+  m_vlsit_axi2tlul_skid.sv:58  assign  assign                   assign o_valid = (reg_cnt != 2'd0);
+  m_vlsit_axi2tlul_skid.sv:60  read    assign                   assign w_pop   = o_valid & i_ready;
+== reg_cnt: assign 2, decl 1, read 3
+  m_vlsit_axi2tlul_skid.sv:44  decl    -                        logic [1:0]                reg_cnt;
+  m_vlsit_axi2tlul_skid.sv:58  read    assign                   assign o_valid = (reg_cnt != 2'd0);
+  m_vlsit_axi2tlul_skid.sv:66  read    p_com_skid               w_cnt_nxt    = reg_cnt + {1'b0, w_push} - {1'b0, w_pop};
+  m_vlsit_axi2tlul_skid.sv:69  read    p_com_skid               case (reg_cnt)
+  m_vlsit_axi2tlul_skid.sv:94  assign  p_ff_ctrl                reg_cnt   <= 2'd0;
+  m_vlsit_axi2tlul_skid.sv:97  assign  p_ff_ctrl                reg_cnt   <= w_cnt_nxt;
+== w_rd_rq_valid: connect 2, decl 1
+  m_vlsit_axi2tlul_top.sv:214  decl    -                        logic                       w_rd_rq_valid;
+  m_vlsit_axi2tlul_top.sv:385  connect -                        .o_valid      (w_rd_rq_valid),
+  m_vlsit_axi2tlul_top.sv:425  connect assign                   .i_rd_valid    (w_rd_rq_valid),
+  NOTE: no assignment found; w_rd_rq_valid is an input or driven elsewhere
+== w_wr_rq_valid: connect 2, decl 1
+  m_vlsit_axi2tlul_top.sv:222  decl    -                        logic                       w_wr_rq_valid;
+  m_vlsit_axi2tlul_top.sv:403  connect assign                   .o_valid      (w_wr_rq_valid),
+  m_vlsit_axi2tlul_top.sv:432  connect assign                   .i_wr_valid    (w_wr_rq_valid),
+  NOTE: no assignment found; w_wr_rq_valid is an input or driven elsewhere
+== w_rd_req_gnt: connect 2, decl 1
+  m_vlsit_axi2tlul_top.sv:198  decl    -                        logic                       w_rd_req_gnt;
+  m_vlsit_axi2tlul_top.sv:326  connect -                        .i_req_gnt      (w_rd_req_gnt),
+  m_vlsit_axi2tlul_top.sv:382  connect -                        .o_ready      (w_rd_req_gnt),
+  NOTE: no assignment found; w_rd_req_gnt is an input or driven elsewhere
+== w_wr_req_gnt: connect 2, decl 1
+  m_vlsit_axi2tlul_top.sv:205  decl    -                        logic                       w_wr_req_gnt;
+  m_vlsit_axi2tlul_top.sv:358  connect -                        .i_req_gnt      (w_wr_req_gnt),
+  m_vlsit_axi2tlul_top.sv:400  connect assign                   .o_ready      (w_wr_req_gnt),
+  NOTE: no assignment found; w_wr_req_gnt is an input or driven elsewhere
+== parameter branches in m_vlsit_axi2tlul_arb.sv: lines 175, 193, 194, 196
+== parameter branches in m_vlsit_axi2tlul_store.sv: lines 46
+RESULT: 21 references in 11 files

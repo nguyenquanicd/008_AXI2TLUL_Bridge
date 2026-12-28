@@ -1,0 +1,23 @@
+== rtl\m_vlsit_axi2tlul_skid.sv (10)
+  32: input  wire                       i_valid,
+  37: output logic                      o_valid,
+  44: logic [1:0]                reg_cnt;
+  57: assign w_push  = i_valid & reg_ready;
+  58: assign o_valid = (reg_cnt != 2'd0);
+  60: assign w_pop   = o_valid & i_ready;
+  66: w_cnt_nxt    = reg_cnt + {1'b0, w_push} - {1'b0, w_pop};
+  69: case (reg_cnt)
+  94: reg_cnt   <= 2'd0;
+  97: reg_cnt   <= w_cnt_nxt;
+== rtl\m_vlsit_axi2tlul_top.sv (10)
+  277: .i_valid      (i_axi_arvalid),
+  280: .o_valid      (w_ar_sk_valid),
+  291: .i_valid      (i_axi_awvalid),
+  294: .o_valid      (w_aw_sk_valid),
+  305: .i_valid      (i_axi_wvalid),
+  308: .o_valid      (w_w_sk_valid),
+  381: .i_valid      (w_rd_req_valid),
+  385: .o_valid      (w_rd_rq_valid),
+  399: .i_valid      (w_wr_req_valid),
+  403: .o_valid      (w_wr_rq_valid),
+RESULT: 20 hits in 11 files

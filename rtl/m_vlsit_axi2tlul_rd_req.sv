@@ -8,12 +8,12 @@
  *                slice, checks the burst (reserved burst type, size above the bus, WRAP length and
  *                alignment, FIXED length, INCR across 4 KB), and splits a legal burst into one Get
  *                request per beat with the beat address aligned to the size, the size, and the
- *                byte-lane mask. The first request of a burst is presented in the same cycle as the
- *                AR beat (cut-through). A request needs a read slot and an ID context from the read
- *                slot table; the first beat of a burst needs enough free slots for the whole burst
- *                (at most the table size), which keeps the table free of deadlock. An illegal burst
- *                is not sent: the engine allocates one error beat per beat of the burst and raises
- *                a one-cycle event.
+ *                byte-lane mask. The first request of a burst is presented in the same cycle in
+ *                which the slice offers the AR beat. A request needs a read slot and an ID context
+ *                from the read slot table; the first beat of a burst needs enough free slots for
+ *                the whole burst (at most the table size), which keeps the table free of deadlock.
+ *                An illegal burst is not sent: the engine allocates one error beat per beat of the
+ *                burst and raises a one-cycle event.
  */
 `timescale 1ns/1ps
 
@@ -227,7 +227,7 @@ module m_vlsit_axi2tlul_rd_req #(
     endcase
   end
 
-  // Current beat: the AR beat itself while the engine is idle (cut-through of the first beat), the
+  // Current beat: the AR beat of the slice while the engine is idle (no extra cycle), the
   // stored burst state otherwise. FIXED beats always use the byte lanes of the start address.
   always_comb begin : p_com_cur
     w_cur_addr  = reg_addr;

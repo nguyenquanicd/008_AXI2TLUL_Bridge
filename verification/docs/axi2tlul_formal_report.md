@@ -2,6 +2,8 @@
 
 Terms: BMC = bounded model checking (every trace up to a number of cycles); PDR = property directed reachability (a proof with no limit on time); k-induction = a proof with no limit on time, from k good cycles to the next one; helper = an extra assertion on internal state that supports a main property and is proven with it; cover = a scenario that the solver must show to be possible; slot = table entry of one outstanding beat; RTL = register-transfer level.
 
+> **State on 2026-12-29: every result in this report belongs to the RTL of commit c24a09e, before the BUG-004 change (DEC-028).** The proofs do not carry over to the new RTL, and the helpers do not cover its register slices. On the new RTL all 21 covers are reached again (10 on CFG-MIN, 11 on CFG-ID2; steps in the [coverage report](../../coverage/coverage_report.md)). A bounded rerun of the unchanged properties is in progress and is not reported here yet.
+
 ## 1. Summary
 
 | Item | Value |

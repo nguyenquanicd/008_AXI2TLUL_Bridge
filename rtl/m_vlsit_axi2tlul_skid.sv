@@ -4,12 +4,13 @@
  * AI Flow      : VLSIT RTL Generator AI Automation Flow
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
  * Date         : 2026-10-26
- * Description  : Two-entry input slice of one AXI request channel of the AXI2TLUL bridge. The ready
- *                output to the AXI side is a flip-flop. An empty slice passes a beat to the next
- *                stage in the same cycle (cut-through, no registered delay); when the next stage
- *                stalls the slice keeps up to two beats, so one beat per cycle is accepted without
- *                a bubble. The payload registers have no reset: they are read only while the entry
- *                counter shows that they hold a beat.
+ * Description  : Two-entry register slice of the AXI2TLUL bridge: one per AXI request channel, and
+ *                one per direction between the request engine and the arbiter. The ready, the
+ *                valid, and the payload outputs come from flip-flops, so the slice cuts every path
+ *                in both directions: a beat is offered in the cycle after it was accepted. When
+ *                the next stage stalls the slice keeps up to two beats, so one beat per cycle is
+ *                accepted without a bubble. The payload registers have no reset: they are read
+ *                only while the entry counter shows that they hold a beat.
  */
 `timescale 1ns/1ps
 
@@ -27,12 +28,12 @@ module m_vlsit_axi2tlul_skid #(
   input  wire                       i_clk_main,
   input  wire                       i_rst_n_main,
 
-  // Upstream side (AXI port)
+  // Upstream side (AXI port or request engine)
   input  wire                       i_valid,
   output logic                      o_ready,
   input  wire  [PARA_PAYLOAD_W-1:0] i_data,
 
-  // Downstream side (request engine)
+  // Downstream side (request engine or arbiter)
   output logic                      o_valid,
   input  wire                       i_ready,
   output logic [PARA_PAYLOAD_W-1:0] o_data
@@ -50,23 +51,24 @@ module m_vlsit_axi2tlul_skid #(
   logic [PARA_PAYLOAD_W-1:0] w_data_1_nxt;
 
   // A beat enters when the upstream valid meets the registered ready and leaves when the next stage
-  // takes the offered beat. With an empty slice the beat at the input is the beat that is offered.
+  // takes the offered beat. Only a stored beat is offered, so no path leads from the input to the
+  // output.
   assign o_ready = reg_ready;
   assign w_push  = i_valid & reg_ready;
-  assign o_valid = (reg_cnt != 2'd0) | w_push;
-  assign o_data  = (reg_cnt != 2'd0) ? reg_data_0 : i_data;
+  assign o_valid = (reg_cnt != 2'd0);
+  assign o_data  = reg_data_0;
   assign w_pop   = o_valid & i_ready;
 
-  // Entry counter and payload update. A beat that is pushed and popped in the same cycle with an
-  // empty slice passes through and is not stored; otherwise the beat goes to the first free entry,
-  // and the second entry moves up when the first one leaves.
+  // Entry counter and payload update. A new beat goes to the first entry that is free after this
+  // cycle, and the second entry moves up when the first one leaves. An empty slice offers no beat,
+  // so nothing can leave it.
   always_comb begin : p_com_skid
     w_cnt_nxt    = reg_cnt + {1'b0, w_push} - {1'b0, w_pop};
     w_data_0_nxt = reg_data_0;
     w_data_1_nxt = reg_data_1;
     case (reg_cnt)
       LPARA_EMPTY_CNT[1:0]: begin
-        if (w_push & ~w_pop)
+        if (w_push)
           w_data_0_nxt = i_data;
       end
       LPARA_ONE_CNT[1:0]: begin
