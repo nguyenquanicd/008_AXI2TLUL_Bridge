@@ -415,6 +415,11 @@ MUTANTS = [
     ('slice_second_beat_lost', 'm_vlsit_axi2tlul_skid.sv', "          w_data_0_nxt = reg_data_1;", "          w_data_0_nxt = i_data;"),
     ('slice_bubble', 'm_vlsit_axi2tlul_skid.sv', "reg_ready <= (w_cnt_nxt != LPARA_FULL_CNT[1:0]);", "reg_ready <= (w_cnt_nxt == LPARA_EMPTY_CNT[1:0]);"),
     ('orphans_merged', 'm_vlsit_axi2tlul_evt.sv', "reg_orphan  <= i_orphan;", "reg_orphan  <= i_orphan & ~reg_orphan;"),
+    ('bad_event_masked_by_error', 'm_vlsit_axi2tlul_rsp_dec.sv', "~w_slot_orphan & w_op_bad;", "~w_slot_orphan & w_op_bad & ~i_tl_d_err;"),
+    ('read_error_causes_xor', 'm_vlsit_axi2tlul_rsp_dec.sv', "assign o_rd_cmp_err   = i_tl_d_err | w_op_bad;", "assign o_rd_cmp_err   = i_tl_d_err ^ w_op_bad;"),
+    ('write_error_causes_xor', 'm_vlsit_axi2tlul_rsp_dec.sv', "assign o_wr_cmp_err   = i_tl_d_err | w_op_bad;", "assign o_wr_cmp_err   = i_tl_d_err ^ w_op_bad;"),
+    ('read_stray_taken_at_alloc', 'm_vlsit_axi2tlul_rd_rob.sv', "w_cmp_pend     = reg_pend[i_cmp_idx];", "w_cmp_pend     = reg_pend[i_cmp_idx] | (w_do_alloc & (w_free_slot == i_cmp_idx));"),
+    ('write_stray_taken_at_alloc', 'm_vlsit_axi2tlul_wr_rob.sv', "w_cmp_pend     = reg_pend[i_cmp_idx];", "w_cmp_pend     = reg_pend[i_cmp_idx] | (w_do_alloc & (w_free_slot == i_cmp_idx));"),
 ]
 
 

@@ -65,7 +65,7 @@ module axi2tlul_checks #(
   localparam SB = DW / 8;
   localparam BW = $clog2(SB);
   localparam SLOTW = (NRD > NWR) ? $clog2(NRD) : $clog2(NWR);
-  localparam NA = 88;
+  localparam NA = 90;
   localparam NID = (1 << IDW) < 256 ? (1 << IDW) : 256;
   localparam NSRC = 1024;
 
@@ -177,6 +177,8 @@ module axi2tlul_checks #(
     defn(85, "REL-26 stimulus reached: ignored inputs, PROT, 256 beats, address bits");
     defn(86, "REL-27 one long burst runs at min(1, slots / (4 + k)) requests per cycle (REQ-PERF-003, 004)");
     defn(87, "REL-28 consecutive read bursts run at the rate of section 13 (REQ-PERF-003, 005, REQ-FUNC-020)");
+    defn(88, "REL-29 d_error with a wrong opcode: one SLVERR, one bad pulse (COL-011)");
+    defn(89, "REL-30 stray beat at the slot allocation: orphan, own data (COL-014)");
     defn(75, "REL-16 one orphan pulse for one beat presented in the first cycle after reset (REQ-RESET-003)");
     defn(76, "REL-17 bursts of two IDs complete with right data and RID when the device answers in reverse order (REQ-FUNC-009, 010)");
     defn(77, "REL-18 different IDs overtake with two ID contexts, are serialized with one (REQ-FUNC-009, 018, 019)");

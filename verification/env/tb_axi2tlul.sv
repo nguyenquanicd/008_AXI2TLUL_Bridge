@@ -16,6 +16,7 @@ module tb_axi2tlul;
   parameter DW = 32, AW = 32, IDW = 4, NRD = 16, NWR = 16, NIDR = 4, NIDW = 4, SRCW = 8, ARB = 0, ARBLIM = 0, MACRO = 0;
   parameter NTX = 120;
   localparam SB = DW / 8;
+  localparam SLOT_IW = (NRD > NWR) ? $clog2(NRD) : $clog2(NWR);   // slot index bits of the tag, the direction bit is above
   localparam BW = $clog2(SB);
   localparam SZW = $clog2(BW + 1);
   localparam MEMSZ = 1 << 20;
@@ -420,7 +421,7 @@ module tb_axi2tlul;
   integer q_time [0:63];
   reg q_used [0:63];
   integer q_i;
-  reg dev_flip_op = 0;
+  reg dev_flip_op = 0, dev_flip_err = 0;   // next request: wrong response opcode; with it also d_error
   // directed-test knobs of the device: pause stops all responses, rev answers the newest request first
   reg dev_pause = 0, dev_rev = 0;
   integer q_seq [0:63];
@@ -444,7 +445,7 @@ module tb_axi2tlul;
     if (slot < 0) fail("device queue overflow");
     else begin
       // a Put with instr_type True is an error in every OpenTitan device (tlul_err, instr_wr_err)
-      e = beat_err(a_addr) | ((a_opcode != 3'd4) && (a_user[17:14] === 4'h6));
+      e = beat_err(a_addr) | ((a_opcode != 3'd4) && (a_user[17:14] === 4'h6)) | (dev_flip_op && dev_flip_err);
       base = mi(a_addr, 0);
       rd = '0;
       for (i = 0; i < SB; i = i + 1) rd[i*8 +: 8] = mem[base + i];
@@ -829,6 +830,112 @@ module tb_axi2tlul;
         end
       join
       chk_i.chk(67, 1'b1, pulse_cnt == 1);
+      mask_tl_resp = 0;
+      idle_wait(4);
+    end
+  endtask
+
+  // d_error and a wrong opcode in one channel-D beat (COL-011, REQ-ERR-004): the first beat of a two-beat burst gets
+  // both. One bad-response pulse in the cycle after the beat, no orphan pulse. Read: SLVERR and RDATA 0 on this beat
+  // only, the second beat is OKAY with its data. Write: one B response with SLVERR.
+  task err_and_opcode(input is_wr);
+    integer k, c, c_both, c_bad, n_bad, n_orph, n_rsp, n_b;
+    reg ok;
+    begin
+      c_both = -1; c_bad = -1; n_bad = 0; n_orph = 0; n_rsp = 0; n_b = 0; ok = 1;
+      mask_tl_resp = 1; dev_flip_err = 1; dev_flip_op = 1;
+      fork
+        begin
+          @(posedge clk);
+          if (is_wr) begin
+            awvalid <= 1; awid <= 1; awaddr <= 20'h80140; awlen <= 1; awsize <= 2; awburst <= 1; awprot <= 0;
+            @(posedge clk); while (!awready) @(posedge clk);
+            awvalid <= 0;
+            for (k = 0; k < 2; k = k + 1) begin
+              wvalid <= 1; wdata <= {(DW/32){32'h0BAD0000 + k}}; wstrb <= {SB{1'b1}}; wlast <= (k == 1);
+              @(posedge clk); while (!wready) @(posedge clk);
+            end
+            wvalid <= 0; wlast <= 0;
+          end else begin
+            arvalid <= 1; arid <= 1; araddr <= 20'h140; arlen <= 1; arsize <= 2; arburst <= 1; arprot <= 0;
+            @(posedge clk); while (!arready) @(posedge clk);
+            arvalid <= 0;
+          end
+        end
+        for (c = 0; c < 60; c = c + 1) begin : watch
+          integer i, lo;
+          @(posedge clk);
+          if (d_valid && d_ready && d_err && (d_opcode == (is_wr ? 3'd1 : 3'd0))) c_both = cycle;
+          if (evt_bad) begin n_bad = n_bad + 1; c_bad = cycle; end
+          if (evt_orphan) n_orph = n_orph + 1;
+          if (rvalid && rready) begin
+            if (n_rsp == 0) begin if (rresp !== 2'b10 || rdata !== {DW{1'b0}} || rlast !== 1'b0) ok = 0; end
+            else begin
+              if (rresp !== 2'b00 || rlast !== 1'b1) ok = 0;
+              lo = 20'h144 % SB;
+              for (i = lo; i < lo + 4; i = i + 1) if (rdata[i*8 +: 8] !== pat(mi(20'h144, i))) ok = 0;
+            end
+            n_rsp = n_rsp + 1;
+          end
+          if (bvalid && bready) begin n_b = n_b + 1; if (bresp !== 2'b10) ok = 0; end
+        end
+      join
+      ok = ok && (c_both >= 0) && (n_bad == 1) && (c_bad == c_both + 1) && (n_orph == 0) && (n_rsp == (is_wr ? 0 : 2)) && (n_b == (is_wr ? 1 : 0));
+      chk_i.chk(88, 1'b1, ok);
+      if (!ok) $display("  error and opcode, write %0d: beat at %0d, bad pulses %0d (last at %0d), orphan pulses %0d, R beats %0d, B %0d",
+                        is_wr, c_both, n_bad, c_bad, n_orph, n_rsp, n_b);
+      mask_tl_resp = 0; dev_flip_err = 0;
+      idle_wait(4);
+    end
+  endtask
+
+  // stray response for a slot that is allocated at the same edge (COL-014, REQ-ERR-005). In an idle bridge the slot
+  // with index 0 is allocated at the end of the cycle after the AR (AW) handshake; a beat with this tag and the right
+  // opcode is presented in exactly this cycle. It is orphaned, and the slot still waits for its own response.
+  task stray_at_alloc(input is_wr);
+    integer c, c_ax, c_stray, c_orph, c_own, c_rsp, n_orph, n_bad, n_rsp;
+    reg ok;
+    begin
+      c_ax = -1; c_stray = -1; c_orph = -1; c_own = -1; c_rsp = -1; n_orph = 0; n_bad = 0; n_rsp = 0; ok = 1;
+      mask_tl_resp = 1;
+      fork
+        begin
+          @(posedge clk);
+          if (is_wr) begin
+            awvalid <= 1; awid <= 1; awaddr <= 20'h80180; awlen <= 0; awsize <= 2; awburst <= 1; awprot <= 0;
+            wvalid <= 1; wdata <= {(DW/32){32'h5712A9E1}}; wstrb <= {SB{1'b1}}; wlast <= 1;
+          end else begin
+            arvalid <= 1; arid <= 1; araddr <= 20'h180; arlen <= 0; arsize <= 2; arburst <= 1; arprot <= 0;
+          end
+          // the injected beat is driven at the edge of the handshake and taken at the next one
+          @(negedge clk); inj_op = is_wr ? 3'd0 : 3'd1; inj_src = is_wr ? (1 << SLOT_IW) : 0; inj_v = 1;
+          @(posedge clk);
+          if (is_wr ? !(awready && wready) : !arready) ok = 0;
+          c_ax = cycle;
+          arvalid <= 0; awvalid <= 0; wvalid <= 0; wlast <= 0;
+        end
+        for (c = 0; c < 40; c = c + 1) begin : watch
+          integer i, lo;
+          @(posedge clk);
+          if (d_valid && d_ready) begin if (c_stray < 0) c_stray = cycle; else c_own = cycle; end
+          if (evt_orphan) begin n_orph = n_orph + 1; c_orph = cycle; end
+          if (evt_bad) n_bad = n_bad + 1;
+          if (rvalid && rready) begin
+            n_rsp = n_rsp + 1; c_rsp = cycle;
+            if (is_wr || rresp !== 2'b00 || rlast !== 1'b1) ok = 0;
+            lo = 20'h180 % SB;
+            for (i = lo; i < lo + 4; i = i + 1) if (rdata[i*8 +: 8] !== pat(mi(20'h180, i))) ok = 0;
+          end
+          if (bvalid && bready) begin
+            n_rsp = n_rsp + 1; c_rsp = cycle;
+            if (!is_wr || bresp !== 2'b00) ok = 0;
+          end
+        end
+      join
+      ok = ok && (c_stray == c_ax + 1) && (n_orph == 1) && (c_orph == c_stray + 1) && (n_bad == 0) && (n_rsp == 1) && (c_own > c_stray) && (c_rsp == c_own + 1);
+      chk_i.chk(89, 1'b1, ok);
+      if (!ok) $display("  stray response at the allocation, write %0d: request %0d, stray %0d, orphan pulses %0d (last at %0d), bad %0d, own response %0d, responses %0d (last at %0d)",
+                        is_wr, c_ax, c_stray, n_orph, c_orph, n_bad, c_own, n_rsp, c_rsp);
       mask_tl_resp = 0;
       idle_wait(4);
     end
@@ -1283,6 +1390,8 @@ module tb_axi2tlul;
       // phase 3: injected faults of the TL-UL device (REQ-ERR-004, 005)
       wrong_opcode(0); wrong_opcode(1);
       orphan_resp; idle_wait(10);
+      err_and_opcode(0); err_and_opcode(1);
+      stray_at_alloc(0); stray_at_alloc(1); idle_wait(6);
       // phase 3b: ID contexts and the first cycle after reset (REQ-FUNC-009, 018, 019, REQ-RESET-003)
       id_overtake; idle_wait(6);
       ctx_exhaust; idle_wait(6);
