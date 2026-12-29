@@ -2,13 +2,45 @@
 
 Terms: BMC = bounded model checking (every trace up to a number of cycles); PDR = property directed reachability (a proof with no limit on time); k-induction = a proof with no limit on time, from k good cycles to the next one; helper = an extra assertion on internal state that supports a main property and is proven with it; cover = a scenario that the solver must show to be possible; slot = table entry of one outstanding beat; RTL = register-transfer level.
 
-> **State on 2026-12-29: every result in this report belongs to the RTL of commit c24a09e, before the BUG-004 change (DEC-028).** The proofs do not carry over to the new RTL, and the helpers do not cover its register slices. On the new RTL all 21 covers are reached again (10 on CFG-MIN, 11 on CFG-ID2; steps in the [coverage report](../../coverage/coverage_report.md)). A bounded rerun of the unchanged properties is in progress and is not reported here yet.
+> **Two RTL versions.** BUG-004 (DEC-028, commit e54a258) added register slices, so the proofs made on commit c24a09e do not carry over. Section 1 gives the state of the current RTL. Sections 2 to 10 describe the results on the RTL before BUG-004 unless they say otherwise.
 
-## 1. Summary
+## 1. Current RTL, commit e54a258
+
+No property failed. The main properties, assumptions, limits and configurations are the approved ones, unchanged. The helpers do not cover the new register slices, so no run used them.
+
+| Property | CFG-MIN | CFG-ID2 | Depth required by the inventory |
+|---|---|---|---:|
+| `as_tag` | PROVEN (`abc pdr`) | BOUNDED (not proven), 15 cycles, too short | 20 |
+| `as_cnt` | PROVEN (`abc pdr`) | BOUNDED (not proven), 15 cycles, too short | 20 |
+| `as_r_order` | BOUNDED (not proven), 15 cycles, too short | BOUNDED (not proven), 13 cycles, too short | 30 |
+| `as_r_owed` | BOUNDED (not proven), 16 cycles, too short | BOUNDED (not proven), 13 cycles, too short | 30 |
+| `as_b_order` | BOUNDED (not proven), 14 cycles, too short | BOUNDED (not proven), 12 cycles, too short | 30 |
+| `as_b_owed` | BOUNDED (not proven), 18 cycles, too short | BOUNDED (not proven), 13 cycles, too short | 30 |
+| `as_rd_prog` | BOUNDED (not proven), 38 cycles | BOUNDED (not proven), 35 cycles | 35 |
+| `as_wr_prog` | BOUNDED (not proven), 36 cycles | BOUNDED (not proven), 34 cycles, too short | 35 |
+
+- Bounded runs used `abc bmc3`. Except for `as_rd_prog` on CFG-ID2, each stopped at its time limit; only finished cycles are counted. Cycles are counted from the start state, the reset cycle included.
+- An unbounded proof of `as_tag` and `as_cnt` on CFG-ID2 gave no answer within one hour each.
+- All covers were reached: 10 of 10 on CFG-MIN and 11 of 11 on CFG-ID2, at steps 7 to 14.
+- The required depths were set for the RTL before BUG-004. The first request now comes 2 cycles later, so a depth equal to the requirement leaves less margin than before.
+
+**What is weaker than before BUG-004**
+
+| Goal | Before, c24a09e | Now, e54a258 |
+|---|---|---|
+| Unique tags, slot count | PROVEN on both configurations | PROVEN on CFG-MIN; bounded on CFG-ID2 |
+| Order per ID, reads and writes | PROVEN on both configurations | Bounded only, 12 to 18 cycles |
+| Progress (no deadlock) | Bounded, 40 and 35 cycles | Bounded, 36 to 38 and 34 to 35 cycles |
+
+The cause is the missing helper support, not a failure. Order per ID on the current RTL rests on these short bounded runs and on simulation (33 of 33 regression runs pass). To prove it again, the helpers need terms for the register slices; that is a change after an RTL change and needs a new approval (amendment A-2, section 5).
+
+The injected faults of section 9 were not run again on the current RTL.
+
+## 2. Summary, RTL before BUG-004
 
 | Item | Value |
 |---|---|
-| Design | `m_vlsit_axi2tlul_top`, RTL of commit c24a09e, unchanged by this work |
+| Design | `m_vlsit_axi2tlul_top`, RTL of commit c24a09e, before BUG-004 |
 | Plan | [axi2tlul_formal_test_plan.md](axi2tlul_formal_test_plan.md) with amendments A-1 and A-2, approved in chat on 2026-12-26 and 2026-12-28 |
 | Tool | SymbiYosys with yosys-slang, OSS CAD Suite, yosys 0.72+51; `abc pdr`, `smtbmc bitwuzla`, `abc bmc3` |
 | Finished | 2026-12-29 |
@@ -25,7 +57,7 @@ Terms: BMC = bounded model checking (every trace up to a number of cycles); PDR 
 
 **Absence of deadlock is not proven for all time.** The acceptance criteria of plan section 10 are met for tags, slot count and order. They are not met for progress: CFG-MIN asks for a proof and CFG-ID2 for 40 cycles.
 
-## 2. Results per property
+## 3. Results per property, RTL before BUG-004
 
 | Property | Configuration | Verdict | Method | Helpers | Clean cycles |
 |---|---|---|---|---|---|
@@ -47,7 +79,7 @@ Terms: BMC = bounded model checking (every trace up to a number of cycles); PDR 
 | `as_wr_prog` | CFG-ID2 | BOUNDED (not proven) | BMC, `smtbmc bitwuzla` | no | 35 |
 
 - Cycles are counted from the start state, the reset cycle included.
-- All covers were reached: 10 of 10 on CFG-MIN and 11 of 11 on CFG-ID2, at steps 5 to 12. See the [coverage report](../../coverage/coverage_report.md).
+- All covers were reached: 10 of 10 on CFG-MIN and 11 of 11 on CFG-ID2, at steps 5 to 12.
 - Run name and log digest of each result: [axi2tlul_formal_results.csv](axi2tlul_formal_results.csv).
 
 Four results need an explanation:
@@ -67,7 +99,7 @@ Four results need an explanation:
 
 The first trial used k = 1 and did not pass: only the induction step failed, starting from a state that the design cannot reach. With k = 3 the same file passes. A helper that is wrong makes the run fail, because helpers are proven and never assumed.
 
-## 3. Verdict per requirement
+## 4. Verdict per requirement, RTL before BUG-004
 
 | Requirement | Verdict | Remark |
 |---|---|---|
@@ -80,7 +112,7 @@ The first trial used k = 1 and did not pass: only the induction step failed, sta
 | REQ-FUNC-013, 015 | BOUNDED (not proven) | Progress part only: 40 cycles on CFG-MIN, 35 on CFG-ID2 |
 | REQ-FUNC-018 | Not a planned property (FR-02) | Supporting evidence only: helper `h_id`, no two active contexts with the same ID, holds in both configurations |
 
-## 4. Compliance with the standards
+## 5. Compliance with the standards, RTL before BUG-004
 
 The clause numbers are those cited by the specification. The standard documents were not opened.
 
@@ -92,11 +124,11 @@ The clause numbers are those cited by the specification. The standard documents 
 | REF-002 (TL-UL) | Usage of source ID bits | PROVEN |
 | All other clauses | - | Not verified here |
 
-## 5. Failures and counterexamples
+## 6. Failures and counterexamples
 
-None on the real RTL. No property, assumption or limit was changed to get a pass.
+None on the real RTL, before or after BUG-004. No property, assumption or limit was changed to get a pass.
 
-## 6. Assumptions used
+## 7. Assumptions used
 
 | Assumption | Used in | Meaning |
 |---|---|---|
@@ -106,7 +138,7 @@ None on the real RTL. No property, assumption or limit was changed to get a pass
 | `am_len` | All runs | Bursts of 1 to 256 beats for tags and slot count, 1 to 4 beats for order and progress |
 | `am_a_fair`, `am_d_fair`, `am_r_fair`, `am_b_fair` | Progress only | A partner stalls for at most 2 cycles |
 
-## 7. Not run, inconclusive and excluded
+## 8. Not run, inconclusive and excluded
 
 | Item | State | Reason |
 |---|---|---|
@@ -114,9 +146,9 @@ None on the real RTL. No property, assumption or limit was changed to get a pass
 | Internal ID contexts (REQ-FUNC-018) | Excluded by the plan | Not visible at the ports |
 | All other requirements | Excluded by the plan | Simulation, lint or inspection evidence |
 
-The [inventory](axi2tlul_formal_inventory.csv) has one row for both configurations. The inventory checker reports `ACTIVATION UNCHECKED` for `as_rd_prog` and `as_wr_prog`: the approved rows plan an unbounded proof, and the script cannot compare a bounded pass with that entry. The covers `c_rd_prog` and `c_wr_prog` were reached at step 7 in both configurations, inside the checked depth.
+The [inventory](axi2tlul_formal_inventory.csv) has one row for both configurations. The inventory checker reports `ACTIVATION UNCHECKED` for `as_rd_prog` and `as_wr_prog`: the approved rows plan an unbounded proof, and the script cannot compare a bounded pass with that entry. The covers `c_rd_prog` and `c_wr_prog` were reached at step 7 in both configurations (step 7 or 8 on the current RTL), inside the checked depth.
 
-## 8. Strength of the properties
+## 9. Strength of the properties
 
 This section measures what the properties notice. It is not evidence that the design is correct. One fault at a time was injected into a copy of the RTL.
 
@@ -139,14 +171,14 @@ This section measures what the properties notice. It is not evidence that the de
 - With helpers, the 10 faults in tags, slot count and order were tried on CFG-MIN. None of them got a proof.
 - `rd_no_reservation` removes the slot reservation of REQ-FUNC-020. Analysis: the burst that the R path serves frees its own slots as it advances, so it can go on without the reservation. This suggests that the reservation is not what prevents a deadlock, as specification section "Slot reservation" says. It is an analysis plus a bounded run, not a proof, and it asks for no RTL change.
 
-## 9. Limits of this report
+## 10. Limits of this report
 
 - Two small configurations: 2+2 slots with 1+1 ID contexts, and 4+4 slots with 2+2. Data width is 32 and address width 12. Nothing is shown for larger values.
 - Order is proven for bursts of 1 to 4 beats only.
-- Progress holds only for the cycles in section 2, partner stalls of at most 2 cycles and a progress limit of 20 cycles.
+- Progress holds only for the cycles in sections 1 and 3, partner stalls of at most 2 cycles and a progress limit of 20 cycles.
 - Reset during traffic, event outputs, attribute mapping, lane masks and timing are not covered.
 - The helpers follow the internal logic and the flip-flop read storage (`PARA_STORE_MACRO` = 0). They must be updated when that logic changes.
-- There is no earlier formal result to compare with.
+- Section 1 compares the two RTL versions.
 
 ### Related files
 
@@ -156,7 +188,7 @@ This section measures what the properties notice. It is not evidence that the de
 | [axi2tlul_formal_test_plan.md](axi2tlul_formal_test_plan.md), [axi2tlul_formal_amendment_a2.md](axi2tlul_formal_amendment_a2.md) | Approved scope and method |
 | [axi2tlul_formal_approval.json](axi2tlul_formal_approval.json) | Approvals and file digests |
 | [axi2tlul_formal_inventory.csv](axi2tlul_formal_inventory.csv) | Properties, requirements and status |
-| [axi2tlul_formal_results.csv](axi2tlul_formal_results.csv) | One row per result, with run name and SHA-256 of the log |
+| [axi2tlul_formal_results.csv](axi2tlul_formal_results.csv) | One row per result, with RTL commit, run name and SHA-256 of the log |
 | [axi2tlul_formal.sv](../env/axi2tlul_formal.sv), [axi2tlul_formal_helpers.sv](../env/axi2tlul_formal_helpers.sv) | Main properties, reference models and helpers |
 | [vlsit_run_formal.py](../tests/vlsit_run_formal.py) | Runner; `--help` lists the options |
 | [Formal bug report](../../bug_report/vlsit_axi2tlul_bridge_formal_verification.md) | Bugs found by this step: none |

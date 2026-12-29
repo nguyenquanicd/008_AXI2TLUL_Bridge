@@ -21,8 +21,8 @@ Simulation code and functional coverage were measured again on 2026-12-29, after
 
 | Metric | Scope | Raw hit / raw total | Raw % | Approved excluded hit / total | Adjusted hit / adjusted total | Adjusted % | Target and status | Evidence |
 |---|---|---:|---:|---:|---:|---:|---|---|
-| Formal cover goals | CFG-MIN | 10/10 | 100% | 0/0 | 10/10 | 100% | All reached: met | [results](../verification/docs/axi2tlul_formal_results.csv), run `min_cover` |
-| Formal cover goals | CFG-ID2 | 11/11 | 100% | 0/0 | 11/11 | 100% | All reached: met | [results](../verification/docs/axi2tlul_formal_results.csv), run `id2_cover` |
+| Formal cover goals | CFG-MIN | 10/10 | 100% | 0/0 | 10/10 | 100% | All reached: met | [results](../verification/docs/axi2tlul_formal_results.csv), run `bug004/min_cover` |
+| Formal cover goals | CFG-ID2 | 11/11 | 100% | 0/0 | 11/11 | 100% | All reached: met | [results](../verification/docs/axi2tlul_formal_results.csv), run `bug004/id2_cover` |
 | Line | Simulation, all configurations | 288/298 | 96.6% | 0/0 | 288/298 | 96.6% | No target set | [summary](simulation_coverage.csv) |
 | Branch | Simulation, all configurations | 236/246 | 95.9% | 0/0 | 236/246 | 95.9% | No target set | [summary](simulation_coverage.csv) |
 | Expression | Simulation, all configurations | 745/812 | 91.7% | 0/0 | 745/812 | 91.7% | No target set | [summary](simulation_coverage.csv) |

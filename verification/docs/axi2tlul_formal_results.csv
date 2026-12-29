@@ -1,38 +1,77 @@
-config,property,verdict,engine,helpers,clean_cycles,run,log_sha256,note
-CFG-MIN,as_tag,PROVEN,abc pdr,no,all,min_pdr_run1,6e1ac0f9f29a5b998bd434076aeceabc5fa7fcafe7b34a67d6e50ec451530009,
-CFG-MIN,as_cnt,PROVEN,abc pdr,no,all,min_pdr_run1,0bc65725136d44ed24addb9aa686070a2d635cbccd7f1b39ed5e4824727157fe,
-CFG-MIN,as_r_order,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_min_g2,544938ae4c3557bdc17f2e64d448f5710dfcaab0eab9a1474ab23b47ad64f25c,
-CFG-MIN,as_r_owed,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_min_g2,3d81c8e40cd3dcf452d5f3988674cdfc1d6c169fd2f8d4ad4324dd643bb80033,
-CFG-MIN,as_b_order,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_min_g2,58550f76fce44a5d8d29c8c3ec432de7f823b48bcdc096fe53bceffb191fe370,
-CFG-MIN,as_b_owed,PROVEN,abc pdr,no,all,min_b_owed,623c3cab80393f30bc5fa1d76e5339ca9c83edda772e4efdfbd563a2cd2e2813,
-CFG-ID2,as_tag,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_g1,29dbf28e036b396e76312b4073be1611db1cbf0b5877b71715f2a0e8f2a2745c,
-CFG-ID2,as_cnt,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_g1,b85096bffcb2fba22c0320c996e5b43f48b6b6e9a88e5445f55777db761d505e,
-CFG-ID2,as_r_order,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_r,6302c6ecd00426778bbb94827c84e2ee610c7266a04918d44f28fa0ae21811a7,
-CFG-ID2,as_r_owed,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_r,92908d072d2d7a0fa725f616bb9a2618169de176de5a1bc12185c69020c8b185,
-CFG-ID2,as_b_order,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_b,1a1d111bb26878f488545818f8d146ee8f33367f99099e13c3ea3ac5af0503ea,
-CFG-ID2,as_b_owed,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_b,836be3cae9d3f811fc44147051e11a7e3000e7a3ab559fc4e999a5d4e0ed9f0b,
-CFG-MIN,as_rd_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,40,min_bmc,c7b25bc374375097354807c0a4400c36503dc7f10afcc3d9ef3d4462c87d29f6,"The solver log ends with ""Status: passed"" for all 40 cycles; the runner stopped the task seconds later and recorded TIMEOUT"
-CFG-MIN,as_wr_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,40,min_bmc,583faf03a1c5a65cfebb9eeefdf76095d201ce56b6a1478b392374c3c104f9d5,
-CFG-ID2,as_rd_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,35,id2_prog,44853b8ea9c38497659fc155f8550799025ad76fe6b19cc6714bf7b2a0e4cdfd,Stopped by the 4-hour limit while checking cycle 36
-CFG-ID2,as_wr_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,35,wr_prog_d35,b542df64bb1aa76dc1a8db902c88b425a1145d71623c6e897d97f365d1e90382,Rerun with a bound of 35 and a 6-hour limit; passed after 3 hours. The earlier run id2_prog stopped after 34 cycles
-CFG-MIN,c_tag,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,eaea879f2cb0c97fd5c40051af1314be3f518a37c17c53558433ed23b7d50002,reached at step 6
-CFG-MIN,c_cnt,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,d37872511c50048b6ae9be5eaff140749930bdeb492036fcff76facd33f222fe,reached at step 8
-CFG-MIN,c_r_order,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,f6d80e23d5c2a67000212ed6873b2faf3409902dae9f8eebb7cecea16168d132,reached at step 7
-CFG-MIN,c_r_err,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,dec47dafd6f75ea86be63e55c64ea92cd9e50260434710c701b90ca24fe4902f,reached at step 5
-CFG-MIN,c_r_ill,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,9e961a8fe067218acfc5302d5d9c0229297f24237b036dd23fa2ab70d6ad774a,reached at step 8
-CFG-MIN,c_b_order,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,644d71a219d654b3d8662e1deda66563de6a041d5278a85d517198a405f2d2ec,reached at step 5
-CFG-MIN,c_b_err,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,0f52d7a44b69c3f07144f69ad3365d0999d3c82642087c3b73f2ca8137582b6a,reached at step 5
-CFG-MIN,c_b_ill,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,dd8098055460c9f4a6901e34b1a17422f9947ed4154a6924e2069b55085ab5c1,reached at step 6
-CFG-MIN,c_rd_prog,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,96028ffb3aeb6b2063ce93bcbe536bb55e4a647661ca32a71e778bab16c5f756,reached at step 7
-CFG-MIN,c_wr_prog,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,f79a51a92001a05b4908d89855a8b4d48920670e50a832f7741781bda5e6af78,reached at step 7
-CFG-ID2,c_tag,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,3996d7ec229914baea42d7ba9f26cc5ac33e72e4d11b67d8968662b23688d5db,reached at step 6
-CFG-ID2,c_cnt,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,742b9406366378b0a29eae647cc3a00951d227fb101112433b95b2133a53dd4e,reached at step 12
-CFG-ID2,c_r_order,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,2d4e9a825f99fe9e6a96ada7d4ceb8066c83056c4a63676e547e8ef0a962cec5,reached at step 7
-CFG-ID2,c_r_err,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,9307f14bb8dc55ab1f3b06b320feb4132c88c2d01e20e95c0ff4599fe4bcaa7b,reached at step 5
-CFG-ID2,c_r_ill,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,c2d09dcaabfa402efe9752207e519675afb2c46b5511df34366d39d5ae6127a4,reached at step 8
-CFG-ID2,c_r_overtake,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,0c501a80de3da3faee7a34089b535a655ce15caa5291fb39a46926171135b9cd,reached at step 6
-CFG-ID2,c_b_order,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,816dbd33f54e49ea004e5ae05d45e18cfcd36519ba27cd5ef33af10c104e79b4,reached at step 5
-CFG-ID2,c_b_err,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,a2d465e845ae1e8da2356ebaa722d18f363c5b4d06b1870c9934c03bef6870b3,reached at step 5
-CFG-ID2,c_b_ill,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,72957649fd8f9bdffc8f7f8294e359bd5a3d9f95f15d8b290033c5ee2a2d93cd,reached at step 6
-CFG-ID2,c_rd_prog,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,91e72739b9b0c2e3bbb70a2a73288167b24fc0f4fe118e682653f3d5d3e7b656,reached at step 7
-CFG-ID2,c_wr_prog,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,7dfbc4cef05ed7c4de00108ac3a9864c5b87c10110102e7f6c0d56f5f493398c,reached at step 7
+rtl_commit,config,property,verdict,engine,helpers,clean_cycles,run,log_sha256,note
+c24a09e,CFG-MIN,as_tag,PROVEN,abc pdr,no,all,min_pdr_run1,6e1ac0f9f29a5b998bd434076aeceabc5fa7fcafe7b34a67d6e50ec451530009,
+c24a09e,CFG-MIN,as_cnt,PROVEN,abc pdr,no,all,min_pdr_run1,0bc65725136d44ed24addb9aa686070a2d635cbccd7f1b39ed5e4824727157fe,
+c24a09e,CFG-MIN,as_r_order,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_min_g2,544938ae4c3557bdc17f2e64d448f5710dfcaab0eab9a1474ab23b47ad64f25c,
+c24a09e,CFG-MIN,as_r_owed,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_min_g2,3d81c8e40cd3dcf452d5f3988674cdfc1d6c169fd2f8d4ad4324dd643bb80033,
+c24a09e,CFG-MIN,as_b_order,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_min_g2,58550f76fce44a5d8d29c8c3ec432de7f823b48bcdc096fe53bceffb191fe370,
+c24a09e,CFG-MIN,as_b_owed,PROVEN,abc pdr,no,all,min_b_owed,623c3cab80393f30bc5fa1d76e5339ca9c83edda772e4efdfbd563a2cd2e2813,
+c24a09e,CFG-ID2,as_tag,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_g1,29dbf28e036b396e76312b4073be1611db1cbf0b5877b71715f2a0e8f2a2745c,
+c24a09e,CFG-ID2,as_cnt,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_g1,b85096bffcb2fba22c0320c996e5b43f48b6b6e9a88e5445f55777db761d505e,
+c24a09e,CFG-ID2,as_r_order,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_r,6302c6ecd00426778bbb94827c84e2ee610c7266a04918d44f28fa0ae21811a7,
+c24a09e,CFG-ID2,as_r_owed,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_r,92908d072d2d7a0fa725f616bb9a2618169de176de5a1bc12185c69020c8b185,
+c24a09e,CFG-ID2,as_b_order,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_b,1a1d111bb26878f488545818f8d146ee8f33367f99099e13c3ea3ac5af0503ea,
+c24a09e,CFG-ID2,as_b_owed,PROVEN,"k-induction, k=3, smtbmc bitwuzla",version 1,all,h_id2_b,836be3cae9d3f811fc44147051e11a7e3000e7a3ab559fc4e999a5d4e0ed9f0b,
+c24a09e,CFG-MIN,as_rd_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,40,min_bmc,c7b25bc374375097354807c0a4400c36503dc7f10afcc3d9ef3d4462c87d29f6,"The solver log ends with ""Status: passed"" for all 40 cycles; the runner stopped the task seconds later and recorded TIMEOUT"
+c24a09e,CFG-MIN,as_wr_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,40,min_bmc,583faf03a1c5a65cfebb9eeefdf76095d201ce56b6a1478b392374c3c104f9d5,
+c24a09e,CFG-ID2,as_rd_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,35,id2_prog,44853b8ea9c38497659fc155f8550799025ad76fe6b19cc6714bf7b2a0e4cdfd,Stopped by the 4-hour limit while checking cycle 36
+c24a09e,CFG-ID2,as_wr_prog,BOUNDED,"BMC, smtbmc bitwuzla",no,35,wr_prog_d35,b542df64bb1aa76dc1a8db902c88b425a1145d71623c6e897d97f365d1e90382,Rerun with a bound of 35 and a 6-hour limit; passed after 3 hours. The earlier run id2_prog stopped after 34 cycles
+c24a09e,CFG-MIN,c_tag,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,eaea879f2cb0c97fd5c40051af1314be3f518a37c17c53558433ed23b7d50002,reached at step 6
+c24a09e,CFG-MIN,c_cnt,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,d37872511c50048b6ae9be5eaff140749930bdeb492036fcff76facd33f222fe,reached at step 8
+c24a09e,CFG-MIN,c_r_order,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,f6d80e23d5c2a67000212ed6873b2faf3409902dae9f8eebb7cecea16168d132,reached at step 7
+c24a09e,CFG-MIN,c_r_err,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,dec47dafd6f75ea86be63e55c64ea92cd9e50260434710c701b90ca24fe4902f,reached at step 5
+c24a09e,CFG-MIN,c_r_ill,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,9e961a8fe067218acfc5302d5d9c0229297f24237b036dd23fa2ab70d6ad774a,reached at step 8
+c24a09e,CFG-MIN,c_b_order,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,644d71a219d654b3d8662e1deda66563de6a041d5278a85d517198a405f2d2ec,reached at step 5
+c24a09e,CFG-MIN,c_b_err,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,0f52d7a44b69c3f07144f69ad3365d0999d3c82642087c3b73f2ca8137582b6a,reached at step 5
+c24a09e,CFG-MIN,c_b_ill,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,dd8098055460c9f4a6901e34b1a17422f9947ed4154a6924e2069b55085ab5c1,reached at step 6
+c24a09e,CFG-MIN,c_rd_prog,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,96028ffb3aeb6b2063ce93bcbe536bb55e4a647661ca32a71e778bab16c5f756,reached at step 7
+c24a09e,CFG-MIN,c_wr_prog,COVERED,"BMC, smtbmc bitwuzla",no,,min_cover,f79a51a92001a05b4908d89855a8b4d48920670e50a832f7741781bda5e6af78,reached at step 7
+c24a09e,CFG-ID2,c_tag,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,3996d7ec229914baea42d7ba9f26cc5ac33e72e4d11b67d8968662b23688d5db,reached at step 6
+c24a09e,CFG-ID2,c_cnt,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,742b9406366378b0a29eae647cc3a00951d227fb101112433b95b2133a53dd4e,reached at step 12
+c24a09e,CFG-ID2,c_r_order,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,2d4e9a825f99fe9e6a96ada7d4ceb8066c83056c4a63676e547e8ef0a962cec5,reached at step 7
+c24a09e,CFG-ID2,c_r_err,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,9307f14bb8dc55ab1f3b06b320feb4132c88c2d01e20e95c0ff4599fe4bcaa7b,reached at step 5
+c24a09e,CFG-ID2,c_r_ill,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,c2d09dcaabfa402efe9752207e519675afb2c46b5511df34366d39d5ae6127a4,reached at step 8
+c24a09e,CFG-ID2,c_r_overtake,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,0c501a80de3da3faee7a34089b535a655ce15caa5291fb39a46926171135b9cd,reached at step 6
+c24a09e,CFG-ID2,c_b_order,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,816dbd33f54e49ea004e5ae05d45e18cfcd36519ba27cd5ef33af10c104e79b4,reached at step 5
+c24a09e,CFG-ID2,c_b_err,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,a2d465e845ae1e8da2356ebaa722d18f363c5b4d06b1870c9934c03bef6870b3,reached at step 5
+c24a09e,CFG-ID2,c_b_ill,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,72957649fd8f9bdffc8f7f8294e359bd5a3d9f95f15d8b290033c5ee2a2d93cd,reached at step 6
+c24a09e,CFG-ID2,c_rd_prog,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,91e72739b9b0c2e3bbb70a2a73288167b24fc0f4fe118e682653f3d5d3e7b656,reached at step 7
+c24a09e,CFG-ID2,c_wr_prog,COVERED,"BMC, smtbmc bitwuzla",no,,id2_cover,7dfbc4cef05ed7c4de00108ac3a9864c5b87c10110102e7f6c0d56f5f493398c,reached at step 7
+e54a258,CFG-MIN,as_tag,PROVEN,abc pdr,no,all,bug004/min_pdr,bc33c2ca9db4f273446a8bf860cef0192478caea7d4b595d98355d38d8e6dd96,
+e54a258,CFG-MIN,as_cnt,PROVEN,abc pdr,no,all,bug004/min_pdr,7a8cf8ac54c2b9e35a57a8ddf99e6ca030038cfd6e146a1b2bcd62abfd44710c,
+e54a258,CFG-MIN,as_r_order,BOUNDED,"BMC, abc bmc3",no,15,bug004/min_bmc,803b5f28a9145744f78fa769a42c00af5665736397ae4229771ba426421ca888,Stopped by the time limit; planned bound 24
+e54a258,CFG-MIN,as_r_owed,BOUNDED,"BMC, abc bmc3",no,16,bug004/min_bmc,3750e26b5983cb66d433b46bc68a2c2b12a7539d2ac91c637c118b07e7b44ffb,Stopped by the time limit; planned bound 24
+e54a258,CFG-MIN,as_b_order,BOUNDED,"BMC, abc bmc3",no,14,bug004/min_bmc,39a6e34a6f3dfbfe6c88e177c082b93bcec0f372ebd303b086fab894318b6fe4,Stopped by the time limit; planned bound 24
+e54a258,CFG-MIN,as_b_owed,BOUNDED,"BMC, abc bmc3",no,18,bug004/min_bmc,59c586f45b323948cedc11fe6fa0106fa0cf0123157145c3742ef2572cddd0e8,Stopped by the time limit; planned bound 24
+e54a258,CFG-MIN,as_rd_prog,BOUNDED,"BMC, abc bmc3",no,38,bug004/min_prog,6c27e6cd27761859c27361d23cfc7b923e3981e1eaa2c466e602335ca45b891a,Stopped by the time limit; planned bound 40
+e54a258,CFG-MIN,as_wr_prog,BOUNDED,"BMC, abc bmc3",no,36,bug004/min_prog,882283327de0140cd1caaa608cefb385c6666e8ef511ff3851c415611740c937,Stopped by the time limit; planned bound 40
+e54a258,CFG-ID2,as_tag,BOUNDED,"BMC, abc bmc3",no,15,bug004/id2_bmc,3af563020884b060d6f05d5a9562e68c275c2dffc7c5a0ca0768938f4e5cac93,Stopped by the time limit; planned bound 18
+e54a258,CFG-ID2,as_cnt,BOUNDED,"BMC, abc bmc3",no,15,bug004/id2_bmc,50d1bd650e5af0b3f69d53fe4e2f9e0a962aff98cf4a3e1ec8c058ff6e93c141,Stopped by the time limit; planned bound 18
+e54a258,CFG-ID2,as_r_owed,BOUNDED,"BMC, abc bmc3",no,13,bug004/id2_bmc,99fa8c1955e8f53daf24415197220a41abd555a03cd87999b0e0cd8531edd857,Stopped by the time limit; planned bound 18
+e54a258,CFG-ID2,as_r_order,BOUNDED,"BMC, abc bmc3",no,13,bug004/id2_bmc,72b2cabff697f06e5c0faa2c4630332b66900db12c3884f119984563659de078,Stopped by the time limit; planned bound 18
+e54a258,CFG-ID2,as_b_owed,BOUNDED,"BMC, abc bmc3",no,13,bug004/id2_bmc,56f9775a48f3e10eae54459ab1fd27236bf331599a760bb3e12c5da0b5b36af6,Stopped by the time limit; planned bound 18
+e54a258,CFG-ID2,as_b_order,BOUNDED,"BMC, abc bmc3",no,12,bug004/id2_bmc,d051af28dd9b2d294d42611a6dc1208cf27884fa753872b85ed91902584ae097,Stopped by the time limit; planned bound 18
+e54a258,CFG-ID2,as_rd_prog,BOUNDED,"BMC, abc bmc3",no,35,bug004/id2_prog,0c932cbff038954a4471d52b7e11dc815d8e5d052de5e1d8633b5c82c7371297,
+e54a258,CFG-ID2,as_wr_prog,BOUNDED,"BMC, abc bmc3",no,34,bug004/id2_prog,6be9f4a5c62146a88678b0104f0bed0c396542ffb0f562a0d5be4f8afad7f467,Stopped by the time limit; planned bound 35
+e54a258,CFG-ID2,as_tag,INCONCLUSIVE,abc pdr,no,,bug004/id2_pdr,05911d2886067eb9c11b527b72c55f70822453b4e3b77067bfb67fed6bbed745,No answer within the 1-hour limit
+e54a258,CFG-ID2,as_cnt,INCONCLUSIVE,abc pdr,no,,bug004/id2_pdr,363dc007ce6fd0b33edfd651f6c151b6cd540dccb60d3e70072f1b841cb5864c,No answer within the 1-hour limit
+e54a258,CFG-MIN,c_tag,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,50c4c02e73dd6832560259d239da0b16e8ac055e73ac05c965780dd39455f557,reached at step 8
+e54a258,CFG-MIN,c_cnt,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,90b39aa05b658a88018f307f8f27494ed8611c3c5315e59ade42f0d93417e16f,reached at step 10
+e54a258,CFG-MIN,c_r_err,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,e33b3ad7db265677d4f7e62340cdb790a7428412e0d1536b25f039a118357056,reached at step 7
+e54a258,CFG-MIN,c_r_order,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,b937fe9159bfb4b177212583533236aeab99990de5a2522b83fcad4c27614d03,reached at step 10
+e54a258,CFG-MIN,c_b_order,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,39721c5584ab25f6cac0de7bf2a15362698e60a2857e249965aabf12f3644aba,reached at step 7
+e54a258,CFG-MIN,c_r_ill,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,bb7e739ce3214a0407873283e6c89eb74f6b8b126c948787d676b05d4895fa2d,reached at step 9
+e54a258,CFG-MIN,c_b_ill,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,e0a30ce26af3c2e477edad6982f748e26265e5caf2ce6035a22a729fb1ce5f2b,reached at step 7
+e54a258,CFG-MIN,c_b_err,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,26a0c84312bb313a8e8c93b003ea774b7859f16b3379a02fd7395582fd99ea1c,reached at step 7
+e54a258,CFG-MIN,c_wr_prog,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,01c70f8ed1426b589d7e92479a1e5d87e1765f905c856b261411a1392eb3fede,reached at step 7
+e54a258,CFG-MIN,c_rd_prog,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/min_cover,1c13cdb7eafdcdc67d71cf3ef77e9ffef63bd09cc76a27667f357549f93f815d,reached at step 8
+e54a258,CFG-ID2,c_tag,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,a84c1f21c966e93db5bddb90cd31ab8333e3a157ceee847ce164a3ea1482ad5d,reached at step 8
+e54a258,CFG-ID2,c_r_order,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,84a14451c659ab1df0f3165ccb851a1ad4a0f454c944ddc51da89238c33c2652,reached at step 9
+e54a258,CFG-ID2,c_cnt,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,29b8d517078adc6147078f4cd313fa508d937034b80aa530716dfd5b6a78b529,reached at step 14
+e54a258,CFG-ID2,c_r_err,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,03567f5aa86ec6ea34d8e1db59d37fda652b2cbb5eaac8575a3ae7f855c41a61,reached at step 7
+e54a258,CFG-ID2,c_r_ill,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,b07437dfc3e70b4032445b6ffc64484c21e98cd5873b2544332e1e84c03f6939,reached at step 9
+e54a258,CFG-ID2,c_b_order,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,92c0fa880e536c02180f15cafd4ab0b7b53d4d92b12c0d9aacaaa5d42c43e272,reached at step 7
+e54a258,CFG-ID2,c_b_err,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,5f9f068048c2c20edfb0218df47e3f0c35799c8ce8afc521b8a00b06b83248d5,reached at step 7
+e54a258,CFG-ID2,c_b_ill,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,7e1ba99168d3ad768480f6de3b156b908d9c8bcaf69c2a17b00c1203a0059d45,reached at step 7
+e54a258,CFG-ID2,c_rd_prog,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,0f2bdb4e8b71f7c2f10bb7360a3efb50dd8b670bd0a392d8eac0c9d91a6a3b11,reached at step 8
+e54a258,CFG-ID2,c_wr_prog,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,9fa090a6eed3cbef4ef55148c47bda36880a474fa2574474847f68e1b00f00cd,reached at step 7
+e54a258,CFG-ID2,c_r_overtake,COVERED,"BMC, smtbmc bitwuzla",no,,bug004/id2_cover,ca7abe61e31bb37b3596f04593a899b3f81aadd4a75846f4e5ed635ce9ebcf4d,reached at step 8

@@ -119,4 +119,4 @@ The full regression (11 configurations, 3 seeds) follows before the bug can clos
 | Lint | No new warning in `base`, `min`, `wide`, `macro` |
 | Timing estimate at 800 MHz | Met for `min`, `base`, `wide`; not met for `slots128`, which is outside the target (`synth/timing_report.md`) |
 | Coverage | `coverage/coverage_report.md` |
-| Formal | Covers reached. The old proofs do not carry over; a bounded rerun is in progress |
+| Formal | No property failed. Unique tags and slot count are proven on CFG-MIN. Everything else is bounded only: order per ID 12 to 18 cycles, progress 34 to 38 cycles. The old order proofs need updated helpers (`verification/docs/axi2tlul_formal_report.md`, section 1) |
