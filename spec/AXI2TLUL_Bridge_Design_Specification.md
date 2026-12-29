@@ -14,7 +14,7 @@ csr_spec: "VLSIT_CSR_Specification_Template.xlsx"
 
 > **Purpose:** Normative design contract for architecture, RTL, verification, DFT, and physical integration of this IP.
 >
-> **Status of this draft:** The decisions DEC-001 to DEC-023 and DEC-025 to DEC-027 were taken by the requester; ASM-002, ASM-004, and ASM-006 to ASM-017 are choices of the author that need the requester's confirmation (Section 20; ASM-001, ASM-003, and ASM-005 were closed as DEC-015 to DEC-017). The clock target is 800 MHz (given by the requester on 2026-12-28); the library, the corners, and the area and power targets are open (TBD-001). The RTL is in the folder `rtl` and its verification in the folder `verification`.
+> **Status of this draft:** The decisions DEC-001 to DEC-028 are closed: the requester took all of them except DEC-024, which records a drawing choice. ASM-002, ASM-004, ASM-006, and ASM-008 to ASM-017 are choices of the author that the requester accepted on 2026-12-29 (Section 20; ASM-001, ASM-003, and ASM-005 were closed as DEC-015 to DEC-017). The clock target is 800 MHz (given by the requester on 2026-12-28); no library, corner, area or power target is given (TBD-001, waived). The RTL is in the folder `rtl` and its verification in the folder `verification`.
 >
 > Requirement terms: **shall** = mandatory and testable; **should** = recommended; **may** = optional. Every mandatory requirement has a stable REQ-<AREA>-<NNN> identifier and a verification method.
 
@@ -51,7 +51,7 @@ The AXI2TLUL Bridge connects one AMBA AXI4 Manager (for example a CPU core or a 
 
 **Included:** AXI4 read and write channels (AR, R, AW, W, B) with INCR, WRAP, and FIXED bursts of 1 to 256 beats (the limits of AXI4), narrow and unaligned transfers; one TL-UL host port (channels A and D); one clock for both sides; data width `PARA_DATA_W` equal on both sides (32, 64, 128, and wider); several outstanding beats with tagging, a slot table, and per-ID ordering of the AXI responses (AXI IDs of different bursts may complete out of order, equal IDs stay in order); arbitration between reads and writes on TL-UL channel A; error mapping of TL-UL errors and of illegal AXI bursts to SLVERR; the instruction-fetch attribute (`instr_type`) of a read from `ARPROT[2]`, and `instr_type` False on every write; four one-cycle status pulses; a storage module that can be replaced by an SRAM macro.
 
-**Excluded:** address decoding and routing to several TL-UL devices (the TL-UL fabric does it); AXI3, AXI4-Lite, AXI5, and USER signals; exclusive-access monitoring (exclusive requests complete as normal accesses with OKAY); AXI `AxCACHE`, `AxQOS`, and `AxREGION` (ignored); data-width conversion; clock-domain crossing; command and data integrity generation or checking (done by external OpenTitan blocks, Section 18, which assume 32-bit data); a timeout of the TL-UL device; software-visible registers.
+**Excluded:** address decoding and routing to several TL-UL devices (the TL-UL fabric does it); AXI3, AXI4-Lite, AXI5, and USER signals; exclusive-access monitoring (exclusive requests complete as normal accesses with OKAY); AXI `AxCACHE`, `AxQOS`, `AxREGION`, `ARPROT[1:0]`, and `AWPROT` (ignored); data-width conversion; clock-domain crossing; command and data integrity generation or checking (done by external OpenTitan blocks, Section 18, which assume 32-bit data); a timeout of the TL-UL device; software-visible registers.
 
 ### 1.2 Deployment assumptions
 
@@ -69,7 +69,7 @@ The AXI2TLUL Bridge connects one AMBA AXI4 Manager (for example a CPU core or a 
 |---|---|---|---|---|
 | FEAT-001 | AXI4 read and write bursts converted to single-beat TL-UL requests | Required | Always present | REQ-FUNC-001, REQ-FUNC-002 |
 | FEAT-002 | INCR, WRAP, FIXED bursts, narrow and unaligned transfers | Required | Always present | REQ-FUNC-003, REQ-FUNC-004, REQ-FUNC-005 |
-| FEAT-003 | Configurable data, address, ID, tag, and user widths | Required | Always present | REQ-PARAM-001, REQ-PARAM-002 |
+| FEAT-003 | Configurable data, address, ID, tag, and user widths | Required | Always present | REQ-PARAM-001, REQ-PARAM-002, REQ-PARAM-004 |
 | FEAT-004 | Several outstanding beats, tag in `a_source`, reorder buffer, per-ID ordering of the AXI responses with ID contexts | Required | `PARA_NUM_RD`, `PARA_NUM_WR`, `PARA_NUM_ID_RD`, `PARA_NUM_ID_WR` | REQ-FUNC-007, REQ-FUNC-009, REQ-FUNC-010, REQ-FUNC-018, REQ-FUNC-019 |
 | FEAT-005 | All outputs from flip-flops, full-throughput pipeline | Required | Always present | REQ-IF-002, REQ-IF-003, REQ-PERF-001, REQ-PERF-002, REQ-PERF-003 |
 | FEAT-006 | Read and write arbitration on channel A | Required | `PARA_ARB_MODE`, `PARA_ARB_LIMIT` | REQ-FUNC-013, REQ-FUNC-014, REQ-FUNC-021 |
@@ -89,7 +89,7 @@ The AXI2TLUL Bridge connects one AMBA AXI4 Manager (for example a CPU core or a 
 | FEAT-006 | A host that reads and writes at the same time, such as a DMA that copies from one peripheral to another | The bridge chooses between a read and a write on the single TL-UL request channel in a stated order | 3 modes (read first, write first, round robin), 1 request per cycle | One direction is starved and the copy stops | REQ-FUNC-013, REQ-FUNC-014 | User confirmed 2026-11-02 (ASM-018) |
 | FEAT-007 | Firmware that must know that a bus access failed, for example an access to an unmapped peripheral | A TL-UL error becomes an AXI SLVERR and a status pulse that an interrupt controller can count | 1 error response per failed beat, 1 status pulse per error | The software continues with wrong data without a fault | REQ-ERR-001, REQ-ERR-002, REQ-ERR-003, REQ-ERR-004, REQ-ERR-005, REQ-ERR-006 | User confirmed 2026-11-02 (ASM-018) |
 | FEAT-008 | Reorder storage for 64 outstanding beats in a 28 nm SoC | The storage can be a register array for a small design or an SRAM macro for a large one | 64 entries x 64 bit = 4 kbit up to 1 Mbit | The area of the storage is wrong for the product | REQ-RTL-002, REQ-RTL-004 | User confirmed 2026-11-02 (ASM-018) |
-| FEAT-009 | A RISC-V core that uses atomic operations on a lock in memory, and a fetch from an instruction region | An exclusive access completes with OKAY and the instruction bit of ARPROT becomes the instruction type of a TL-UL read for a protection unit | 1 exclusive access per lock, 1 bit ARPROT[2] | A lock fails or an instruction fetch is treated as data by the protection unit | REQ-FUNC-008, REQ-FUNC-011, REQ-INT-001 | User confirmed 2026-11-02 (ASM-018) |
+| FEAT-009 | A core that fetches from an instruction region, and a Manager that sends an exclusive access to a device that has no exclusive monitor | The instruction bit of ARPROT becomes the instruction type of a TL-UL read for a protection unit. An exclusive access completes with OKAY, which tells the Manager that the exclusive access failed; locks do not work behind the bridge (Section 6.3) | 1 bit ARPROT[2]; 0 working locks | An instruction fetch is treated as data by the protection unit, or a Manager waits for a response that never comes | REQ-FUNC-008, REQ-FUNC-011, REQ-INT-001 | User confirmed 2026-11-02 (ASM-018) |
 
 ## 2. Normative references and precedence
 
@@ -107,7 +107,7 @@ The AXI2TLUL Bridge connects one AMBA AXI4 Manager (for example a CPU core or a 
 ### 2.2 Source-of-truth and conflict handling
 
 1. The AXI4 profile of REF-001 defines the behavior of the AXI side. REF-002 defines the behavior of the TL-UL side, completed by REF-006 where REF-002 is silent.
-2. Approved decisions (DEC-xxx, Section 20) define product-specific behavior. Choices of the author are recorded as ASM-xxx and need confirmation.
+2. Approved decisions (DEC-xxx, Section 20) define product-specific behavior. Choices of the author are recorded as ASM-xxx; the requester has confirmed all that are listed in Section 20.
 3. This specification defines the IP contract and shall stay consistent with REF-001, REF-002, and REF-003.
 4. REF-003 is the mandatory RTL coding, hierarchy, reset, CDC, and naming baseline. A conflict is resolved by revising the requirement, not by a local RTL exception.
 5. There are no software-visible registers, so REF-005 is not used.
@@ -144,7 +144,7 @@ Identifiers are permanent. "Applies to" lists the configurations of Section 4. V
 | REQ-FUNC-014 | With PARA_ARB_MODE = 1 the arbiter shall grant the read request in every tie; with PARA_ARB_MODE = 2 the write request; with PARA_ARB_LIMIT = 0 this holds for every tie, otherwise REQ-FUNC-021 applies. | DEC-007; ASM-014 | All configurations | SIM |
 | REQ-FUNC-021 | With PARA_ARB_MODE = 1 or 2 and PARA_ARB_LIMIT = N above 0, after N consecutive ties won by the preferred direction the next tie shall be granted to the other direction, so that the other direction waits for at most N grants of the preferred direction; a grant of the other direction, with or without a tie, restarts the count. With PARA_ARB_LIMIT = 0 the preferred direction wins every tie and the other direction may wait without bound; PARA_ARB_LIMIT has no effect with PARA_ARB_MODE = 0. | DEC-023 | All configurations | SIM |
 | REQ-FUNC-015 | The bridge shall accept W beats before the AW beat (up to the depth of the W slice) and an AW beat before its W beats, and shall not make AWREADY depend on WVALID or WREADY on AWVALID. | REF-001 A3.3 | All configurations | SIM, CHK |
-| REQ-FUNC-016 | The bridge shall present BVALID only after the AW beat and the last W beat were accepted and after the TL-UL response of the last beat was received and every earlier slot of the write table was retired. | REF-001 A3.3 write dependencies | All configurations | SIM, CHK, FORMAL |
+| REQ-FUNC-016 | The bridge shall present BVALID only after the AW beat and the last W beat were accepted, after the TL-UL response of the last beat was received, and after every earlier write beat of the same AXI ID was retired. | REF-001 A3.3 write dependencies | All configurations | SIM, CHK, FORMAL |
 | REQ-FUNC-017 | A stalled R channel (RREADY = 0) or B channel (BREADY = 0) shall not stop the acceptance of TL-UL channel-D beats and shall not stop the other direction, except through exhaustion of its own slots. | DEC-006 | All configurations | SIM, CHK |
 | REQ-FUNC-018 | The bridge shall track the AXI IDs that have beats in flight in at most PARA_NUM_ID_RD (read) and PARA_NUM_ID_WR (write) ID contexts; a burst whose ID has no context and finds no free context shall wait at its request engine without presenting a request; a context shall be freed when its last outstanding slot retires; no two active contexts shall hold the same ID. | DEC-015 | All configurations | SIM, CHK, FORMAL |
 | REQ-FUNC-019 | On the R channel the bridge shall not interleave bursts: after the first beat of a burst, all following R beats up to RLAST shall belong to that burst; an idle R path shall choose a context whose oldest slot is done, preferring contexts whose data is in the storage (round-robin among them). | REF-001 A5.2; DEC-016 | All configurations | SIM, CHK |
@@ -163,6 +163,7 @@ Identifiers are permanent. "Applies to" lists the configurations of Section 4. V
 | REQ-PARAM-001 | The bridge shall support the parameter values of Section 8 (PARA_DATA_W 32 to 1024, PARA_ADDR_W 12 to 64, PARA_AXI_ID_W 1 to 32, PARA_TL_AUSER_W 18 to 64) and shall elaborate and lint without errors and warnings for each configuration of Section 8. | DEC-003, DEC-011 | All configurations | LINT, SIM |
 | REQ-PARAM-002 | PARA_TL_SRC_W shall be at least LPARA_SLOT_W + 1; the tag layout of REQ-FUNC-007 shall hold for every legal value. | DEC-006 | All configurations | LINT, SIM |
 | REQ-PARAM-003 | PARA_NUM_RD and PARA_NUM_WR (powers of two from 2 to 128) shall be the maximum number of outstanding read beats and write beats, and PARA_NUM_ID_RD and PARA_NUM_ID_WR (1 up to the number of slots) the maximum number of IDs in flight. | DEC-006, DEC-011 | All configurations | SIM, CHK |
+| REQ-PARAM-004 | A parameter value outside the legal range of Section 8, or a combination that breaks a dependency of Section 8, shall stop the elaboration with a message that names the parameter; a legal set shall add no logic. | DEC-003, DEC-011 (BUG-007) | All configurations | LINT, SIM |
 | REQ-ERR-001 | When i_tl_d_err = 1 on the response of a read slot, the bridge shall return RRESP = SLVERR for that beat only, with RDATA = 0 (the data of the device is not forwarded) and unchanged RLAST and the other beats. | REF-001 A3.4.4; DEC-010 | All configurations | SIM |
 | REQ-ERR-002 | When i_tl_d_err = 1 on any beat of a write burst, the bridge shall send every remaining beat and shall return one BRESP = SLVERR for the burst. | REF-001 A3.4.4; DEC-010 | All configurations | SIM |
 | REQ-ERR-003 | For a burst with a reserved AxBURST, AxSIZE above the bus width, a WRAP length not in {2, 4, 8, 16} or an unaligned WRAP start, a FIXED length above 16, or an INCR burst that crosses a 4 KB boundary, the bridge shall send no TL-UL request, shall return SLVERR (read: AxLEN + 1 beats with RDATA 0 and RLAST on the last; write: all W beats consumed and one B), and shall pulse o_evt_axi_err_rd (read) or o_evt_axi_err_wr (write) once. | REF-001 A3.4; DEC-010 | All configurations | SIM, CHK |
@@ -171,7 +172,7 @@ Identifiers are permanent. "Applies to" lists the configurations of Section 4. V
 | REQ-ERR-006 | When WLAST does not match the AWLEN of the active burst, the bridge shall end the burst after AWLEN + 1 beats and pulse o_evt_axi_err_wr once for the burst, at its first beat with a wrong WLAST. A wrong WLAST in an illegal burst (REQ-ERR-003) shall give no additional pulse. | REF-001 A3.2; ASM-012; DEC-027 | All configurations | SIM |
 | REQ-PERF-001 | With an idle bridge, a free slot, and i_tl_a_ready = 1, the first TL-UL request of a read burst shall appear (o_tl_a_valid = 1) in the third cycle after the AR handshake cycle, and that of a write burst in the third cycle after the first cycle in which AW and the first W beat were both accepted (handshake in cycle n, request in cycle n+3). | DEC-005, DEC-028 | All configurations | SIM |
 | REQ-PERF-002 | With the R (B) register free, the first R beat of a head slot shall appear in the cycle after the channel-D handshake cycle (bypass), and the B response in the cycle after the channel-D handshake cycle of the last beat; a stored read beat shall appear 2 cycles after it became head and, with prefetch, back-to-back for the following stored beats. | DEC-005 | All configurations | SIM |
-| REQ-PERF-003 | With valid inputs, ready receivers, a device that answers one beat per cycle, and enough slots, each direction shall sustain one beat per cycle with no bubble inside a burst and none between consecutive bursts. | DEC-005 | All configurations | SIM |
+| REQ-PERF-003 | With valid inputs, ready receivers, a device that answers one beat per cycle, and enough slots (Section 13, "Slots for full rate"), each direction shall sustain one beat per cycle with no bubble inside a burst and none between consecutive bursts. | DEC-005 | All configurations | SIM |
 | REQ-PERF-004 | The number of outstanding beats shall reach PARA_NUM_RD (read) and PARA_NUM_WR (write) and shall not exceed them; the engine shall wait when no slot is free. | DEC-006 | All configurations | SIM, CHK, FORMAL |
 | REQ-PERF-005 | The first request of a burst shall follow the last request of the previous burst of the same direction in the next cycle when the next AR (AW) beat was already accepted and, for a read burst, the read slot table has the free slots that its first beat reserves (REQ-FUNC-020). | DEC-005 | All configurations | SIM |
 | REQ-RTL-001 | The RTL shall have the hierarchy of Section 14.2 with a structural top containing instances only. | REF-003 HIE | All configurations | INSP, LINT |
@@ -194,7 +195,7 @@ Identifiers are permanent. "Applies to" lists the configurations of Section 4. V
 | CFG-RDLIM | Read priority with `PARA_ARB_LIMIT` = 3 | Round-robin mode | Defaults of CFG-BASE | Bounded wait of the write direction | TEST-011 |
 | CFG-WRLIM | Write priority with `PARA_ARB_LIMIT` = 2 | Round-robin mode | Defaults of CFG-BASE | Bounded wait of the read direction | TEST-011 |
 
-There are no optional features that are absent, tied off, or runtime-disabled: every feature is present in every configuration. The tied-off signals are the AXI sidebands `AxCACHE`, `AxQOS`, `AxREGION`, `AxLOCK` (accepted and ignored), the TL-UL inputs `d_param`, `d_sink`, `d_user`, and `d_size` (ignored), and the TL-UL output `a_param` (constant 0). Illegal parameter combinations are listed in Section 8.
+There are no optional features that are absent, tied off, or runtime-disabled: every feature is present in every configuration. The tied-off signals are the AXI sidebands `AxCACHE`, `AxQOS`, `AxREGION`, `AxLOCK`, `ARPROT[1:0]`, and `AWPROT` (accepted and ignored), the TL-UL inputs `d_param`, `d_sink`, `d_user`, and `d_size` (ignored), and the TL-UL output `a_param` (constant 0). Illegal parameter combinations are listed in Section 8.
 
 ## 5. Architecture
 
@@ -288,7 +289,7 @@ Naming follows the default naming rule (Section 2.2). TL-UL names appear in the 
 | i_axi_arburst | Input | 2 | Burst type (ARBURST) | CLK-MAIN | data (valid with i_axi_arvalid) | Ignored when ARVALID = 0 | Sampled with the AR handshake | All |
 | i_axi_arlock | Input | 1 | Exclusive access request (ARLOCK); ignored, the access is normal | CLK-MAIN | data (valid with i_axi_arvalid) | Ignored | Sampled with the AR handshake | All |
 | i_axi_arcache | Input | 4 | Memory attributes (ARCACHE); ignored | CLK-MAIN | data (valid with i_axi_arvalid) | Ignored | Not used | All |
-| i_axi_arprot | Input | 3 | Protection (ARPROT); bit 2 selects the instruction attribute | CLK-MAIN | data (valid with i_axi_arvalid) | Ignored when ARVALID = 0 | Sampled with the AR handshake | All |
+| i_axi_arprot | Input | 3 | Protection (ARPROT); bit 2 selects the instruction attribute, bits 1 and 0 are ignored | CLK-MAIN | data (valid with i_axi_arvalid) | Ignored when ARVALID = 0 | Sampled with the AR handshake | All |
 | i_axi_arqos | Input | 4 | Quality of service (ARQOS); ignored | CLK-MAIN | data (valid with i_axi_arvalid) | Ignored | Not used | All |
 | i_axi_arregion | Input | 4 | Region identifier (ARREGION); ignored | CLK-MAIN | data (valid with i_axi_arvalid) | Ignored | Not used | All |
 | o_axi_rvalid | Output | 1 | Read data valid (RVALID); flip-flop output | CLK-MAIN | level | 0 | Held until i_axi_rready = 1 | All |
@@ -343,6 +344,8 @@ Naming follows the default naming rule (Section 2.2). TL-UL names appear in the 
 | W data before AW | Accepted by the W slice up to its depth, then `o_axi_wready` drops | None | Held until the AW burst is active | REQ-FUNC-015 |
 | `WLAST` not matching `AWLEN` | None (master error) | Last beat without `WLAST`, or `WLAST` before the last beat | The burst ends after `AWLEN`+1 beats; `o_evt_axi_err_wr` pulses once per burst, at the first wrong beat | REQ-ERR-006 |
 | Early termination, narrow `AxSIZE` above bus | Not allowed by REF-001 | Master error | As the illegal cases above | REQ-ERR-003 |
+
+**Exclusive access and locks.** The bridge has no exclusive monitor. An exclusive read or write completes with OKAY, never EXOKAY. OKAY means that the exclusive access failed, but an exclusive write is still performed as a normal write and changes the memory. A lock that is built on exclusive accesses therefore never works behind this bridge: software retries for ever, or two Managers write the same lock. The SoC shall keep such accesses away from the bridge, for example with a monitor in the interconnect in front of it, or by placing locks in a memory that supports exclusive access.
 
 **TL-UL side (REF-002, REF-006).** The bridge drives channel A: one request per cycle at most; `o_tl_a_valid` stays 1 with stable `o_tl_a_*` until `i_tl_a_ready` is 1. It accepts channel D with `o_tl_d_ready` = 1 from the second cycle after reset release (REQ-IF-006).
 
@@ -445,7 +448,7 @@ In words: `LPARA_STRB_W` = `PARA_DATA_W` / 8; `LPARA_SIZE_W` = clog2(clog2(`LPAR
 | CFG-WRLIM | `PARA_ARB_MODE` 2, `PARA_ARB_LIMIT` 2 | All | Section 14.2 | Elaborate, lint |
 | CFG-MIN | `PARA_AXI_ID_W` 1, `PARA_TL_SRC_W` 2, `PARA_NUM_RD` 2, `PARA_NUM_WR` 2, `PARA_NUM_ID_RD` 1, `PARA_NUM_ID_WR` 1 | All | Section 14.2 | Elaborate, lint |
 
-A value outside the legal range, or a combination that breaks a dependency, gives undefined behavior. The parameter sweep of TEST-014 and the lint run with each configuration of this section shall be used to find such errors; no run-time check exists in the RTL.
+A value outside the legal range, or a combination that breaks a dependency, stops the elaboration (REQ-PARAM-004). The module `m_vlsit_axi2tlul_param_chk` holds one check per parameter. A failed check instantiates a module that is deliberately not defined, so every simulation, lint, and synthesis tool stops with an unknown module whose name gives the parameter, for example `m_illegal_para_num_rd`. With legal values the module is empty. The checks do not cover an environment that breaks the protocol.
 
 ## 9. Data representation and arithmetic
 
@@ -702,8 +705,8 @@ The cycle tables below are the reference for the waveforms. They assume that the
 | Storage ID | Kind | Depth × width | Ports | Read latency | Write mask | Reset/init | ECC/parity | Implementation |
 |---|---|---|---|---|---|---|---|---|
 | MEM-001 | Read data storage (`u_rd_store`) | `PARA_NUM_RD` × `PARA_DATA_W` | 1 write, 1 read | 1 cycle (registered read data) | None (whole word) | None; a word is read only after it was written (validity by the DONE flag) | None | Inferred array when `PARA_STORE_MACRO` = 0; wrapper of an SRAM macro when 1 |
-| MEM-002 | Read slot table and ID context table | `PARA_NUM_RD` × (`PARA_AXI_ID_W` + 3 + link to the next slot of the context) and `PARA_NUM_ID_RD` × (`PARA_AXI_ID_W` + count + oldest and newest slot) | Flip-flops | Combinational | None | Reset to free | None | Flip-flops |
-| MEM-003 | Write slot table and ID context table | `PARA_NUM_WR` × (`PARA_AXI_ID_W` + 3 + link) and `PARA_NUM_ID_WR` × (`PARA_AXI_ID_W` + count + oldest and newest slot) | Flip-flops | Combinational | None | Reset to free | None | Flip-flops |
+| MEM-002 | Read slot table and ID context table | `PARA_NUM_RD` × (`PARA_AXI_ID_W` + 6 flags (busy, pending, done, error, error beat of an illegal burst, last) + link to the next slot of the context) and `PARA_NUM_ID_RD` × (`PARA_AXI_ID_W` + 2 flags (valid, empty) + oldest and newest slot); one free-slot counter | Flip-flops | Combinational | None | Reset to free | None | Flip-flops |
+| MEM-003 | Write slot table and ID context table | `PARA_NUM_WR` × (`PARA_AXI_ID_W` + 5 flags (busy, pending, done, error, last) + link) and `PARA_NUM_ID_WR` × (`PARA_AXI_ID_W` + 3 flags (valid, empty, sticky error) + oldest and newest slot); one free-slot counter | Flip-flops | Combinational | None | Reset to free | None | Flip-flops |
 
 A read and a write of the same word cannot happen in the same cycle: a word is written when its response arrives and read only after the slot is DONE, in a later cycle. The storage module has no collision behavior to specify. With `PARA_STORE_MACRO` = 1 the storage module instantiates the library wrapper `m_vlsit_sfifo_ram_macro` (`common_rtl/000_Common/rtl_lib`, reused by decision DEC-019), which instantiates only the cell `VLSIT_CELL_SRAM_1W1R` (the stand-in macro model) with the whole word written (`BWEB` = 0); the read enable is high only in the cycles in which a stored beat is fetched, so the read data stays unchanged between fetches. A real macro is mapped in that wrapper. The rest of the IP does not change when the storage is replaced.
 
@@ -732,11 +735,26 @@ The latency and throughput figures are hard requirements and hold for every conf
 |---|---|---|---|---|---|
 | PERF-001 | Request latency: cycles from the AR (or AW with its first W beat) handshake cycle to the first cycle with `o_tl_a_valid` = 1 | 3 cycles (a_valid in the third cycle after the handshake) | Idle bridge, `i_tl_a_ready` = 1, free slot, arbiter not busy with the other direction | Simulation cycle count (WF-002, WF-007) | Hard |
 | PERF-002 | Response latency: cycles from the channel-D handshake cycle of a head slot to the first cycle with `o_axi_rvalid` = 1 (read) or, for the last beat, `o_axi_bvalid` = 1 (write) | 1 cycle (bypass); 2 cycles for a stored read beat | `i_axi_rready` / `i_axi_bready` low or high, R and B register free | Simulation cycle count | Hard |
-| PERF-003 | Sustained throughput per direction | 1 beat per cycle (0 bubbles between beats of a burst and between consecutive bursts) | Inputs valid, receivers ready, device answers one beat per cycle, enough slots | Simulation throughput run (TEST-015) | Hard |
-| PERF-004 | Outstanding capacity | `PARA_NUM_RD` read beats and `PARA_NUM_WR` write beats, over at most `PARA_NUM_ID_RD` and `PARA_NUM_ID_WR` different IDs; full rate needs `PARA_NUM_RD` ≥ 4 + extra device and Manager delay in cycles and a stream of at most `PARA_NUM_ID_RD` IDs | Round trip = device delay + 4 | Analysis and TEST-015 | Hard |
+| PERF-003 | Sustained throughput per direction | 1 beat per cycle (0 bubbles between beats of a burst and between consecutive bursts) | Inputs valid, receivers ready, device answers one beat per cycle, enough slots: for reads `PARA_NUM_RD` ≥ L + 3 + k, for writes `PARA_NUM_WR` ≥ 4 + k ("Slots for full rate" below) | Simulation throughput run (TEST-015) | Hard |
+| PERF-004 | Outstanding capacity | `PARA_NUM_RD` read beats and `PARA_NUM_WR` write beats, over at most `PARA_NUM_ID_RD` and `PARA_NUM_ID_WR` different IDs; full rate inside a burst needs `PARA_NUM_RD` ≥ 4 + extra device and Manager delay in cycles, full rate over consecutive read bursts needs the larger number of PERF-003, and a stream of at most `PARA_NUM_ID_RD` IDs | Round trip = device delay + 4 | Analysis and TEST-015 | Hard |
 | PPA-001 | Maximum frequency | 800 MHz | Up to 32 read and 16 write slots (DEC-028); generated library, no real corner (TBD-001) | Estimate with Yosys and OpenSTA, `synth/timing_report.md` | Goal |
 | PPA-002 | Area | TBD-001 | Library to be set | Cell area | Goal |
 | PPA-003 | Dynamic and leakage power | TBD-001 | Activity and corner to be set | Power analysis | Goal |
+
+**Slots for full rate.** L is the number of beats of a read burst and k the number of extra cycles that the device needs to answer (0 = the answer comes in the cycle after the request). A slot is used again 4 + k cycles after its request.
+
+- *Inside a burst, and for writes:* the rate is min(1, slots / (4 + k)) beats per cycle.
+- *Consecutive read bursts:* the first beat of a burst waits for min(L, `PARA_NUM_RD`) free slots (REQ-FUNC-020). There is no gap between two bursts when `PARA_NUM_RD` ≥ L + 3 + k. A burst that fills the table (L = `PARA_NUM_RD`) always has a gap of 3 + k cycles, because the table has to be empty first.
+- *Choice of the table:* the default of 16 read slots does not give the full rate for a stream of 16-beat reads. A system that needs it sets `PARA_NUM_RD` = 32, which also meets 800 MHz in the estimate.
+
+Measured with `burst_rate` of the testbench (REL-28): four consecutive read bursts, one ID, ready receivers. The request times agree with the rules above in every cycle.
+
+| Burst length L | Read slots | k = 1 | k = 4 | k = 8 |
+|---:|---:|---|---|---|
+| 16 | 16 (default) | 1 burst per 20 cycles, 0.80 beats per cycle | 23 cycles, 0.70 | 27 cycles, 0.59 |
+| 16 | 32 | 16 cycles, 1.00 | 16 cycles, 1.00 | 16 cycles, 1.00 |
+| 12 | 16 | 12 cycles, 1.00 | 15 cycles, 0.80 | 19 cycles, 0.63 |
+| 8 | 16 | 8 cycles, 1.00 | 8 cycles, 1.00 | 19 cycles for 2 bursts (alternately 11 and 8), 0.84 |
 
 ### 13.1 Frequency and combinational logic depth targets
 
@@ -744,16 +762,16 @@ FO4 is the delay of an inverter that drives four copies of itself. The conversio
 
 | Target ID | Clock domain | Target frequency (period) | Hard / goal | Usable logic time per stage | Maximum combinational depth per register-to-register stage | Input and output logic budget | Technology basis | Source |
 |---|---|---|---|---|---|---|---|---|
-| FREQ-001 | CLK-MAIN | 800 MHz (1.25 ns) | Goal, up to 32 read and 16 write slots | 1.25 ns, setup included; no clock uncertainty is modeled | 125 FO4 | Inputs 45 % of the period (56 FO4); outputs 60 % (75 FO4), as in the delivered SDC | Generated library, FO4 = 10 ps assumed, no wires and no corners | Requester 2026-12-28 (frequency) and 2026-12-29 (library, size limit); DEC-028 |
+| FREQ-001 | CLK-MAIN | 800 MHz (1.25 ns) | Goal, up to 32 read and 16 write slots | 1.25 ns, setup included; no clock uncertainty is modeled | 125 FO4 | Inputs 45 % of the period (56 FO4), ready inputs 35 % (43 FO4); outputs 60 % (75 FO4), as in the delivered SDC | Generated library, FO4 = 10 ps assumed, no wires and no corners | Requester 2026-12-28 (frequency) and 2026-12-29 (library, size limit); DEC-028 |
 
 ### 13.2 Deep combinational paths and architecture decisions
 
 | Path ID | Block / function | Start register -> end register | Estimated depth (method) | Target | Decision | Latency or interface impact | Requirement |
 |---|---|---|---|---|---|---|---|
 | DP-001 | Burst check, slot check, arbitration, next address | AXI request inputs -> request engine address | 59 to 67 FO4 before DEC-028 (Yosys, OpenSTA) | FREQ-001, input budget | Pipeline stage: registered input slices and a request slice per direction | +2 cycles of request latency | REQ-PERF-001, REQ-IF-003 |
-| DP-002 | Next address of a burst | Input slice -> request engine address | 40 to 47 FO4 (`min`, `base`) | FREQ-001 | Meets the target | None | REQ-FUNC-003 |
+| DP-002 | Next address of a burst | Input slice -> request engine address | 41 to 45 FO4 (`min`, `base`) | FREQ-001 | Meets the target | None | REQ-FUNC-003 |
 | DP-003 | Response decode into the slot links | `i_tl_d_src` -> `u_rd_rob` slot links | 35 FO4 (`base`) | FREQ-001, input budget | Meets the target | None | REQ-PERF-002 |
-| DP-004 | Retirement and slot links of the write table | `i_axi_bready` -> `u_wr_rob` slot links | 43 FO4 (`wide`); 69 FO4 with 128 slots | FREQ-001, input budget | Meets the target up to `wide`; 128 slots are excluded from the goal (DEC-028) | None | REQ-PERF-002 |
+| DP-004 | Retirement and slot links of the write table | `i_axi_bready` -> `u_wr_rob` slot links | 41 FO4 (`wide`); 70 FO4 with 128 slots | FREQ-001, budget of the ready inputs (43 FO4) | Meets the target up to `wide`, with about 3 FO4 of margin; 128 slots are excluded from the goal (DEC-028) | None | REQ-PERF-002 |
 | DP-005 | Oldest-slot pointer of a context | Inside `u_rd_rob` | 153 FO4 with 128 slots | FREQ-001 | Over the target: 128 slots are excluded from the goal (DEC-028) | None | REQ-FUNC-009 |
 
 Timing closure is not claimed from RTL synthesis; the constraints of Section 17 and the SDC delivered with the RTL are the basis for the analysis.
@@ -781,6 +799,7 @@ Files of the IP are in `common_rtl/008_AXI2TLUL_Bridge/rtl`; the macro wrapper i
 | `m_vlsit_axi2tlul_store` | Read data storage, structural: the array module or the macro wrapper by `PARA_STORE_MACRO` | top / `u_rd_store` | CLK-MAIN | 1 write port, 1 read port, read latency 1 |
 | `m_vlsit_axi2tlul_store_array` | Inferred array of the storage (`PARA_STORE_MACRO` = 0) | store / `u_store_array` | CLK-MAIN | 1 write port, 1 read port, read latency 1 |
 | `m_vlsit_sfifo_ram_macro` (library, `000_Common/rtl_lib`) | Reused wrapper of the SRAM macro cell | store / `u_vlsit_sfifo_ram_macro` (macro option only) | CLK-MAIN | Memory ports; the only module with a cell instance (`u_dont_touch_sram`) |
+| `m_vlsit_axi2tlul_param_chk` | Elaboration checks of the parameters, empty for a legal set | top / `u_param_chk` | None | Parameters only, no port |
 | `m_vlsit_axi2tlul_evt` | Registers the four status pulses | top / `u_evt` | CLK-MAIN / RST-MAIN | Conditions in, `o_evt_*` out |
 
 The functional logic is in the children; the top contains instances only. The three register-level state owners are `u_rd_rob`, `u_wr_rob` (slot tables, output registers) and `u_arb` (A register).
@@ -819,7 +838,7 @@ Levels: block simulation of the whole bridge against an AXI4 Manager model and a
 | TEST-011 | REQ-FUNC-013, REQ-FUNC-014, REQ-FUNC-021 | Simultaneous read and write streams under each PARA_ARB_MODE, and under modes 1 and 2 with PARA_ARB_LIMIT above 0 | Grant pattern as specified; no starvation in mode 0; with a limit the other direction is granted in every (N+1)th tie | Directed, random | CFG-BASE, CFG-RDLIM, CFG-WRLIM |
 | TEST-012 | REQ-FUNC-008, REQ-FUNC-011, REQ-FUNC-012, REQ-INT-001 | AxLOCK = 1, all AxPROT values, random AxCACHE, AxQOS, AxREGION | Normal access with OKAY; instr_type of a Get follows ARPROT[2]; a write with AWPROT[2] = 1 is a Put with instr_type False, gets OKAY from a device with the OpenTitan tlul_err rule and changes the memory; integrity bits at default; other sidebands without effect | Directed | CFG-BASE |
 | TEST-013 | REQ-RESET-001, REQ-RESET-002, REQ-RESET-003, REQ-IF-006 | Reset values; reset in the middle of read and write traffic; late device responses after reset; reset of the bridge alone with two reads outstanding at the device, new traffic after the drain of DEC-026 | Idle outputs; no slot left; late responses discarded with o_evt_orphan_resp; the first read after the drain gets its own data; ready timing | Directed | CFG-BASE |
-| TEST-014 | REQ-PARAM-001, REQ-PARAM-002, REQ-PARAM-003, REQ-FUNC-007 | Sweep of PARA_DATA_W, PARA_ADDR_W, PARA_AXI_ID_W, PARA_TL_SRC_W, PARA_TL_AUSER_W, PARA_NUM_RD, PARA_NUM_WR over the legal ranges | Elaborates; lint clean; tag layout and widths as specified | Elaboration, directed | All |
+| TEST-014 | REQ-PARAM-001, REQ-PARAM-002, REQ-PARAM-003, REQ-PARAM-004, REQ-FUNC-007 | Sweep of PARA_DATA_W, PARA_ADDR_W, PARA_AXI_ID_W, PARA_TL_SRC_W, PARA_TL_AUSER_W, PARA_NUM_RD, PARA_NUM_WR over the legal ranges; 29 sets that each break one rule of Section 8 (`vlsit_run_sim.py params`) | A legal set elaborates, is lint clean, and has the tag layout and widths as specified; an illegal set does not elaborate and the message names the parameter | Elaboration, directed | All |
 | TEST-015 | REQ-PERF-001, REQ-PERF-002, REQ-PERF-003, REQ-PERF-004, REQ-PERF-005, REQ-IF-003, REQ-IF-005 | Cycle counting of latency and throughput with an ideal device (answer in the next cycle) and with a device of k extra cycles | 3 + 1 cycle latency; 1 beat per cycle sustained when slots are sufficient; throughput equals slots/(4 + k) otherwise | Directed | CFG-BASE |
 | TEST-016 | REQ-ERR-004, REQ-ERR-005, REQ-IF-007, REQ-RESET-003 | Responses with a wrong opcode, an unused tag, a tag with upper bits set, and random d_param, d_sink, d_user, d_size | Wrong opcode: SLVERR and o_evt_bad_resp; orphan: discarded with o_evt_orphan_resp; ignored fields have no effect | Directed | CFG-BASE |
 | TEST-017 | REQ-ERR-006 | WLAST early, WLAST missing, several wrong beats in one burst, wrong WLAST in an illegal burst, and a correct burst after a faulty one | Burst length from AWLEN; o_evt_axi_err_wr is 1 for exactly one cycle per faulty burst and 0 for a correct burst | Directed | CFG-BASE |
@@ -881,19 +900,19 @@ The IP is single-clock and fully synchronous. The clock target is 800 MHz (`T_MA
 
 | Clock ID | Port / source object | Primary/generated and master | Period, waveform, phase / ratio | Latency / uncertainty / transition | Clock group / mode | Constraint source |
 |---|---|---|---|---|---|---|
-| CLK-MAIN | `i_clk_main` | Primary | Period `T_MAIN` = 1.25 ns (800 MHz), 50 % duty | Set by the SoC | Single group, single mode | `sdc/axi2tlul_bridge.sdc` (to be delivered with the RTL) |
+| CLK-MAIN | `i_clk_main` | Primary | Period `T_MAIN` = 1.25 ns (800 MHz), 50 % duty | Set by the SoC | Single group, single mode | `sdc/axi2tlul_bridge.sdc` |
 
 #### 17.1.2 Interface timing budgets
 
-All outputs are flip-flop outputs, so the budget of an output path inside the IP is the clock-to-output delay. The AR/AW/W inputs go only into the registers of their input slice. The other input paths are the critical ones: `i_tl_a_ready` and `i_axi_rready` go into the register enables and the pointer updates; the channel-D inputs go through the tag decode into the R register and the slot flags. The budgets below are goals as fractions of `T_MAIN`; they are confirmed with TBD-001.
+All outputs are flip-flop outputs, so the budget of an output path inside the IP is the clock-to-output delay. The AR/AW/W inputs go only into the registers of their input slice. The other input paths are the critical ones: `i_tl_a_ready` and `i_axi_rready` go into the register enables and the pointer updates; the channel-D inputs go through the tag decode into the R register and the slot flags. In each row external delay + IP budget = one period, and the delivered SDC uses the same numbers. They are goals of this IP; the SoC integrator replaces the external delays by the real ones.
 
 | Interface / port group | Direction | Reference clock | External min / max delay | Input transition / output load | IP timing budget | Mode / condition | Constraint source |
 |---|---|---|---|---|---|---|---|
-| AXI AR, AW, W inputs | Input | CLK-MAIN | Set by the SoC; the external max delay shall leave at least 55 % of `T_MAIN` | Driver and load by the SoC | Up to 45 % of `T_MAIN` from port to register | Functional | `set_input_delay` in the SDC |
-| AXI `i_axi_bready`, `i_axi_rready` | Input | CLK-MAIN | As above | As above | Up to 35 % of `T_MAIN` | Functional | `set_input_delay` |
-| TL-UL `i_tl_a_ready` | Input | CLK-MAIN | As above | As above | Up to 35 % of `T_MAIN` (fans out to the engine states) | Functional | `set_input_delay` |
-| TL-UL channel D inputs | Input | CLK-MAIN | As above | As above | Up to 45 % of `T_MAIN` | Functional | `set_input_delay` |
-| All outputs | Output | CLK-MAIN | Set by the SoC | Load by the SoC | Clock-to-output only (registered) | Functional | `set_output_delay` |
+| AXI AR, AW, W inputs | Input | CLK-MAIN | Max 55 % of `T_MAIN`, min 0 | Driver and load by the SoC | 45 % of `T_MAIN` from port to register, setup included | Functional | `set_input_delay` in the SDC |
+| AXI `i_axi_bready`, `i_axi_rready` | Input | CLK-MAIN | Max 65 % of `T_MAIN`, min 0 | As above | 35 % of `T_MAIN`, setup included | Functional | `set_input_delay` |
+| TL-UL `i_tl_a_ready` | Input | CLK-MAIN | Max 65 % of `T_MAIN`, min 0 | As above | 35 % of `T_MAIN`, setup included | Functional | `set_input_delay` |
+| TL-UL channel D inputs | Input | CLK-MAIN | Max 55 % of `T_MAIN`, min 0 | As above | 45 % of `T_MAIN`, setup included | Functional | `set_input_delay` |
+| All outputs | Output | CLK-MAIN | Max 40 % of `T_MAIN`, min 0 | Load by the SoC | 60 % of `T_MAIN`; the path is clock-to-output only (registered) | Functional | `set_output_delay` |
 
 Maximum transition, capacitance, fanout, and driving-cell assumptions are those of the SoC library (TBD-001). The registers that fan out widely are `i_tl_a_ready`-dependent enables and the slot pointers; the implementation may duplicate them.
 
@@ -905,11 +924,12 @@ There is no timing exception: no false path, multicycle path, minimum or maximum
 |---|---|---|---|---|---|---|---|
 | EXC-001 | None | Not applicable | Not applicable | Not applicable | Not applicable | Not applicable | The design is a single-clock synchronous design; an exception would hide a real path. |
 
-Illustrative SDC (replace the variables; confirm the syntax for the selected tool):
+Constraints of the delivered SDC (`T_MAIN` is set by the integrator; confirm the syntax for the selected tool):
 
 ~~~tcl
 create_clock -name CLK_MAIN -period $T_MAIN [get_ports i_clk_main]
-set_input_delay  -clock CLK_MAIN -max [expr {$T_MAIN * 0.55}] [get_ports {i_axi_* i_tl_*}]
+set_input_delay  -clock CLK_MAIN -max [expr {$T_MAIN * 0.55}] [get_ports {i_axi_ar* i_axi_aw* i_axi_w* i_tl_d_*}]
+set_input_delay  -clock CLK_MAIN -max [expr {$T_MAIN * 0.65}] [get_ports {i_axi_rready i_axi_bready i_tl_a_ready}]
 set_input_delay  -clock CLK_MAIN -min 0.0 [get_ports {i_axi_* i_tl_*}]
 set_output_delay -clock CLK_MAIN -max [expr {$T_MAIN * 0.40}] [get_ports {o_axi_* o_tl_* o_evt_*}]
 set_output_delay -clock CLK_MAIN -min 0.0 [get_ports {o_axi_* o_tl_* o_evt_*}]
@@ -979,6 +999,7 @@ set_output_delay -clock CLK_MAIN -min 0.0 [get_ports {o_axi_* o_tl_* o_evt_*}]
 | REQ-PARAM-001 | m_vlsit_axi2tlul_top | TEST-014 | LINT, SIM | All |
 | REQ-PARAM-002 | m_vlsit_axi2tlul_arb, m_vlsit_axi2tlul_rsp_dec | TEST-014 | LINT, SIM | CFG-BASE, CFG-MIN |
 | REQ-PARAM-003 | m_vlsit_axi2tlul_rd_rob, m_vlsit_axi2tlul_wr_rob | TEST-007, TEST-014, SVA-004 | SIM, CHK | CFG-BASE, CFG-MIN, CFG-MACRO |
+| REQ-PARAM-004 | m_vlsit_axi2tlul_param_chk | TEST-014 | LINT, SIM | All |
 | REQ-ERR-001 | m_vlsit_axi2tlul_rd_rob | TEST-009 | SIM | CFG-BASE |
 | REQ-ERR-002 | m_vlsit_axi2tlul_wr_rob | TEST-009 | SIM | CFG-BASE |
 | REQ-ERR-003 | m_vlsit_axi2tlul_rd_req, m_vlsit_axi2tlul_wr_req | TEST-010 | SIM, CHK | CFG-BASE, CFG-WIDE |
@@ -991,7 +1012,7 @@ set_output_delay -clock CLK_MAIN -min 0.0 [get_ports {o_axi_* o_tl_* o_evt_*}]
 | REQ-PERF-004 | m_vlsit_axi2tlul_rd_rob, m_vlsit_axi2tlul_wr_rob | TEST-007, TEST-015, SVA-004 | SIM, CHK, FORMAL | CFG-MIN, CFG-BASE |
 | REQ-PERF-005 | m_vlsit_axi2tlul_rd_req, m_vlsit_axi2tlul_wr_req | TEST-015, TEST-002 | SIM | CFG-BASE |
 | REQ-RTL-001 | m_vlsit_axi2tlul_top | TEST-020 | INSP, LINT | All |
-| REQ-RTL-002 | m_vlsit_axi2tlul_store, m_vlsit_axi2tlul_ram_macro | TEST-018 | SIM, LINT | CFG-BASE, CFG-MACRO |
+| REQ-RTL-002 | m_vlsit_axi2tlul_store, m_vlsit_axi2tlul_store_array, m_vlsit_sfifo_ram_macro (library) | TEST-018 | SIM, LINT | CFG-BASE, CFG-MACRO |
 | REQ-RTL-003 | All modules | TEST-020 | LINT | All |
 | REQ-RTL-004 | m_vlsit_sfifo_ram_macro (library) | TEST-020, TEST-018 | LINT, INSP | CFG-MACRO |
 | REQ-INT-001 | m_vlsit_axi2tlul_arb | TEST-012 | INSP, SIM | CFG-BASE |
@@ -1000,7 +1021,7 @@ set_output_delay -clock CLK_MAIN -min 0.0 [get_ports {o_axi_* o_tl_* o_evt_*}]
 
 ## 20. Assumptions, dependencies, and decisions
 
-Decisions (DEC) were taken by the requester in the question rounds of 2026-10-26. Assumptions (ASM) are choices of the author on points the requester did not decide; each needs confirmation. Dependencies (DEP) and open items (TBD) complete the list.
+Decisions (DEC) were taken by the requester in the question rounds of 2026-10-26. Assumptions (ASM) are choices of the author on points the requester did not decide; the last column shows how each was confirmed or closed. Dependencies (DEP) and open items (TBD) complete the list.
 
 | ID | Type | Assumption / dependency / unresolved decision | Technical impact / version / configuration | Resolution / status |
 |---|---|---|---|---|
@@ -1033,22 +1054,22 @@ Decisions (DEC) were taken by the requester in the question rounds of 2026-10-26
 | DEC-028 | Decision | To reach 800 MHz (BUG-004) the input slices have no cut-through, and one request slice per direction lies between the request engine and the arbiter. The first request appears 3 cycles after the handshake (before: 1), and full rate needs 4 slots plus the extra delay (before: 3). A slot is reserved when its request enters the request slice, up to several cycles before the request is on channel A; a wrong response with the tag of such a slot is therefore taken as its answer and is not seen as orphaned (the same class of device error as in DEC-026). The goal covers up to 32 read and 16 write slots, the largest measured tables that meet it; 128 slots need another structure of the slot tables, and sizes in between were not measured | REQ-PERF-001, PERF-001, PERF-004, Sections 5, 10.3, 10.4, 13 | Closed 2026-12-29 |
 | DEC-027 | Decision | o_evt_axi_err_wr reports a faulty write burst once: at AW decode for an illegal burst, otherwise at the first beat with a wrong WLAST. Two faulty bursts in consecutive cycles (single-beat bursts) keep the output at 1 for two cycles, so a counter shall count the cycles in which the output is 1, not its rising edges; this holds for all four status outputs (BUG-003) | Section 6.4, REQ-ERR-003, REQ-ERR-006 | Closed 2026-12-26 |
 | ASM-001 | Assumption | Slots of one direction retire in allocation order (global order) | Replaced by the per-ID ordering of DEC-015 | Closed: superseded by DEC-015 |
-| ASM-002 | Assumption | o_tl_d_ready is 1 at all times after reset, because a slot is reserved for every request. A device or fabric that needs d_ready to fall for flow control is not supported | Channel D never stalls | Needs confirmation |
+| ASM-002 | Assumption | o_tl_d_ready is 1 at all times after reset, because a slot is reserved for every request. A device or fabric that needs d_ready to fall for flow control is not supported | Channel D never stalls | Confirmed by the requester, 2026-12-29 |
 | ASM-003 | Assumption | A response with the wrong opcode completes the slot with SLVERR and pulses o_evt_bad_resp. REF-002 says a host discards such a response; discarding would leave the slot allocated for ever and hang the AXI Manager, so the bridge completes it | ERR-004 | Closed: confirmed by the requester as DEC-017 (2026-10-26) |
-| ASM-004 | Assumption | An orphaned response (no allocated slot) is discarded and pulses o_evt_orphan_resp; after a reset this holds only until the tag is allocated again (DEC-026) | ERR-005 | Needs confirmation |
+| ASM-004 | Assumption | An orphaned response (no allocated slot) is discarded and pulses o_evt_orphan_resp; after a reset this holds only until the tag is allocated again (DEC-026) | ERR-005 | Confirmed by the requester, 2026-12-29 |
 | ASM-005 | Assumption | a_address is the beat address aligned down to the transfer size and a_mask carries the byte lanes (so an unaligned first beat has a partial mask). REF-002 requires consistent address, size, and mask; alternatives (sending the unaligned address) can give d_error in OpenTitan devices | Section 9 | Closed: confirmed by the requester as DEC-018 (2026-10-26) |
-| ASM-006 | Assumption | PutFullData only when a_mask covers the whole aligned transfer region; otherwise PutPartialData | REQ-FUNC-005 | Needs confirmation |
+| ASM-006 | Assumption | PutFullData only when a_mask covers the whole aligned transfer region; otherwise PutPartialData | REQ-FUNC-005 | Confirmed by the requester, 2026-12-29 |
 | ASM-007 | Assumption | RDATA is 0 for a beat of an illegal burst and is d_data for a TL-UL error beat | Section 9 | Closed 2026-11-29: replaced by DEC-022 (RDATA is 0 for a TL-UL error beat too) |
-| ASM-008 | Assumption | The write engine processes one AW burst at a time; the next AW waits in its slice; W beats of the next burst wait in the W slice | Section 5.1 | Needs confirmation |
-| ASM-009 | Assumption | Channel-D inputs are not registered before the logic (input-to-register paths). The AXI request inputs are registered since DEC-028 | Section 17.1.2 | Needs confirmation for channel D |
-| ASM-010 | Assumption | Default PARA_TL_AUSER_W is 18 (the minimum of the struct tl_a_user_t of REF-006: 4 + 7 + 7 bits); the real top_pkg::TL_AUW of a project (not read) is set by the integrator | Port width | Needs confirmation |
-| ASM-011 | Assumption | d_param, d_sink, d_user, and d_size are ignored; d_size is not compared with a_size | REQ-IF-007 | Needs confirmation |
-| ASM-012 | Assumption | The burst length of a write is taken from AWLEN; a WLAST mismatch only raises o_evt_axi_err_wr | ERR-006 | Needs confirmation |
-| ASM-013 | Assumption | All ready outputs reset to 0 and become 1 from the second cycle after release (one cycle later than the minimum) | Section 7.3 | Needs confirmation |
-| ASM-014 | Assumption | PARA_ARB_MODE has the three values 0 (round-robin), 1 (read priority), 2 (write priority) | Section 10.4 | Needs confirmation; the wait bound of modes 1 and 2 is DEC-023 |
-| ASM-015 | Assumption | Payload registers reset to 0 (not resetless), which costs some area but avoids X on the outputs | Section 15.3 | Needs confirmation |
-| ASM-016 | Assumption | The IP has one power domain and no low-power state | Section 7.4 | Needs confirmation |
-| ASM-017 | Assumption | Found while writing the RTL: to keep the no-interleave rule of DEC-016 free of deadlock, the first beat of a read burst waits for min(beats, PARA_NUM_RD) free read slots, and an ID context is pinned while its burst is issued. Effect: a burst longer than half of the slot table may not overlap with the previous one; PERF-005 holds for bursts up to half of the table | Sections 10.4, 13; REQ-FUNC-020, REQ-PERF-005 | Needs confirmation |
+| ASM-008 | Assumption | The write engine processes one AW burst at a time; the next AW waits in its slice; W beats of the next burst wait in the W slice | Section 5.1 | Confirmed by the requester, 2026-12-29 |
+| ASM-009 | Assumption | Channel-D inputs are not registered before the logic (input-to-register paths). The AXI request inputs are registered since DEC-028 | Section 17.1.2 | Confirmed by the requester, 2026-12-29 |
+| ASM-010 | Assumption | Default PARA_TL_AUSER_W is 18 (the minimum of the struct tl_a_user_t of REF-006: 4 + 7 + 7 bits); the real top_pkg::TL_AUW of a project (not read) is set by the integrator | Port width | Confirmed by the requester, 2026-12-29; the integrator checks the width against the `top_pkg` of the target SoC |
+| ASM-011 | Assumption | d_param, d_sink, d_user, and d_size are ignored; d_size is not compared with a_size | REQ-IF-007 | Confirmed by the requester, 2026-12-29 |
+| ASM-012 | Assumption | The burst length of a write is taken from AWLEN; a WLAST mismatch only raises o_evt_axi_err_wr | ERR-006 | Confirmed by the requester, 2026-12-29 |
+| ASM-013 | Assumption | All ready outputs reset to 0 and become 1 from the second cycle after release (one cycle later than the minimum) | Section 7.3 | Confirmed by the requester, 2026-12-29 |
+| ASM-014 | Assumption | PARA_ARB_MODE has the three values 0 (round-robin), 1 (read priority), 2 (write priority) | Section 10.4 | Confirmed by the requester, 2026-12-29; the wait bound of modes 1 and 2 is DEC-023 |
+| ASM-015 | Assumption | Payload registers reset to 0 (not resetless), which costs some area but avoids X on the outputs | Section 15.3 | Confirmed by the requester, 2026-12-29 |
+| ASM-016 | Assumption | The IP has one power domain and no low-power state | Section 7.4 | Confirmed by the requester, 2026-12-29 |
+| ASM-017 | Assumption | Found while writing the RTL: to keep the no-interleave rule of DEC-016 free of deadlock, the first beat of a read burst waits for min(beats, PARA_NUM_RD) free read slots, and an ID context is pinned while its burst is issued. Effect: consecutive read bursts have no gap only when PARA_NUM_RD ≥ burst beats + 3 + extra device cycles (Section 13, "Slots for full rate") | Sections 10.4, 13; REQ-FUNC-020, REQ-PERF-005 | Confirmed by the requester, 2026-12-29 |
 | ASM-018 | Assumption | The real-world applications of section 1.4 are proposed by the author from the common industrial use of this kind of block and confirmed by the user | Section 1.4 only; no requirement depends on them | Confirmed by the user, 2026-11-02 |
 | DEP-001 | Dependency | AXI4 Manager that obeys REF-001 (including the 4 KB rule); violations are reported as SLVERR and o_evt_axi_err_rd or o_evt_axi_err_wr | Section 6.3 | External |
 | DEP-002 | Dependency | TL-UL fabric or device that answers every request exactly once with the same d_source; OpenTitan sockets return responses in order, which makes reordering rare (REF-002 bus primitives) | Section 10.4 | External |
@@ -1058,15 +1079,15 @@ Decisions (DEC) were taken by the requester in the question rounds of 2026-10-26
 | DEP-006 | Dependency | SoC reset controller that releases i_rst_n_main synchronously, and a reset that also resets the Manager and the device (mandatory; the only exception is the drain of DEC-026) | Section 7.3, DEC-026 | External |
 | TBD-001 | Unresolved decision | The frequency target is set: 800 MHz (requester, 2026-12-28). Area and power targets, library, corner, and the I/O delay budgets are not provided. Impact: PPA-002 and PPA-003 have no target, and the fractions of Section 17.1.2 are goals only. The requester has no library target and accepted the estimate with the generated library as evidence (2026-12-29, BUG-009, BUG-013); an integrator sets library, corner and I/O delays for the own technology | Sections 13 and 17 | Waived by the requester 2026-12-29 |
 
-### 20.1 Open assumptions by risk
+### 20.1 Assumptions by risk
 
-The assumptions of the table that still need the requester's confirmation are grouped by the effect of a wrong guess. The recommendation of the author is to accept all of them; the first group changes behavior that software or the SoC can see.
+No assumption is open. The requester accepted the 13 assumptions of groups A and B on 2026-12-29 (BUG-017). They are grouped by what a later change would affect; the first group is behavior that software or the SoC can see.
 
-| Group | Assumptions | Effect if wrong | Recommended answer |
+| Group | Assumptions | Effect of a later change | Answer of the requester |
 |---|---|---|---|
-| A: visible behavior | ASM-002 (`o_tl_d_ready` always 1), ASM-004 (orphaned response discarded and counted), ASM-012 (burst length from AWLEN), ASM-017 (burst longer than half of the slot table does not overlap with the previous one) | A device or fabric that needs `d_ready` to fall, a different reaction to a stray response, a different WLAST rule, or lower throughput for long bursts | Accept |
-| B: choices of implementation | ASM-006, ASM-008, ASM-009, ASM-010, ASM-011, ASM-013, ASM-015, ASM-016, ASM-018 | Area, one cycle of latency, or a port width that the integrator sets differently | Accept; confirm ASM-010 against the `top_pkg` of the target SoC at integration |
-| Closed by a decision | ASM-001, ASM-003, ASM-005 (DEC-015 to DEC-017), ASM-007 (DEC-022), the wait bound of ASM-014 (DEC-023) | None | None |
+| A: visible behavior | ASM-002 (`o_tl_d_ready` always 1), ASM-004 (orphaned response discarded and counted), ASM-012 (burst length from AWLEN), ASM-017 (a read burst waits until the table has room for all its beats) | A device or fabric that needs `d_ready` to fall, a different reaction to a stray response, a different WLAST rule, or lower throughput for long bursts | Accepted, 2026-12-29 |
+| B: choices of implementation | ASM-006, ASM-008, ASM-009, ASM-010, ASM-011, ASM-013, ASM-014 (the three modes), ASM-015, ASM-016 | Area, one cycle of latency, or a port width that the integrator sets differently | Accepted, 2026-12-29; check ASM-010 against the `top_pkg` of the target SoC at integration |
+| Closed by a decision | ASM-001, ASM-003, ASM-005 (DEC-015 to DEC-017), ASM-007 (DEC-022), the wait bound of ASM-014 (DEC-023), ASM-018 (confirmed by the user, 2026-11-02) | None | None |
 
 ## 21. Glossary
 

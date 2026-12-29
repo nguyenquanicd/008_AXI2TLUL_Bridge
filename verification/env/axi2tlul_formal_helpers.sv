@@ -3,8 +3,8 @@
 // They describe how the internal state of the RTL relates to the port models of axi2tlul_formal.sv, so that the solver
 // does not have to discover it. Every helper is an assertion that is proven in the same run as the property it supports:
 // a wrong helper fails the run, it cannot hide a bug. There is no assumption in this file and nothing drives the RTL.
-// Plan: verification/docs/axi2tlul_formal_test_plan.md, amendment A-2.
-//   hc_*  shared: channel-A register, decoded requests          hr_*  read direction          hw_*  write direction
+// Plan: verification/docs/axi2tlul_formal_test_plan.md, amendments A-2 and A-3.
+//   hc_*  shared: channel-A register, request slices            hr_*  read direction          hw_*  write direction
 //------------------------------------------------------------------------------
 
 // Slot table of one direction: flags, free count, age order of the slots (ghost), ID contexts and their linked lists.
@@ -77,6 +77,7 @@ endmodule
 module axi2tlul_formal_hlp #(
   parameter int GROUP = 1, parameter int MAXLEN = 255, parameter int DW = 32, parameter int AW = 12, parameter int IDW = 1,
   parameter int SRCW = 2, parameter int NRD = 2, parameter int NWR = 2, parameter int NIDR = 1, parameter int NIDW = 1,
+  parameter int STALL = 2,
   localparam int SLOTW = (NRD > NWR) ? $clog2(NRD) : $clog2(NWR), localparam int HT = 1 << SLOTW,
   localparam int RXW = $clog2(NRD), localparam int WXW = $clog2(NWR), localparam int SB = DW / 8
 ) (
@@ -157,17 +158,39 @@ module axi2tlul_formal_hlp #(
   wire [HT-1:0] a_oh  = HT'(1) << a_src[SLOTW-1:0];
   wire [HT-1:0] a_roh = a_rd ? a_oh : '0;
   wire [HT-1:0] a_woh = a_wr ? a_oh : '0;
+  // the request slices in front of the arbiter: a request in a slice owns its slot, the slot index is in the low bits
+  wire [1:0] rq_cnt = axi2tlul_formal.u_dut.u_rd_rq_skid.reg_cnt;
+  wire [1:0] wq_cnt = axi2tlul_formal.u_dut.u_wr_rq_skid.reg_cnt;
+  localparam int WQW = 3 + AW + $clog2($clog2(SB) + 1) + SB + DW + WXW;       // opcode, address, size, mask, data, slot
+  wire [WXW-1:0] wq_s0 = axi2tlul_formal.u_dut.u_wr_rq_skid.reg_data_0[WXW-1:0];
+  wire [WXW-1:0] wq_s1 = axi2tlul_formal.u_dut.u_wr_rq_skid.reg_data_1[WXW-1:0];
+  wire [2:0] wq_op0 = axi2tlul_formal.u_dut.u_wr_rq_skid.reg_data_0[WQW-1 -: 3];
+  wire [2:0] wq_op1 = axi2tlul_formal.u_dut.u_wr_rq_skid.reg_data_1[WQW-1 -: 3];
+  wire [HT-1:0] rq_0 = (rq_cnt != 2'd0) ? HT'(1) << axi2tlul_formal.u_dut.u_rd_rq_skid.reg_data_0[RXW-1:0] : '0;
+  wire [HT-1:0] rq_1 = (rq_cnt == 2'd2) ? HT'(1) << axi2tlul_formal.u_dut.u_rd_rq_skid.reg_data_1[RXW-1:0] : '0;
+  wire [HT-1:0] wq_0 = (wq_cnt != 2'd0) ? HT'(1) << wq_s0 : '0;
+  wire [HT-1:0] wq_1 = (wq_cnt == 2'd2) ? HT'(1) << wq_s1 : '0;
+  // slots whose request has not left the bridge, in the order A register, first entry, second entry; and their number
+  wire [HT-1:0] r_wait = a_roh | rq_0 | rq_1;
+  wire [HT-1:0] w_wait = a_woh | wq_0 | wq_1;
+  wire [2:0] r_nw = 3'(a_rd) + 3'(rq_cnt);
+  wire [2:0] w_nw = 3'(a_wr) + 3'(wq_cnt);
   wire [HT-1:0] o_rd = axi2tlul_formal.m_out[HT-1:0];
   wire [HT-1:0] o_wr = axi2tlul_formal.m_out[2*HT-1:HT];
   always @(posedge clk) if (rst_n) begin
     hc_areg:  assert (~a_v | (((a_op == 3'd4) | (a_op == 3'd0) | (a_op == 3'd1)) & (a_src[SLOTW] == (a_op != 3'd4)) &
                               ((33'(a_src) >> (SLOTW + 1)) == '0)));
-    // a slot is pending exactly while its request is in the channel-A register or waits for its response, never both
-    hr_tag:   assert ((HT'(r_pend) == (o_rd | a_roh)) & ((o_rd & a_roh) == '0));
-    hw_tag:   assert ((HT'(w_pend) == (o_wr | a_woh)) & ((o_wr & a_woh) == '0));
+    // write request slice: at most two entries, never ready when full, only write opcodes
+    hc_wrq:   assert ((wq_cnt <= 2'd2) & (~axi2tlul_formal.u_dut.u_wr_rq_skid.reg_ready | (wq_cnt != 2'd2)) &
+                      ((wq_cnt == 2'd0) | (wq_op0 <= 3'd1)) & ((wq_cnt != 2'd2) | (wq_op1 <= 3'd1)));
+    // a slot is pending exactly while its request is in a request slice or the channel-A register, or waits for its response;
+    // the equal counts say that it is in exactly one of these places
+    hr_tag:   assert ((HT'(r_pend) == (o_rd | r_wait)) & (32'($countones(r_pend)) == 32'($countones(o_rd)) + 32'(r_nw)));
+    hw_tag:   assert ((HT'(w_pend) == (o_wr | w_wait)) & (32'($countones(w_pend)) == 32'($countones(o_wr)) + 32'(w_nw)));
     hr_cnt:   assert (32'(axi2tlul_formal.m_nrd) == 32'($countones(o_rd)));
     hw_cnt:   assert (32'(axi2tlul_formal.m_nwr) == 32'($countones(o_wr)));
-    hr_slice: assert ((ar_cnt <= 2'd2) & (~axi2tlul_formal.u_dut.u_ar_skid.reg_ready | (ar_cnt != 2'd2)));
+    hr_slice: assert ((ar_cnt <= 2'd2) & (~axi2tlul_formal.u_dut.u_ar_skid.reg_ready | (ar_cnt != 2'd2)) &
+                      (rq_cnt <= 2'd2) & (~axi2tlul_formal.u_dut.u_rd_rq_skid.reg_ready | (rq_cnt != 2'd2)));
     hw_slice: assert ((aw_cnt <= 2'd2) & (~axi2tlul_formal.u_dut.u_aw_skid.reg_ready | (aw_cnt != 2'd2)) &
                       (wd_cnt <= 2'd2) & (~axi2tlul_formal.u_dut.u_w_skid.reg_ready | (wd_cnt != 2'd2)));
     hr_state: assert (r_st != 2'd3);
@@ -232,7 +255,7 @@ module axi2tlul_formal_hlp #(
       q_e = q_s + (((r_st != 2'd0) & (r_eid == f)) ? num'(r_left) + 16'sd1 : 16'sd0);
       q_0 = q_e + ((ar_on[0] & (ar_id[0] == f)) ? num'(ar_len[0]) + 16'sd1 : 16'sd0);
       q_1 = q_0 + ((ar_on[1] & (ar_id[1] == f)) ? num'(ar_len[1]) + 16'sd1 : 16'sd0);
-      e_leg = num'(a_rd) + ((r_st == 2'd1) ? num'(r_left) + 16'sd1 : 16'sd0);                // requests before the slice
+      e_leg = num'(r_nw) + ((r_st == 2'd1) ? num'(r_left) + 16'sd1 : 16'sd0);                // requests before the slice
       l_0 = e_leg + ((ar_on[0] & ~ar_ill[0]) ? num'(ar_len[0]) + 16'sd1 : 16'sd0);
       r_b = num'(axi2tlul_formal.g2.rt_beat);
       r_g = num'(axi2tlul_formal.g2.rt_get);
@@ -256,13 +279,14 @@ module axi2tlul_formal_hlp #(
           for (int j = 0; j < NRD; j++) r_pos = r_pos + num'(r_of[j] & r_old[j][i]);
           if (r_pos == r_b) begin
             if ((r_last[i] != rt_last) | (r_gen[i] != rt_ill)) ok_rt = 1'b0;
-            if (~rt_ill & r_pend[i] & (rt_rsp | (rt_got ? ((rt_tag != (SLOTW+1)'(i)) | a_roh[i]) : (~a_roh[i] | (r_g != 0))))) ok_rt = 1'b0;
+            if (~rt_ill & r_pend[i] & (rt_rsp | (rt_got ? ((rt_tag != (SLOTW+1)'(i)) | r_wait[i])
+                                                        : (~r_wait[i] | (r_g != (a_roh[i] ? 16'sd0 : num'(a_rd) + (rq_0[i] ? 16'sd0 : 16'sd1))))))) ok_rt = 1'b0;
             if (~rt_ill & ~r_pend[i] & ~(rt_got & rt_rsp & (r_err[i] == rt_err) & (rt_err | (r_mem[i][fb] == rt_dat)))) ok_rt = 1'b0;
           end
         end
       end else if (r_b < q_e)
         ok_rt = ((r_st == 2'd2) == rt_ill) & (rt_last == ((r_b - q_s) == num'(r_left))) & ~rt_got & ~rt_rsp &
-                (rt_ill | (r_g == num'(a_rd) + r_b - q_s));
+                (rt_ill | (r_g == num'(r_nw) + r_b - q_s));
       else if (r_b < q_0)
         ok_rt = (ar_ill[0] == rt_ill) & (rt_last == ((r_b - q_e) == num'(ar_len[0]))) & ~rt_got & ~rt_rsp & (rt_ill | (r_g == e_leg + r_b - q_e));
       else if (r_b < q_1)
@@ -288,9 +312,23 @@ module axi2tlul_formal_hlp #(
     wire w_act = (w_st == 2'd1);
 
     // bursts of the tracked ID in the order of their responses: B register, slots with the last flag, engine, slice entries
+    // slot x of a request that has not left: younger than all requests that left; with a request y directly before it, also
+    // younger than y, and the next beat of the same burst when y is not the last one
+    function automatic logic f_wx(input logic [WXW-1:0] x, input logic has_y, input logic [WXW-1:0] y);
+      f_wx = ~(has_y & (~w_old[y][x] | (~w_last[y] & (w_sid[y] != w_sid[x]))));
+      for (int i = 0; i < NWR; i++) if (o_wr[i] & ~w_old[i][x]) f_wx = 1'b0;
+    endfunction
+    // requests in front of the first one of slot set t
+    function automatic num f_wp(input logic [HT-1:0] s);
+      if (|(a_woh & s)) f_wp = 16'sd0;
+      else if (|(wq_0 & s)) f_wp = num'(a_wr);
+      else if (|(wq_1 & s)) f_wp = num'(a_wr) + 16'sd1;
+      else f_wp = num'(w_nw);
+    endfunction
     num b_r, b_s, b_e, b_0, b_1, w_b, w_l, w_p, w_w, w_rem, w_leg, v_0, w_need, w_pos;
     logic [NWR-1:0] w_of, w_ofl, w_t;
-    logic w_in, s_err, ok_wlen, ok_wctx, ok_wpin, ok_wa, ok_wt, ok_ww;
+    logic [WXW-1:0] w_x, w_y;
+    logic w_none, w_in, s_err, ok_wlen, ok_wctx, ok_wpin, ok_wa, ok_wt, ok_ww;
     always_comb begin
       w_of = '0;
       for (int i = 0; i < NWR; i++) w_of[i] = w_busy[i] & (w_sid[i] == f);
@@ -301,7 +339,7 @@ module axi2tlul_formal_hlp #(
       b_0 = b_e + num'(aw_on[0] & (aw_id[0] == f));
       b_1 = b_0 + num'(aw_on[1] & (aw_id[1] == f));
       w_rem = (w_st != 2'd0) ? num'(w_left) + 16'sd1 : 16'sd0;                                // W beats that the engine still takes
-      w_leg = num'(a_wr) + (w_act ? w_rem : 16'sd0);                                         // requests before the slice
+      w_leg = num'(w_nw) + (w_act ? w_rem : 16'sd0);                                         // requests before the slice
       v_0 = w_leg + ((aw_on[0] & ~aw_ill[0]) ? num'(aw_len[0]) + 16'sd1 : 16'sd0);
       w_b = num'(axi2tlul_formal.g2.wt_b);
       w_l = num'(axi2tlul_formal.g2.wt_left);
@@ -318,12 +356,15 @@ module axi2tlul_formal_hlp #(
         if (w_cid[c] == f) s_err = s_err | w_cerr[c];
         if (w_ce[c] ? (w_cerr[c] & ~(w_act & (w_eid == w_cid[c]))) : (w_last[w_ctail[c]] == (w_act & (w_eid == w_cid[c])))) ok_wctx = 1'b0;
       end
-      // while a burst is issued, a write request in the channel-A register is its newest beat
+      // write requests that have not left the bridge: same order as the ages of their slots, younger than every request that
+      // left, a burst is not interleaved with another one, and while a burst is issued the last one is a beat of it;
+      // otherwise the last one ends its burst
       ok_wa = 1'b1;
-      for (int i = 0; i < NWR; i++) if (w_act & a_woh[i]) begin
-        if ((w_sid[i] != w_eid) | w_last[i]) ok_wa = 1'b0;
-        for (int j = 0; j < NWR; j++) if ((w_sid[j] == w_eid) & w_old[i][j]) ok_wa = 1'b0;
-      end
+      w_x = '0; w_y = '0; w_none = 1'b1;
+      if (a_wr)            begin w_x = a_src[WXW-1:0]; ok_wa = ok_wa & f_wx(w_x, 1'b0, w_y); w_y = w_x; w_none = 1'b0; end
+      if (wq_cnt != 2'd0)  begin w_x = wq_s0; ok_wa = ok_wa & f_wx(w_x, ~w_none, w_y); w_y = w_x; w_none = 1'b0; end
+      if (wq_cnt == 2'd2)  begin w_x = wq_s1; ok_wa = ok_wa & f_wx(w_x, 1'b1, w_y); w_y = w_x; w_none = 1'b0; end
+      if (~w_none & ((w_last[w_y] == w_act) | (w_act & (w_sid[w_y] != w_eid)))) ok_wa = 1'b0;
       // place of the tracked burst, and what must be true there
       ok_wt = (w_b < b_1);
       w_need = '0;                                                                           // W beats up to its end that are not accepted
@@ -344,7 +385,8 @@ module axi2tlul_formal_hlp #(
               w_t[i] = w_in;
             end
             if (wt_ill ? ~(w_done[s] & ~w_pend[s] & w_err[s] & (wt_tag == '0))
-                       : ((w_p != 0) | (w_l != num'(|(HT'(w_t) & a_woh))) | (wt_tag != (HT'(w_t & w_pend) & ~a_woh)) |
+                       : ((w_p != ((w_l == 0) ? 16'sd0 : f_wp(HT'(w_t)))) | (w_l != num'($countones(HT'(w_t) & w_wait))) |
+                          (wt_tag != (HT'(w_t & w_pend) & ~w_wait)) |
                           (wt_err != ((|(w_t & ~w_pend & w_err)) | ((w_pos == b_r) & s_err))))) ok_wt = 1'b0;
           end
         end
@@ -357,7 +399,7 @@ module axi2tlul_formal_hlp #(
         w_need = w_rem - num'(wd_cnt);
         ok_wt = (w_act == ~wt_ill) &
                 (wt_ill ? (wt_tag == '0)
-                        : ((w_p == 0) & (w_l == w_rem + num'(|(HT'(w_t) & a_woh))) & (wt_tag == (HT'(w_t & w_pend) & ~a_woh)) &
+                        : ((w_p == f_wp(HT'(w_t))) & (w_l == w_rem + num'($countones(HT'(w_t) & w_wait))) & (wt_tag == (HT'(w_t & w_pend) & ~w_wait)) &
                            (wt_err == ((|(w_t & ~w_pend & w_err)) | ((b_s == b_r) & s_err)))));
       end else if (w_b < b_0) begin
         w_need = w_rem + num'(aw_len[0]) + 16'sd1 - num'(wd_cnt);
@@ -382,7 +424,69 @@ module axi2tlul_formal_hlp #(
       hw_burst: assert (~wt_on | wt_done | ok_wt);                                    // the tracked burst is where its position says
     end
   end
+
+  // progress (group 3): the work that the port models owe is inside the bridge, the R path is locked only on a burst that
+  // can go on, and the stall counters of the partners stay in their range
+  if (GROUP == 3) begin : h3
+    localparam int LL = AW + IDW;                                                            // position of the length field
+    num p_r, p_w, p_l;
+    // the read engine has already placed a beat of its burst: burst state, or error state after the first error beat
+    wire r_eng = (r_st == 2'd1) | ((r_st == 2'd2) & ~axi2tlul_formal.u_dut.u_rd_req.reg_first_err);
+    logic ok_stall, ok_rl, ok_rlock, ok_rtail, ok_rpin, ok_rres, ok_rown, ok_wl, ok_wtail, ok_wpin3;
+    always_comb begin
+      ok_stall = (axi2tlul_formal.g3.s_a <= 8'(STALL)) & (axi2tlul_formal.g3.s_r <= 8'(STALL)) & (axi2tlul_formal.g3.s_b <= 8'(STALL)) &
+                 (axi2tlul_formal.g3.s_dr <= 8'(STALL)) & (axi2tlul_formal.g3.s_dw <= 8'(STALL));
+      // read direction
+      p_r = num'(axi2tlul_formal.u_dut.u_rd_rob.reg_rvalid) + num'(axi2tlul_formal.u_dut.u_rd_rob.reg_pf_valid) + num'($countones(r_busy)) +
+            ((r_st != 2'd0) ? num'(r_left) + 16'sd1 : 16'sd0) + ((ar_cnt != 2'd0) ? num'(ar_ent[0][LL +: 8]) + 16'sd1 : 16'sd0) +
+            ((ar_cnt == 2'd2) ? num'(ar_ent[1][LL +: 8]) + 16'sd1 : 16'sd0);
+      ok_rl = ((r_st == 2'd0) | (32'(r_left) <= MAXLEN)) & ((ar_cnt == 2'd0) | (32'(ar_ent[0][LL +: 8]) <= MAXLEN)) &
+              ((ar_cnt != 2'd2) | (32'(ar_ent[1][LL +: 8]) <= MAXLEN));
+      ok_rlock = ~axi2tlul_formal.u_dut.u_rd_rob.reg_r_active | (r_eng & (r_eid == axi2tlul_formal.u_dut.u_rd_rob.reg_r_id));
+      ok_rown = 1'b1;
+      for (int i = 0; i < NRD; i++) begin
+        if (r_busy[i] & (r_sid[i] == axi2tlul_formal.u_dut.u_rd_rob.reg_r_id)) ok_rlock = 1'b1;
+        if (r_busy[i] & (r_sid[i] != r_eid)) ok_rown = 1'b0;
+      end
+      ok_rtail = 1'b1;
+      ok_rpin = ~r_eng;
+      for (int c = 0; c < NIDR; c++) if (r_cv[c]) begin
+        if (r_cid[c] == r_eid) ok_rpin = 1'b1;
+        if (~r_ce[c] & ~axi2tlul_formal.u_dut.u_rd_rob.reg_last[r_ctail[c]] & ~(r_eng & (r_eid == r_cid[c]))) ok_rtail = 1'b0;
+        if (~r_ce[c] & axi2tlul_formal.u_dut.u_rd_rob.reg_last[r_ctail[c]] & r_eng & (r_eid == r_cid[c])) ok_rtail = 1'b0;
+      end
+      // the slots of the rest of a burst are reserved, or the burst has the whole table for itself
+      ok_rres = ~r_eng | ok_rown | (32'(axi2tlul_formal.u_dut.u_rd_rob.reg_free_cnt) >= 32'(r_left) + 32'd1);
+      // write direction
+      p_w = num'(axi2tlul_formal.u_dut.u_wr_rob.reg_bvalid) + num'($countones(w_busy & axi2tlul_formal.u_dut.u_wr_rob.reg_last)) +
+            num'(w_st != 2'd0) + num'(aw_cnt);
+      p_l = ((w_st != 2'd0) ? num'(w_left) + 16'sd1 : 16'sd0) + ((aw_cnt != 2'd0) ? num'(aw_ent[0][LL +: 8]) + 16'sd1 : 16'sd0) +
+            ((aw_cnt == 2'd2) ? num'(aw_ent[1][LL +: 8]) + 16'sd1 : 16'sd0) - num'(wd_cnt);
+      ok_wl = ((w_st == 2'd0) | (32'(w_left) <= MAXLEN)) & ((aw_cnt == 2'd0) | (32'(aw_ent[0][LL +: 8]) <= MAXLEN)) &
+              ((aw_cnt != 2'd2) | (32'(aw_ent[1][LL +: 8]) <= MAXLEN));
+      ok_wtail = 1'b1;
+      ok_wpin3 = (w_st != 2'd1);
+      for (int c = 0; c < NIDW; c++) if (w_cv[c]) begin
+        if (w_cid[c] == w_eid) ok_wpin3 = 1'b1;
+        if (~w_ce[c] & (axi2tlul_formal.u_dut.u_wr_rob.reg_last[w_ctail[c]] == ((w_st == 2'd1) & (w_eid == w_cid[c])))) ok_wtail = 1'b0;
+      end
+    end
+    always @(posedge clk) if (rst_n) begin
+      hc_stall: assert (ok_stall);                                     // the partners respect their stall limits
+      hr_plen:  assert (ok_rl);                                        // stored burst lengths respect am_len
+      hr_pall:  assert (num'(axi2tlul_formal.m_rall_q) == p_r);        // R beats owed = beats found inside the bridge
+      hr_lock:  assert (ok_rlock);                                     // a locked R path has a next beat of its burst
+      hr_ptail: assert (ok_rtail);                                     // an ID whose newest slot is not last still has a burst in the engine
+      hr_ppin:  assert (ok_rpin);                                      // an issuing engine keeps its context
+      hr_resv:  assert (ok_rres);                                      // the slots of the burst in the engine are reserved
+      hw_plen:  assert (ok_wl);
+      hw_pall:  assert (num'(axi2tlul_formal.m_ball_q) == p_w);        // B responses owed = bursts found inside the bridge
+      hw_pled:  assert (num'(axi2tlul_formal.m_w_led) == p_l);         // W beats still to come
+      hw_ptail: assert (ok_wtail);
+      hw_ppin:  assert (ok_wpin3);
+    end
+  end
 endmodule
 
 bind axi2tlul_formal axi2tlul_formal_hlp #(.GROUP(GROUP), .MAXLEN(MAXLEN), .DW(DW), .AW(AW), .IDW(IDW), .SRCW(SRCW), .NRD(NRD), .NWR(NWR),
-  .NIDR(NIDR), .NIDW(NIDW)) u_hlp (.clk(i_clk_main), .rst_n(i_rst_n_main));
+  .NIDR(NIDR), .NIDW(NIDW), .STALL(STALL)) u_hlp (.clk(i_clk_main), .rst_n(i_rst_n_main));

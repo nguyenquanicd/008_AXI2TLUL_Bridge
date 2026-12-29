@@ -1,6 +1,6 @@
 {
  "plan": "axi2tlul_formal_test_plan.md",
- "plan_sha256": "5c8fdada9e383c6edf36b7c498295a063dddb43c60a52d9b6c302d3e09a77778",
+ "plan_sha256": "c75e032da5befd03ed5a3a55dbf4df843f9fa0c896eaff36d61afbb9c7d590d9",
  "property_files": [
   {
    "name": "axi2tlul_formal.sv",
@@ -32,6 +32,16 @@
    "document": "axi2tlul_formal_amendment_a2.md",
    "document_sha256": "8ee3871a2fad0047fd94cbdc3c3750ba6a71581981a197acf57b0f44920bc844",
    "previous_plan_sha256": "90285dff4efbc7ed7e634f085d4579836f97057736acdd31ec7f03c2e2f7fc3c"
+  },
+  {
+   "id": "A-3",
+   "date": "2026-12-29",
+   "approved_by": "the user, in chat",
+   "statement": "Fix all bugs",
+   "change": "helper properties extended to the register slices of BUG-004; proofs on the RTL with BUG-004, BUG-005 and BUG-007",
+   "document": "axi2tlul_formal_amendment_a3.md",
+   "document_sha256": "88ea3b5d225e0fa0aa5afaa8c30cec84061dcd90af0d8515e5e0ce97d5727503",
+   "previous_plan_sha256": "5c8fdada9e383c6edf36b7c498295a063dddb43c60a52d9b6c302d3e09a77778"
   }
  ],
  "helper_versions": [
@@ -40,6 +50,12 @@
    "date": "2026-12-28",
    "sha256": "e3da0010b8477b9120cbbb5f60fdb8862be7042f4db7f371ec1dc53a5bad8659",
    "change": "first version, as reviewed"
+  },
+  {
+   "version": 2,
+   "date": "2026-12-29",
+   "sha256": "a4923df5d7fd4759c8e7e1a58252608c827223359bc6cfb539326b152510fb27",
+   "change": "request slices in front of the arbiter (amendment A-3)"
   }
  ]
 }

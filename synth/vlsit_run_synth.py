@@ -115,7 +115,11 @@ set outs [get_ports {{o_axi_* o_tl_* o_evt_*}}]
 puts "GROUP reg2reg"
 report_checks -path_delay max -from $regs_ck -to $regs_d -format full_clock -digits 4
 puts "GROUP in2reg"
-report_checks -path_delay max -from $ins -to $regs_d -format full_clock -digits 4
+report_checks -path_delay max -from [get_ports {{i_axi_ar* i_axi_aw* i_axi_w* i_tl_d_*}}] -to $regs_d -format full_clock -digits 4
+puts "GROUP ready2reg"
+report_checks -path_delay max -from [get_ports {{i_axi_rready i_axi_bready i_tl_a_ready}}] -to $regs_d -format full_clock -digits 4
+puts "GROUP unconstrained"
+check_setup -no_input_delay -no_output_delay
 puts "GROUP reg2out"
 report_checks -path_delay max -from $regs_ck -to $outs -format full_clock -digits 4
 puts "GROUP in2out"
@@ -142,7 +146,7 @@ def sta(cfg, work, lib, period, wsl):
     if r.returncode or 'GROUP ports' not in r.stdout:
         sys.exit('%s: sta failed\n%s' % (cfg, (r.stdout + r.stderr)[-2000:]))
     rows = []
-    for m in re.finditer(r'GROUP (reg2reg|in2reg|reg2out|in2out)\n(.*?)(?=GROUP )', r.stdout, re.S):
+    for m in re.finditer(r'GROUP (reg2reg|in2reg|ready2reg|reg2out|in2out)\n(.*?)(?=GROUP )', r.stdout, re.S):
         t = m.group(2)
         slack = re.search(r'(-?[\d.]+)\s+slack', t)
         if not slack:
@@ -150,7 +154,7 @@ def sta(cfg, work, lib, period, wsl):
             continue
         slack, s, e = float(slack.group(1)), re.search(r'Startpoint: (\S+)', t).group(1), re.search(r'Endpoint: (\S+)', t).group(1)
         rows.append([cfg, m.group(1), '%.4f' % slack, s, e, ''])
-        avail = {'reg2reg': period, 'in2reg': 0.45 * period, 'reg2out': 0.60 * period}.get(m.group(1), 0.05 * period)
+        avail = {'reg2reg': period, 'in2reg': 0.45 * period, 'ready2reg': 0.35 * period, 'reg2out': 0.60 * period}.get(m.group(1), 0.05 * period)
         rows[-1][5] = '%.1f' % ((avail - slack) / FO4)
     return rows
 

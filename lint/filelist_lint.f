@@ -3,6 +3,7 @@
 ../../000_Common/rtl_lib/m_vlsit_sfifo_ram_macro.sv
 ../rtl/m_vlsit_axi2tlul_arb.sv
 ../rtl/m_vlsit_axi2tlul_evt.sv
+../rtl/m_vlsit_axi2tlul_param_chk.sv
 ../rtl/m_vlsit_axi2tlul_rd_req.sv
 ../rtl/m_vlsit_axi2tlul_rd_rob.sv
 ../rtl/m_vlsit_axi2tlul_rsp_dec.sv

@@ -113,6 +113,7 @@ module m_vlsit_axi2tlul_wr_rob #(
   logic                         w_cmp_last;
   logic                         w_b_free;
   logic [PARA_NUM_ID_WR-1:0]    w_cand;
+  logic [PARA_NUM_ID_WR-1:0]    w_cand_hi;
   logic [PARA_NUM_ID_WR-1:0]    w_pick_src;
   logic [PARA_NUM_ID_WR-1:0]    w_q_sel;
   logic [LPARA_IDX_W-1:0]       w_q_slot;
@@ -170,14 +171,13 @@ module m_vlsit_axi2tlul_wr_rob #(
   end
 
   // Context choice for a retirement from the table: the next candidate after the last one served.
+  // The candidates above the pointer go first; when there is none, all candidates take part.
   always_comb begin : p_com_pick
-    w_pick_src = '0;
+    w_cand_hi = '0;
     for (int ctx = 0; ctx < PARA_NUM_ID_WR; ctx++) begin
-      if (w_cand[ctx] & (LPARA_CTX_W'(ctx) > reg_rr_ptr))
-        w_pick_src[ctx] = 1'b1;
+      w_cand_hi[ctx] = w_cand[ctx] & (LPARA_CTX_W'(ctx) > reg_rr_ptr);
     end
-    if (w_pick_src == '0)
-      w_pick_src = w_cand;
+    w_pick_src = (w_cand_hi != '0) ? w_cand_hi : w_cand;
     w_q_sel  = '0;
     w_q_slot = '0;
     w_q_idx  = '0;

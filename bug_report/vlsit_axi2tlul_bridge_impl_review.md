@@ -26,12 +26,12 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-002 | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | Update document | Update document | Closed |
 | BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-004 | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | Need more info | Fix RTL | Closed |
-| BUG-005 | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | Fix RTL | Pending | Open |
+| BUG-005 | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
 | BUG-006 | The delivered lint file list does not elaborate | Medium | Tool or flow issue | Fix setup | Fix setup | Closed |
-| BUG-007 | Illegal parameter values are not rejected | Low | RTL defect | Fix RTL | Pending | Open |
+| BUG-007 | Illegal parameter values are not rejected | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
 | BUG-008 | Some planned stimulus is constant and two reset checks cannot fail | Medium | Testbench defect | Fix setup | Fix setup | Closed |
-| BUG-009 | No formal, coverage, synthesis or timing result exists | Medium | Tool or flow issue | Fix setup | Fix setup | Open |
-| BUG-010 | The guide and the Makefile are out of date | Low | Tool or flow issue | Update document | Pending | Open |
+| BUG-009 | No formal, coverage, synthesis or timing result exists | Medium | Tool or flow issue | Fix setup | Fix setup | Fixed - awaiting regression |
+| BUG-010 | The guide and the Makefile are out of date | Low | Tool or flow issue | Update document | Update document | Closed |
 
 ## 2. Summary
 
@@ -42,9 +42,9 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 1 |
 | Medium | 5 |
 | Low | 4 |
-| Pending confirmation | 3 |
-| Engineer confirmed | 7 |
-| Closed | 6 |
+| Pending confirmation | 0 |
+| Engineer confirmed | 10 |
+| Closed | 7 |
 
 ## 3. Bugs
 
@@ -181,17 +181,17 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Symptom | FACT: `vlsit_rtl_check.py check rtl` fails. w_evt and w_pick_src are assigned from a second top-level statement in the same process. The function is correct. reg_ready is only ever set, which REQ-IF-006 requires, so the warning is expected. REQ-RTL-003 and the README claim a clean check; the rule is newer than that run. |
 | Expected | After the change: Each signal then has one selection statement, which is what the rule asks, with the same logic. |
 | Root-cause analysis | Second selection statements at `rtl/m_vlsit_axi2tlul_wr_req.sv:311` and `rtl/m_vlsit_axi2tlul_wr_rob.sv:179` |
-| Evidence | `rtl/m_vlsit_axi2tlul_wr_req.sv:311`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:179`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:112` |
+| Evidence | `rtl/m_vlsit_axi2tlul_wr_req.sv:311`, `rtl/m_vlsit_axi2tlul_wr_rob.sv:179`, `rtl/m_vlsit_axi2tlul_rsp_dec.sv:112`; fix record `bug_fix/BUG-005` |
 | Classification | RTL defect |
 | Confidence | FACT (see the assessment) |
 | Severity | Low. The current rule check reports two COM-13 errors and one R-100 warning. |
 | Proposed action | Fix RTL: Compute the WLAST mismatch in its own net and OR it at the output; give the round-robin mask its own net and select with one expression. Record the reason for the R-100 warning. |
 | Conclusion | The current rule check reports two COM-13 errors and one R-100 warning. Proposed: Fix RTL. VI: Bộ kiểm luật hiện tại báo 2 lỗi COM-13 và 1 cảnh báo R-100. Chức năng không sai; cần tách tín hiệu để qua luật. Cảnh báo reg_ready là đúng theo REQ-IF-006, chỉ cần ghi lý do. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | The context choice in `rtl/m_vlsit_axi2tlul_wr_rob.sv` is one expression with its own net `w_cand_hi`. The same finding in `wr_req.sv` had gone with BUG-003. Rule check: 1 error before (`bug005_before_rule_check`), 0 errors after (`bug005_after_rule_check`). Yosys proved the old and the new module equivalent in four sizes. The R-100 warning stays, with its reason in `lint/rtl_rule_check_report.md`: REQ-IF-006 asks for a ready output that is never cleared. Not committed yet (branch `fix/open-bugs`). |
+| Status | Fixed - awaiting regression |
 
 ### BUG-006 The delivered lint file list does not elaborate
 
@@ -239,17 +239,17 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Symptom | FACT: PARA_NUM_RD = 12 elaborates and lints with no message although the table must be a power of two. A source ID that is too narrow gives width warnings only, and the tag would lose its direction bit. The specification admits that there is no check. |
 | Expected | After the change: A wrong setting then stops the build instead of producing a bridge that fails in use. |
 | Root-cause analysis | No generate check follows the parameter list at `rtl/m_vlsit_axi2tlul_top.sv:54` |
-| Evidence | `rtl/m_vlsit_axi2tlul_top.sv:54-80`, `spec/AXI2TLUL_Bridge_Design_Specification.md` section 8 |
+| Evidence | `rtl/m_vlsit_axi2tlul_top.sv:54-80`, `spec/AXI2TLUL_Bridge_Design_Specification.md` section 8; fix record `bug_fix/BUG-007` |
 | Classification | RTL defect |
 | Confidence | FACT (see the assessment) |
 | Severity | Low. Illegal parameter values are not rejected. |
 | Proposed action | Fix RTL: Add elaboration checks ($error in a generate if) for the slot counts, the source ID width, the user width and the data width, in a form the house rules allow. |
 | Conclusion | Illegal parameter values are not rejected. Proposed: Fix RTL. VI: Tham số sai (ví dụ 12 slot) không bị báo. Đề xuất thêm kiểm tra khi elaborate. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | New module `rtl/m_vlsit_axi2tlul_param_chk.sv` with 14 checks. An illegal value stops the build and the message names the parameter. `$error` was proposed, but rule P14 forbids it, so the check uses an undefined module. `vlsit_run_sim.py params`: before the fix 24 of 29 illegal sets built silently (`bug007_before_params`), after it 29 of 29 stop and 3 of 3 legal edge sets build (`bug007_after_params`). Not committed yet (branch `fix/open-bugs`). |
+| Status | Fixed - awaiting regression |
 
 ### BUG-008 Some planned stimulus is constant and two reset checks cannot fail
 
@@ -306,8 +306,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution |  |
-| Status | Open |
+| Resolution | All eight formal properties are proven for all time on the current RTL, on CFG-MIN and CFG-ID2: unique tags, slot count, order per ID and absence of deadlock (`verification/docs/axi2tlul_formal_report.md`, section 1). Limits: two small configurations, bursts of 1 to 4 beats for order and deadlock, partner stalls of at most 2 cycles. The helper properties are version 2 (amendment A-3). Coverage is measured (`coverage/coverage_report.md`). Synthesis and timing are estimated with the generated library, which the engineer accepted as sufficient (`synth/timing_report.md`). Not committed yet (branch `fix/open-bugs`). |
+| Status | Fixed - awaiting regression |
 
 ### BUG-010 The guide and the Makefile are out of date
 
@@ -332,11 +332,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Severity | Low. The guide and the Makefile are out of date. |
 | Proposed action | Update document: Correct the numbers, take python and the skill path from the environment, and state that logs are not stored. |
 | Conclusion | The guide and the Makefile are out of date. Proposed: Update document. VI: Hướng dẫn ghi 8 cấu hình trong khi thực tế là 11; Makefile trỏ tới thư mục của người dùng khác; thư mục log được dẫn không có trong repo. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | `Makefile` and `verification/docs/verification_guide.md`, text of 2026-12-29: 11 configurations; python and the skill path come from variables with portable defaults; targets `params`, `scenarios` and `mutants`; the guide says that log folders are not stored. Checked with `make help` and `make -n`; the real targets were run through the runner, not through `make`. |
+| Status | Closed |
 
 ## 4. Closing rules
 

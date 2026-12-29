@@ -1,0 +1,33 @@
+illegal {'DATA_W': 48}                                               REJECTED
+illegal {'DATA_W': 16}                                               REJECTED
+illegal {'DATA_W': 2048}                                             REJECTED
+illegal {'ADDR_W': 11}                                               REJECTED
+illegal {'ADDR_W': 65}                                               REJECTED
+illegal {'AXI_ID_W': 0}                                              REJECTED
+illegal {'AXI_ID_W': 33}                                             REJECTED
+illegal {'TL_SRC_W': 4}                                              REJECTED
+illegal {'TL_SRC_W': 33}                                             REJECTED
+illegal {'TL_SRC_W': 5, 'NUM_WR': 32}                                REJECTED
+illegal {'TL_AUSER_W': 17}                                           REJECTED
+illegal {'TL_AUSER_W': 65}                                           REJECTED
+illegal {'TL_DUSER_W': 0}                                            REJECTED
+illegal {'TL_DUSER_W': 65}                                           REJECTED
+illegal {'TL_SINK_W': 0}                                             REJECTED
+illegal {'TL_SINK_W': 9}                                             REJECTED
+illegal {'NUM_RD': 12}                                               REJECTED
+illegal {'NUM_RD': 1, 'NUM_ID_RD': 1}                                REJECTED
+illegal {'NUM_RD': 256, 'TL_SRC_W': 9}                               REJECTED
+illegal {'NUM_WR': 12}                                               REJECTED
+illegal {'NUM_WR': 1, 'NUM_ID_WR': 1}                                REJECTED
+illegal {'NUM_WR': 256, 'TL_SRC_W': 9}                               REJECTED
+illegal {'NUM_ID_RD': 0}                                             REJECTED
+illegal {'NUM_ID_RD': 17}                                            REJECTED
+illegal {'NUM_ID_WR': 0}                                             REJECTED
+illegal {'NUM_ID_WR': 17}                                            REJECTED
+illegal {'ARB_MODE': 3}                                              REJECTED
+illegal {'ARB_LIMIT': 256}                                           REJECTED
+illegal {'STORE_MACRO': 2}                                           REJECTED
+legal   {}                                                           BUILT
+legal   {'ADDR_W': 12, 'AXI_ID_W': 1, 'TL_SRC_W': 2, 'NUM_RD': 2, 'N BUILT
+legal   {'DATA_W': 1024, 'ADDR_W': 64, 'AXI_ID_W': 32, 'TL_SRC_W': 3 BUILT
+RESULT: PASS

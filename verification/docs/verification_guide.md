@@ -1,6 +1,14 @@
 # Verification of m_vlsit_axi2tlul_top
 
-Simulation only (iverilog, `-g2012 -DVLSIT_SYNTHESIS`). There is no formal proof, no coverage measurement, no STA, and no CDC check (single clock).
+Simulation with iverilog (`-g2012 -DVLSIT_SYNTHESIS`). Other evidence has its own report:
+
+| Evidence | Report | How to run |
+|---|---|---|
+| Formal proofs (tags, slot count, order per ID, progress) | `axi2tlul_formal_report.md` | `../tests/vlsit_run_formal.py` |
+| Code and functional coverage | `../../coverage/coverage_report.md` | `../tests/vlsit_run_cov.py` |
+| Synthesis and static timing estimate at 800 MHz with a generated library, not sign-off | `../../synth/timing_report.md` | `../../synth/vlsit_run_synth.py` |
+
+There is no CDC check, because the IP has one clock.
 
 The layout follows the IP rules of `VLSIT_OPEN_IP_CORE/README.md`: sources in `env/` and `tests/`, runs in `sim/`, documents flat in this folder.
 
@@ -10,11 +18,11 @@ The layout follows the IP rules of `VLSIT_OPEN_IP_CORE/README.md`: sources in `e
 |---|---|
 | `../env/tb_axi2tlul.sv` | Self-checking testbench: AXI4 manager model, TL-UL device model with random delay and reordering, scoreboard, directed phases (latency, burst continuity, arbitration order, wrong opcode, orphan response, reset in traffic), random batches, and a scenario mode that drives the inputs of a specification figure |
 | `../tests/axi2tlul_checks.sv` | Protocol and requirement assertions (clocked check tasks with hit and fail counters); every assertion must fire at least once (rule R-025) |
-| `../tests/vlsit_run_sim.py` | Runner: `regress` (11 configurations x seeds, after a check of `lint/filelist_lint.f`), `scenarios` (19 figures of the specification compared cycle by cycle), `mutants` (33 RTL mutants) |
-| `../sim/axi2tlul_logs/` | Logs and diffs of the last runner run; `mutation_result.md` lists the mutants |
-| `../sim/axi2tlul_waveforms/` | VCD-derived waveforms of the scenarios |
+| `../tests/vlsit_run_sim.py` | Runner: `regress` (11 configurations x seeds, after a check of `lint/filelist_lint.f`), `params` (29 illegal parameter sets that have to stop the build, 3 legal edge sets that have to build), `scenarios` (19 figures of the specification compared cycle by cycle), `mutants` (33 RTL mutants) |
+| `../sim/axi2tlul_logs/` | Logs and diffs of the last runner run; `mutation_result.md` lists the mutants. Created by the runner, not stored in the repository |
+| `../sim/axi2tlul_waveforms/` | Simulated waveforms of the scenarios (VCD, WaveJSON, SVG), written by `scenarios` |
 | `waveform_compare.md` | Comparison of the simulated waveforms with the specification figures (written by `scenarios`) |
-| `../sim/make_verify/` | Output of `make verify` (compiled model and log) |
+| `../sim/make_verify/` | Output of `make verify` (compiled model and log). Created by `make`, not stored in the repository |
 
 ## Run
 
@@ -23,6 +31,7 @@ Put `C:\Tools\oss-cad-suite\bin` and `lib` on `PATH`, then, from the IP folder:
 ```bash
 make verify                                   # base configuration, one seed
 python verification/tests/vlsit_run_sim.py regress --seeds 1,2,3
+python verification/tests/vlsit_run_sim.py params
 python verification/tests/vlsit_run_sim.py scenarios
 python verification/tests/vlsit_run_sim.py mutants
 ```
@@ -48,6 +57,7 @@ A run passes when `assertion failures: 0, assertions never exercised: 0` and the
 - REL-26 fails when the planned stimulus was not reached: both values of every ignored input bit and of every address bit above 19, all AxPROT values, and legal 256-beat bursts in both directions.
 - Directed tests of phase 3b (assertions REL-16 to REL-19): `id_overtake` (two IDs, the device answers the newest request first: the second ID overtakes with two contexts, the order is kept with one), `ctx_exhaust` (NIDR + 1 IDs while the device is paused: only NIDR requests leave, then every burst completes), `cycle1_beat` (a channel-D beat in the first cycle after reset gives one orphan pulse). The device model has two knobs for them, `dev_pause` and `dev_rev`; they are 0 in the random batches, so the random sequences did not change.
 - Request latency is 3 cycles (REQ-PERF-001, DEC-028). `slot_rate` (REL-27, REQ-PERF-003, 004) sends one 32-beat burst per direction with 0 and 3 extra device cycles and compares the rate with min(1, slots / (4 + k)). The device model answers one cycle later than the ideal device of the specification, so the check uses k + 1. The injected bugs `rd_request_slot_not_kept`, `wr_request_data_not_kept`, `slice_second_beat_lost` and `slice_bubble` test the register slices.
+- `burst_rate` (REL-28, REQ-PERF-003, 005, REQ-FUNC-020, BUG-012) sends four consecutive read bursts of 8, 12 and 16 beats with 1, 4 and 8 extra device cycles, and of 13 beats with 1. It compares the cycle of every request with the times that follow from the slot rules of section 13 of the specification and prints the measured burst period.
 - Arbitration (REQ-FUNC-013, 014, 021, DEC-023) is checked by `arb_order` (REL-15): 8 read and 8 write requests in a tie, the expected order is computed in the testbench from the specification (mode 0 alternates; mode 1 or 2 grants the preferred direction, except every (N+1)th tie when `PARA_ARB_LIMIT` = N above 0).
 - A read beat that completes with SLVERR carries RDATA 0 (DEC-022, REL-20); the device model returns all ones on a read error, so a forwarded value is detected.
 - A channel-D beat counts only when `i_tl_d_valid` and `o_tl_d_ready` are both 1 (REQ-RESET-003, REQ-ERR-005).

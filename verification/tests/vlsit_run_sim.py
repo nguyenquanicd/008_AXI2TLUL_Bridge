@@ -3,6 +3,7 @@
   python vlsit_run_sim.py regress   [--seeds 1,2,3]   regression of the configurations of section 4 of the specification
   python vlsit_run_sim.py scenarios                    one simulation per waveform of the plan (section 10.3), VCD, WaveJSON,
                                                        SVG and the comparison with the specification figure
+  python vlsit_run_sim.py params                       illegal parameter values: the build has to stop and name the parameter
   python vlsit_run_sim.py mutants                      injected bugs on a copy of the RTL: the testbench has to fail
   python vlsit_run_sim.py all
 
@@ -114,6 +115,45 @@ def regress(seeds):
             results.append(r)
     shutil.rmtree(tmp, ignore_errors=True)
     return all(r[2] for r in results)
+
+
+# ------------------------------------------------------------------ illegal parameters (section 8, BUG-007)
+# parameter name (without PARA_) and one illegal set; every set breaks exactly this rule
+ILLEGAL = [
+    ('data_w', {'DATA_W': 48}), ('data_w', {'DATA_W': 16}), ('data_w', {'DATA_W': 2048}), ('addr_w', {'ADDR_W': 11}), ('addr_w', {'ADDR_W': 65}),
+    ('axi_id_w', {'AXI_ID_W': 0}), ('axi_id_w', {'AXI_ID_W': 33}), ('tl_src_w', {'TL_SRC_W': 4}), ('tl_src_w', {'TL_SRC_W': 33}),
+    ('tl_src_w', {'TL_SRC_W': 5, 'NUM_WR': 32}), ('tl_auser_w', {'TL_AUSER_W': 17}), ('tl_auser_w', {'TL_AUSER_W': 65}),
+    ('tl_duser_w', {'TL_DUSER_W': 0}), ('tl_duser_w', {'TL_DUSER_W': 65}), ('tl_sink_w', {'TL_SINK_W': 0}), ('tl_sink_w', {'TL_SINK_W': 9}),
+    ('num_rd', {'NUM_RD': 12}), ('num_rd', {'NUM_RD': 1, 'NUM_ID_RD': 1}), ('num_rd', {'NUM_RD': 256, 'TL_SRC_W': 9}),
+    ('num_wr', {'NUM_WR': 12}), ('num_wr', {'NUM_WR': 1, 'NUM_ID_WR': 1}), ('num_wr', {'NUM_WR': 256, 'TL_SRC_W': 9}),
+    ('num_id_rd', {'NUM_ID_RD': 0}), ('num_id_rd', {'NUM_ID_RD': 17}), ('num_id_wr', {'NUM_ID_WR': 0}), ('num_id_wr', {'NUM_ID_WR': 17}),
+    ('arb_mode', {'ARB_MODE': 3}), ('arb_limit', {'ARB_LIMIT': 256}), ('store_macro', {'STORE_MACRO': 2}),
+]
+LEGAL_EDGE = [
+    {}, {'ADDR_W': 12, 'AXI_ID_W': 1, 'TL_SRC_W': 2, 'NUM_RD': 2, 'NUM_WR': 2, 'NUM_ID_RD': 2, 'NUM_ID_WR': 2, 'TL_DUSER_W': 1},
+    {'DATA_W': 1024, 'ADDR_W': 64, 'AXI_ID_W': 32, 'TL_SRC_W': 32, 'TL_AUSER_W': 64, 'TL_DUSER_W': 64, 'TL_SINK_W': 8, 'NUM_RD': 128, 'NUM_WR': 128,
+     'NUM_ID_RD': 16, 'NUM_ID_WR': 16, 'ARB_MODE': 2, 'ARB_LIMIT': 255, 'STORE_MACRO': 1},
+]
+
+
+def run_params(rtl_dir=None):
+    def build(p):
+        cmd = [exe('iverilog'), '-g2012', '-DVLSIT_SYNTHESIS', '-t', 'null', '-s', 'm_vlsit_axi2tlul_top']
+        cmd += ['-Pm_vlsit_axi2tlul_top.PARA_%s=%d' % kv for kv in p.items()] + rtl_files(rtl_dir)
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env())
+        return r.returncode, r.stdout + r.stderr
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        bad = list(ex.map(lambda e: build(e[1]), ILLEGAL))
+        good = list(ex.map(build, LEGAL_EDGE))
+    ok = True
+    for (name, p), (rc, out) in zip(ILLEGAL, bad):
+        hit = rc != 0 and 'm_illegal_para_%s' % name in out and len(set(re.findall(r'm_illegal_para_\w+', out))) == 1
+        ok = ok and hit
+        print('illegal %-60s %s' % (p, 'REJECTED' if hit else 'NOT REJECTED (exit %d)' % rc))
+    for p, (rc, out) in zip(LEGAL_EDGE, good):
+        ok = ok and rc == 0
+        print('legal   %-60s %s' % (str(p)[:60], 'BUILT' if rc == 0 else 'FAILED\n' + out[:500]))
+    return ok
 
 
 # ------------------------------------------------------------------ waveform scenarios
@@ -413,13 +453,15 @@ def run_mutants():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('action', choices=['regress', 'scenarios', 'mutants', 'all'])
+    ap.add_argument('action', choices=['regress', 'params', 'scenarios', 'mutants', 'all'])
     ap.add_argument('--seeds', default='1,2,3')
     a = ap.parse_args()
     ok = True
     if a.action in ('regress', 'all'):
         ok = check_lint_list() and ok
         ok = regress([int(x) for x in a.seeds.split(',')]) and ok
+    if a.action in ('params', 'all'):
+        ok = run_params() and ok
     if a.action in ('scenarios', 'all'):
         ok = run_scenarios() and ok
     if a.action in ('mutants', 'all'):

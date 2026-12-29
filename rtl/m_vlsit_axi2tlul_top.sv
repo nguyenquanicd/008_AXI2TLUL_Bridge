@@ -11,6 +11,7 @@
  *                requires for each ID. It has two-entry input slices, a request engine and a
  *                request slice per direction, an arbiter with the channel A register, a response
  *                decoder, a slot table with ID contexts per direction, and a read data storage.
+ *                Illegal parameter values stop the elaboration.
  *                All outputs are flip-flops. Exclusive access is completed as a normal access with
  *                OKAY; ARPROT[2] becomes the TL-UL instr_type of a Get and a Put always has
  *                instr_type False; AWPROT, AxCACHE, AxQOS, AxREGION, d_param, d_sink, d_user, and
@@ -267,6 +268,24 @@ module m_vlsit_axi2tlul_top #(
   logic                       w_evt_bad;
   logic                       w_evt_axi_err_rd;
   logic                       w_evt_axi_err_wr;
+
+  // Elaboration checks: an illegal parameter stops the build, a legal set adds no logic.
+  m_vlsit_axi2tlul_param_chk #(
+    .PARA_DATA_W       (PARA_DATA_W),
+    .PARA_ADDR_W       (PARA_ADDR_W),
+    .PARA_AXI_ID_W     (PARA_AXI_ID_W),
+    .PARA_TL_SRC_W     (PARA_TL_SRC_W),
+    .PARA_TL_AUSER_W   (PARA_TL_AUSER_W),
+    .PARA_TL_DUSER_W   (PARA_TL_DUSER_W),
+    .PARA_TL_SINK_W    (PARA_TL_SINK_W),
+    .PARA_NUM_RD       (PARA_NUM_RD),
+    .PARA_NUM_WR       (PARA_NUM_WR),
+    .PARA_NUM_ID_RD    (PARA_NUM_ID_RD),
+    .PARA_NUM_ID_WR    (PARA_NUM_ID_WR),
+    .PARA_ARB_MODE     (PARA_ARB_MODE),
+    .PARA_ARB_LIMIT    (PARA_ARB_LIMIT),
+    .PARA_STORE_MACRO  (PARA_STORE_MACRO)
+  ) u_param_chk ();
 
   // Input slice of the read address channel: all fields of AR except VALID and READY.
   m_vlsit_axi2tlul_skid #(

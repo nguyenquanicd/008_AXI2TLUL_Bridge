@@ -130,3 +130,4 @@ The approval, with name, date and file digests, is in `axi2tlul_formal_approval.
 | 2026-12-26 | The user, in chat | This plan, its properties and the answers of section 11 |
 | 2026-12-28 | The user, in chat | Amendment A-1: `abc bmc3` as a second solver for bounded checks. Reason: `smtbmc bitwuzla` reached 15 cycles for `as_r_order` and 19 for `as_r_owed` in about a day; 30 are needed. Properties, assumptions, limits and required depths are unchanged |
 | 2026-12-28 | The user, in chat | Amendment A-2: helper properties on internal signals and k-induction, `axi2tlul_formal_amendment_a2.md`. Main properties, assumptions, limits and required depths are unchanged |
+| 2026-12-29 | The user, in chat | Amendment A-3: helpers for the register slices of BUG-004, `axi2tlul_formal_amendment_a3.md`. Main properties, assumptions, limits and required depths are unchanged |

@@ -13,11 +13,15 @@ if {![info exists T_MAIN]} {
 # Clock (CLK-MAIN): primary clock, 50 % duty cycle.
 create_clock -name CLK_MAIN -period $T_MAIN -waveform [list 0.0 [expr {$T_MAIN * 0.5}]] [get_ports i_clk_main]
 
-# Inputs: the AXI request inputs go straight into the input slices (DEC-028); the TL-UL response inputs reach
-# flip-flops through the tag decode. The external delay is 55 % of the period, so the IP gets 45 %
-# (goal of section 17.1.2); the inputs that fan out to the engine states get the same value as a first
-# estimate (35 % budget, to be tightened with the real netlist).
-set_input_delay -clock CLK_MAIN -max [expr {$T_MAIN * 0.55}] [get_ports {i_axi_* i_tl_*}]
+# Inputs. Every split below is the table of section 17.1.2: external delay + IP budget = one period.
+# Request and response payload with its valid: 55 % external, 45 % inside the IP. The AXI request inputs go straight
+# into the input slices (DEC-028); the TL-UL response inputs reach flip-flops through the tag decode.
+set_input_delay -clock CLK_MAIN -max [expr {$T_MAIN * 0.55}] [get_ports {i_axi_ar* i_axi_aw* i_axi_w* i_tl_d_*}]
+
+# Ready inputs, which fan out to register enables and pointers: 65 % external, 35 % inside the IP.
+set_input_delay -clock CLK_MAIN -max [expr {$T_MAIN * 0.65}] [get_ports {i_axi_rready i_axi_bready i_tl_a_ready}]
+
+# All inputs, hold side.
 set_input_delay -clock CLK_MAIN -min 0.0                     [get_ports {i_axi_* i_tl_*}]
 
 # Outputs: every output is a flip-flop output (REQ-IF-002), so the IP budget is the clock-to-output delay.

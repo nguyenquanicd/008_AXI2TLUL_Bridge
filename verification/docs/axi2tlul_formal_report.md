@@ -2,39 +2,32 @@
 
 Terms: BMC = bounded model checking (every trace up to a number of cycles); PDR = property directed reachability (a proof with no limit on time); k-induction = a proof with no limit on time, from k good cycles to the next one; helper = an extra assertion on internal state that supports a main property and is proven with it; cover = a scenario that the solver must show to be possible; slot = table entry of one outstanding beat; RTL = register-transfer level.
 
-> **Two RTL versions.** BUG-004 (DEC-028, commit e54a258) added register slices, so the proofs made on commit c24a09e do not carry over. Section 1 gives the state of the current RTL. Sections 2 to 10 describe the results on the RTL before BUG-004 unless they say otherwise.
+> **Three RTL versions.** BUG-004 (DEC-028, commit e54a258) added register slices, so the proofs made on commit c24a09e did not carry over. BUG-005 and BUG-007 then changed the write-context choice and added the parameter checks. Section 1 gives the state of the current RTL. Sections 2 to 10 describe the results on the RTL before BUG-004 unless they say otherwise.
 
-## 1. Current RTL, commit e54a258
+## 1. Current RTL, with BUG-004, BUG-005 and BUG-007
 
-No property failed. The main properties, assumptions, limits and configurations are the approved ones, unchanged. The helpers do not cover the new register slices, so no run used them.
+No property failed. All eight main properties are proven for all time, on both configurations: unique tags, slot count, order per ID and, for the first time, progress (no deadlock). The main properties, assumptions, limits and configurations are the approved ones, unchanged. The helpers are version 2 (amendment A-3), which covers the register slices and adds helpers for progress.
 
-| Property | CFG-MIN | CFG-ID2 | Depth required by the inventory |
-|---|---|---|---:|
-| `as_tag` | PROVEN (`abc pdr`) | BOUNDED (not proven), 15 cycles, too short | 20 |
-| `as_cnt` | PROVEN (`abc pdr`) | BOUNDED (not proven), 15 cycles, too short | 20 |
-| `as_r_order` | BOUNDED (not proven), 15 cycles, too short | BOUNDED (not proven), 13 cycles, too short | 30 |
-| `as_r_owed` | BOUNDED (not proven), 16 cycles, too short | BOUNDED (not proven), 13 cycles, too short | 30 |
-| `as_b_order` | BOUNDED (not proven), 14 cycles, too short | BOUNDED (not proven), 12 cycles, too short | 30 |
-| `as_b_owed` | BOUNDED (not proven), 18 cycles, too short | BOUNDED (not proven), 13 cycles, too short | 30 |
-| `as_rd_prog` | BOUNDED (not proven), 38 cycles | BOUNDED (not proven), 35 cycles | 35 |
-| `as_wr_prog` | BOUNDED (not proven), 36 cycles | BOUNDED (not proven), 34 cycles, too short | 35 |
-
-- Bounded runs used `abc bmc3`. Except for `as_rd_prog` on CFG-ID2, each stopped at its time limit; only finished cycles are counted. Cycles are counted from the start state, the reset cycle included.
-- An unbounded proof of `as_tag` and `as_cnt` on CFG-ID2 gave no answer within one hour each.
-- All covers were reached: 10 of 10 on CFG-MIN and 11 of 11 on CFG-ID2, at steps 7 to 14.
-- The required depths were set for the RTL before BUG-004. The first request now comes 2 cycles later, so a depth equal to the requirement leaves less margin than before.
-
-**What is weaker than before BUG-004**
-
-| Goal | Before, c24a09e | Now, e54a258 |
+| Property | CFG-MIN | CFG-ID2 |
 |---|---|---|
-| Unique tags, slot count | PROVEN on both configurations | PROVEN on CFG-MIN; bounded on CFG-ID2 |
-| Order per ID, reads and writes | PROVEN on both configurations | Bounded only, 12 to 18 cycles |
-| Progress (no deadlock) | Bounded, 40 and 35 cycles | Bounded, 36 to 38 and 34 to 35 cycles |
+| `as_tag` | PROVEN (k-induction, k = 3) | PROVEN (k-induction, k = 3) |
+| `as_cnt` | PROVEN (k-induction, k = 3) | PROVEN (k-induction, k = 3) |
+| `as_r_order` | PROVEN (k-induction, k = 3) | PROVEN (k-induction, k = 3) |
+| `as_r_owed` | PROVEN (k-induction, k = 3) | PROVEN (k-induction, k = 3) |
+| `as_b_order` | PROVEN (k-induction, k = 3) | PROVEN (k-induction, k = 3) |
+| `as_b_owed` | PROVEN (k-induction, k = 3) | PROVEN (k-induction, k = 3) |
+| `as_rd_prog` | PROVEN (k-induction, k = 24) | PROVEN (k-induction, k = 24) |
+| `as_wr_prog` | PROVEN (k-induction, k = 24) | PROVEN (k-induction, k = 24) |
 
-The cause is the missing helper support, not a failure. Order per ID on the current RTL rests on these short bounded runs and on simulation (33 of 33 regression runs pass). To prove it again, the helpers need terms for the register slices; that is a change after an RTL change and needs a new approval (amendment A-2, section 5).
+- The proofs hold for bursts of 1 to 256 beats for tags and slot count, and of 1 to 4 beats for order and progress.
+- Progress means: with partner stalls of at most 2 cycles, pending work never stands still for 20 cycles. The proof does not cover a partner that stalls for longer.
+- **The covers were not run again.** They come from commit e54a258. They still apply, because the later RTL changes keep the logic: BUG-007 adds a module that is empty for legal parameters, and Yosys proved the write slot table before and after BUG-005 equivalent in four sizes (2, 4, 16 and 16 slots with 1, 2, 4 and 8 ID contexts).
+- Covers on commit e54a258: 10 of 10 reached on CFG-MIN and 11 of 11 on CFG-ID2, at steps 7 to 14.
+- While the helpers were written, early versions were too weak: the induction step stopped at `hc_areg`, `hr_beat`, `hw_anew` and `as_rd_prog`. No run found a violation that starts from reset. Only version 2, listed in the approval file, counts.
+- The ten faults of section 9 for tags, slot count and order were injected again into the current RTL, on CFG-MIN. The bounded check at the ports caught 10 of 10, at steps 6 to 8. With the helpers none of the ten faulty designs got a proof.
+- The four progress faults were injected as well. At the ports 3 of 4 were caught, at steps 24 to 28. `rd_no_reservation` was not caught in 32 cycles, as before (section 9). With the helpers all four runs failed, at step 6 or 7, so none got a proof. These early failures come from the helpers; for `rd_no_reservation` this shows that the reservation is gone, not that the design can deadlock.
 
-The injected faults of section 9 were not run again on the current RTL.
+**What is still open:** larger configurations and longer bursts, see section 10.
 
 ## 2. Summary, RTL before BUG-004
 
@@ -126,7 +119,7 @@ The clause numbers are those cited by the specification. The standard documents 
 
 ## 6. Failures and counterexamples
 
-None on the real RTL, before or after BUG-004. No property, assumption or limit was changed to get a pass.
+None on the real RTL, in any of the three versions. No property, assumption or limit was changed to get a pass.
 
 ## 7. Assumptions used
 
@@ -142,7 +135,7 @@ None on the real RTL, before or after BUG-004. No property, assumption or limit 
 
 | Item | State | Reason |
 |---|---|---|
-| `as_rd_prog`, `as_wr_prog`, unbounded | INCONCLUSIVE | PDR did not finish; no helper set exists for progress |
+| `as_rd_prog`, `as_wr_prog`, unbounded, RTL before BUG-004 | INCONCLUSIVE | PDR did not finish; the helpers for progress came later and prove the current RTL (section 1) |
 | Internal ID contexts (REQ-FUNC-018) | Excluded by the plan | Not visible at the ports |
 | All other requirements | Excluded by the plan | Simulation, lint or inspection evidence |
 
@@ -175,17 +168,16 @@ This section measures what the properties notice. It is not evidence that the de
 
 - Two small configurations: 2+2 slots with 1+1 ID contexts, and 4+4 slots with 2+2. Data width is 32 and address width 12. Nothing is shown for larger values.
 - Order is proven for bursts of 1 to 4 beats only.
-- Progress holds only for the cycles in sections 1 and 3, partner stalls of at most 2 cycles and a progress limit of 20 cycles.
+- Progress is proven for bursts of 1 to 4 beats, partner stalls of at most 2 cycles and a progress limit of 20 cycles.
 - Reset during traffic, event outputs, attribute mapping, lane masks and timing are not covered.
 - The helpers follow the internal logic and the flip-flop read storage (`PARA_STORE_MACRO` = 0). They must be updated when that logic changes.
-- Section 1 compares the two RTL versions.
 
 ### Related files
 
 | File | Purpose |
 |---|---|
 | [coverage_report.md](../../coverage/coverage_report.md) | Cover goals, calculation and exclusions |
-| [axi2tlul_formal_test_plan.md](axi2tlul_formal_test_plan.md), [axi2tlul_formal_amendment_a2.md](axi2tlul_formal_amendment_a2.md) | Approved scope and method |
+| [axi2tlul_formal_test_plan.md](axi2tlul_formal_test_plan.md), [amendment A-2](axi2tlul_formal_amendment_a2.md), [amendment A-3](axi2tlul_formal_amendment_a3.md) | Approved scope and method |
 | [axi2tlul_formal_approval.json](axi2tlul_formal_approval.json) | Approvals and file digests |
 | [axi2tlul_formal_inventory.csv](axi2tlul_formal_inventory.csv) | Properties, requirements and status |
 | [axi2tlul_formal_results.csv](axi2tlul_formal_results.csv) | One row per result, with RTL commit, run name and SHA-256 of the log |

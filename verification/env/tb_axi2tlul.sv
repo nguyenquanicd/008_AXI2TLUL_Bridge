@@ -761,6 +761,42 @@ module tb_axi2tlul;
     end
   endtask
 
+  // consecutive read bursts of nb beats (BUG-012). The expected request times come from the specification: one request per
+  // cycle, a slot is free again 4 + k cycles after its request, and the first beat of a burst needs min(nb, slots) free slots
+  task burst_rate(input integer nb, input integer k_dly);
+    localparam integer NBST = 4;
+    integer trip, need, na, c, b, i, j, bad, period, t_exp [0:NBST*16-1], t_got [0:NBST*16-1];
+    begin
+      trip = 4 + (k_dly + 1); need = (nb < NRD) ? nb : NRD; na = 0; bad = 0; kn_dly = k_dly;
+      t_exp[0] = 0;
+      for (i = 1; i < NBST * nb; i = i + 1) begin
+        t_exp[i] = t_exp[i-1] + 1;
+        j = (i % nb == 0) ? i - (NRD - need) - 1 : i - NRD;
+        if (j >= 0 && t_exp[j] + trip > t_exp[i]) t_exp[i] = t_exp[j] + trip;
+      end
+      fork
+        begin
+          @(posedge clk);
+          for (b = 0; b < NBST; b = b + 1) begin
+            arvalid <= 1; arid <= 1; araddr <= 20'h4000 + b * nb * 4; arlen <= nb - 1; arsize <= 2; arburst <= 1; arprot <= 0;
+            @(posedge clk); while (!arready) @(posedge clk);
+          end
+          arvalid <= 0;
+        end
+        for (c = 0; c < 60 + NBST * nb * trip; c = c + 1) begin
+          @(posedge clk);
+          if (a_valid && a_ready) begin if (na < NBST * nb) t_got[na] = cycle; na = na + 1; end
+        end
+      join
+      kn_dly = 0;
+      for (i = 0; i < NBST * nb; i = i + 1) if (t_got[i] - t_got[0] != t_exp[i]) bad = bad + 1;
+      chk_i.chk(87, 1'b1, (na == NBST * nb) && (bad == 0));
+      period = t_got[(NBST-1)*nb] - t_got[(NBST-2)*nb];
+      $display("  burst rate: %0d-beat reads, %0d slots, k = %0d: one burst per %0d cycles (expected %0d), %0d request times differ",
+               nb, NRD, k_dly + 1, period, t_exp[(NBST-1)*nb] - t_exp[(NBST-2)*nb], bad);
+    end
+  endtask
+
   // response with a wrong opcode: SLVERR and one bad pulse, nothing else
   task wrong_opcode(input is_wr);
     integer bad_before, bd;
@@ -1236,6 +1272,10 @@ module tb_axi2tlul;
       burst_continuity; idle_wait(10);
       slot_rate(1'b0, 0); idle_wait(6); slot_rate(1'b1, 0); idle_wait(6);
       slot_rate(1'b0, 3); idle_wait(6); slot_rate(1'b1, 3); idle_wait(6);
+      burst_rate(16, 0); idle_wait(6); burst_rate(16, 3); idle_wait(6); burst_rate(16, 7); idle_wait(6);
+      burst_rate(12, 0); idle_wait(6); burst_rate(12, 3); idle_wait(6); burst_rate(12, 7); idle_wait(6);
+      burst_rate(13, 0); idle_wait(6);
+      burst_rate(8, 0); idle_wait(6); burst_rate(8, 3); idle_wait(6); burst_rate(8, 7); idle_wait(6);
       instr_access; idle_wait(6);
       // phase 2: arbitration order of simultaneous requests, after a reset: the first tie goes to the read request
       do_reset(3); idle_wait(5);

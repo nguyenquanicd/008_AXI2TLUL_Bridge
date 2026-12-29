@@ -9,6 +9,8 @@
 
 Simulation code and functional coverage were measured again on 2026-12-29, after the BUG-004 change. The project has no coverage target, so this report gives the figures and the gaps, not a pass or a fail.
 
+**Not measured again after BUG-005 and BUG-007 (2026-12-29).** BUG-007 adds a module without logic. BUG-005 rewrites one selection in `wr_rob.sv`; Yosys proved the module equivalent, but its line, branch and expression points are slightly different. Line numbers of `wr_rob.sv` in this report refer to the RTL before that change. The testbench has more burst-rate cases since then, which can only add hits.
+
 ## Calculation method
 
 - Point: one cover goal in one configuration. `c_r_overtake` exists only in CFG-ID2, because CFG-MIN has one ID context per direction.

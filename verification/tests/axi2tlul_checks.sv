@@ -176,6 +176,7 @@ module axi2tlul_checks #(
     defn(84, "REL-25 reset in traffic: one orphan per owed response (REQ-RESET-003)");
     defn(85, "REL-26 stimulus reached: ignored inputs, PROT, 256 beats, address bits");
     defn(86, "REL-27 one long burst runs at min(1, slots / (4 + k)) requests per cycle (REQ-PERF-003, 004)");
+    defn(87, "REL-28 consecutive read bursts run at the rate of section 13 (REQ-PERF-003, 005, REQ-FUNC-020)");
     defn(75, "REL-16 one orphan pulse for one beat presented in the first cycle after reset (REQ-RESET-003)");
     defn(76, "REL-17 bursts of two IDs complete with right data and RID when the device answers in reverse order (REQ-FUNC-009, 010)");
     defn(77, "REL-18 different IDs overtake with two ID contexts, are serialized with one (REQ-FUNC-009, 018, 019)");

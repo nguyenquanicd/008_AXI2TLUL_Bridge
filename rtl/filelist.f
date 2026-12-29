@@ -3,6 +3,7 @@
 # Paths are relative to this file; invoke the simulator from this directory.
 m_vlsit_axi2tlul_arb.sv
 m_vlsit_axi2tlul_evt.sv
+m_vlsit_axi2tlul_param_chk.sv
 m_vlsit_axi2tlul_rd_req.sv
 m_vlsit_axi2tlul_rd_rob.sv
 m_vlsit_axi2tlul_rsp_dec.sv

@@ -22,13 +22,13 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 
 | Bug ID | Title | Severity | Classification | Proposed action | Engineer Confirmation | Status |
 |---|---|---|---|---|---|---|
-| BUG-011 | REQ-FUNC-016 orders all write IDs and contradicts the per-ID rule | Medium | Specification defect | Update document | Pending | Open |
-| BUG-012 | The hard throughput limit cannot be met by long reads in the default configuration | Medium | Specification defect | Update document | Pending | Open |
+| BUG-011 | REQ-FUNC-016 orders all write IDs and contradicts the per-ID rule | Medium | Specification defect | Update document | Update document | Closed |
+| BUG-012 | The hard throughput limit cannot be met by long reads in the default configuration | Medium | Specification defect | Update document | Update document | Closed |
 | BUG-013 | No clock, library, area or power target (TBD-001) | High | Specification ambiguity | Need more info | Waive | Closed |
-| BUG-014 | FEAT-009 suggests that a lock works, but an exclusive access never succeeds | Medium | Specification defect | Update document | Pending | Open |
-| BUG-015 | The timing budgets of section 17 and the SDC contradict each other | Medium | Constraint defect | Fix SDC | Pending | Open |
-| BUG-016 | Several statements are out of date | Low | Specification defect | Update document | Pending | Open |
-| BUG-017 | Thirteen assumptions still wait for confirmation | Low | Specification ambiguity | Need more info | Pending | Open |
+| BUG-014 | FEAT-009 suggests that a lock works, but an exclusive access never succeeds | Medium | Specification defect | Update document | Update document | Closed |
+| BUG-015 | The timing budgets of section 17 and the SDC contradict each other | Medium | Constraint defect | Fix SDC | Fix SDC | Fixed - awaiting regression |
+| BUG-016 | Several statements are out of date | Low | Specification defect | Update document | Update document | Closed |
+| BUG-017 | Thirteen assumptions still wait for confirmation | Low | Specification ambiguity | Need more info | Update document | Closed |
 
 ## 2. Summary
 
@@ -39,9 +39,9 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 1 |
 | Medium | 4 |
 | Low | 2 |
-| Pending confirmation | 6 |
-| Engineer confirmed | 1 |
-| Closed | 1 |
+| Pending confirmation | 0 |
+| Engineer confirmed | 7 |
+| Closed | 6 |
 
 ## 3. Bugs
 
@@ -68,11 +68,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Severity | Medium. A formal property or another implementation written from REQ-FUNC-016 fails or loses the benefit of the ID contexts. |
 | Proposed action | Update document: Replace the last clause with: and every earlier beat of the same AXI ID was retired. Confirm with: Question to the owner: is the order per ID intended? The existing random test already shows B responses that pass each other. |
 | Conclusion | REQ-FUNC-016 orders all write IDs and contradicts the per-ID rule. Proposed: Update document. VI: REQ-FUNC-016 đòi mọi slot ghi trước đó phải hoàn tất, tức là ép thứ tự giữa mọi ID, trái với REQ-FUNC-009 và DEC-015. RTL đang làm theo từng ID, đúng chuẩn AXI. Đề xuất sửa câu chữ của yêu cầu. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | `spec/AXI2TLUL_Bridge_Design_Specification.md`, version 0.1, text of 2026-12-29: REQ-FUNC-016 now asks for the order per AXI ID only, as AXI, REQ-FUNC-009 and DEC-015 do. No RTL change. |
+| Status | Closed |
 
 ### BUG-012 The hard throughput limit cannot be met by long reads in the default configuration
 
@@ -97,11 +97,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Severity | Medium. About 11 % less read bandwidth with an ideal device and more with a slow one; the integrator sizes the table wrongly. |
 | Proposed action | Update document: State in section 13 that back-to-back reads need PARA_NUM_RD of at least twice the burst length plus the round trip, and add a table of the expected rate. Consider 32 slots as the default. Confirm with: Throughput test with 16-beat reads for 16 and 32 slots and device delays from 0 to 8 cycles. |
 | Conclusion | The hard throughput limit cannot be met by long reads in the default configuration. Proposed: Update document. VI: Với 16 slot và burst đọc 16 beat, burst sau phải chờ cả 16 slot trống nên mất khoảng 2 chu kỳ mỗi burst (nhiều hơn khi thiết bị chậm). §13 lại cam kết 1 beat/chu kỳ cho mọi cấu hình từ 3 slot. Đây là số tính từ mã, chưa mô phỏng. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | `spec/AXI2TLUL_Bridge_Design_Specification.md`, version 0.1, text of 2026-12-29: section 13 gives the slot rule and a table of the rates. Consecutive reads have no gap when `PARA_NUM_RD` is at least L + 3 + k. The testbench task `burst_rate` (REL-28) measures the table; every request time agrees. The default of 16 slots is kept, 32 slots are named as the choice for a stream of 16-beat reads. |
+| Status | Closed |
 
 ### BUG-013 No clock, library, area or power target (TBD-001)
 
@@ -155,11 +155,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Severity | Medium. FEAT-009 suggests that a lock works, but an exclusive access never succeeds. |
 | Proposed action | Update document: State that locks behind this bridge are not supported and that software or the interconnect must keep exclusive accesses away. |
 | Conclusion | FEAT-009 suggests that a lock works, but an exclusive access never succeeds. Proposed: Update document. VI: Truy cập exclusive luôn nhận OKAY, tức là thất bại, nhưng lệnh ghi vẫn được thực hiện. Dòng ứng dụng nói về lock atomic làm người tích hợp hiểu sai; cần ghi rõ là không hỗ trợ. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | `spec/AXI2TLUL_Bridge_Design_Specification.md`, version 0.1, text of 2026-12-29: FEAT-009 and section 6.3 say that locks built on exclusive accesses do not work behind the bridge, and that software or the interconnect has to keep such accesses away. |
+| Status | Closed |
 
 ### BUG-015 The timing budgets of section 17 and the SDC contradict each other
 
@@ -184,11 +184,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Severity | Medium. The timing budgets of section 17 and the SDC contradict each other. |
 | Proposed action | Fix SDC: Choose one split, write it as external delay and internal budget for each group, and use separate SDC lines for the ready inputs. |
 | Conclusion | The timing budgets of section 17 and the SDC contradict each other. Proposed: Fix SDC. VI: Văn bản, chú thích SDC và giá trị SDC cho ba cách chia khác nhau (45 % hay 55 %); READY ghi 35 % nhưng SDC cho 45 %. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Fix SDC |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | `sdc/axi2tlul_bridge.sdc` and section 17 of the specification use one split: request and response inputs 55 % outside and 45 % inside, ready inputs 65 % and 35 %, outputs 40 % and 60 %. The timing estimate ran without a constraint warning other than the reset, which is an exception by intent. `min`, `base` and `wide` meet 800 MHz, `wide` with 0.028 ns of slack (`synth/timing_report.md`). Not committed yet (branch `fix/open-bugs`). |
+| Status | Fixed - awaiting regression |
 
 ### BUG-016 Several statements are out of date
 
@@ -213,11 +213,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Severity | Low. Several statements are out of date. |
 | Proposed action | Update document: Correct the six places in the next revision. |
 | Conclusion | Several statements are out of date. Proposed: Update document. VI: Sáu chỗ mô tả đã cũ: thời điểm giải phóng slot, bảng bộ nhớ, tên module truy vết, phạm vi DEC, ASM-018, AxPROT[1:0]. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | `spec/AXI2TLUL_Bridge_Design_Specification.md`, version 0.1, text of 2026-12-29: the six places are corrected (slot release time, memory table, trace of REQ-RTL-002, range of the decisions, ASM-018, AxPROT[1:0]). |
+| Status | Closed |
 
 ### BUG-017 Thirteen assumptions still wait for confirmation
 
@@ -242,11 +242,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Severity | Low. Thirteen assumptions still wait for confirmation. |
 | Proposed action | Need more info: Confirm or change the four visible ones first (ASM-002, 004, 012, 017), then close the rest. |
 | Conclusion | Thirteen assumptions still wait for confirmation. Proposed: Need more info. VI: Các giả định của tác giả chưa được xác nhận; nên chốt trước bốn giả định ảnh hưởng hành vi: ASM-002, 004, 012, 017. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Update document |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-29 |
+| Resolution | The engineer accepted all 13 assumptions in chat on 2026-12-29 ("Accept all 13"). `spec/AXI2TLUL_Bridge_Design_Specification.md`, version 0.1, text of 2026-12-29: section 20 records the confirmation for each. No design change. ASM-010 (user field width) is still to be checked against the `top_pkg` of the target SoC at integration. |
+| Status | Closed |
 
 ## 4. Closing rules
 
