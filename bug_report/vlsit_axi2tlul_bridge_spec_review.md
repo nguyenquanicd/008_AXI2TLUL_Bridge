@@ -26,7 +26,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-012 | The hard throughput limit cannot be met by long reads in the default configuration | Medium | Specification defect | Update document | Update document | Closed |
 | BUG-013 | No clock, library, area or power target (TBD-001) | High | Specification ambiguity | Need more info | Waive | Closed |
 | BUG-014 | FEAT-009 suggests that a lock works, but an exclusive access never succeeds | Medium | Specification defect | Update document | Update document | Closed |
-| BUG-015 | The timing budgets of section 17 and the SDC contradict each other | Medium | Constraint defect | Fix SDC | Fix SDC | Fixed - awaiting regression |
+| BUG-015 | The timing budgets of section 17 and the SDC contradict each other | Medium | Constraint defect | Fix SDC | Fix SDC | Closed |
 | BUG-016 | Several statements are out of date | Low | Specification defect | Update document | Update document | Closed |
 | BUG-017 | Thirteen assumptions still wait for confirmation | Low | Specification ambiguity | Need more info | Update document | Closed |
 
@@ -41,7 +41,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 2 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 7 |
-| Closed | 6 |
+| Closed | 7 |
 
 ## 3. Bugs
 
@@ -187,8 +187,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix SDC |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | `sdc/axi2tlul_bridge.sdc` and section 17 of the specification use one split: request and response inputs 55 % outside and 45 % inside, ready inputs 65 % and 35 %, outputs 40 % and 60 %. The timing estimate ran without a constraint warning other than the reset, which is an exception by intent. `min`, `base` and `wide` meet 800 MHz, `wide` with 0.028 ns of slack (`synth/timing_report.md`). Not committed yet (branch `fix/open-bugs`). |
-| Status | Fixed - awaiting regression |
+| Resolution | `sdc/axi2tlul_bridge.sdc` and section 17 of the specification use one split: request and response inputs 55 % outside and 45 % inside, ready inputs 65 % and 35 %, outputs 40 % and 60 %. The timing estimate ran without a constraint warning other than the reset, which is an exception by intent. `min`, `base` and `wide` meet 800 MHz, `wide` with 0.028 ns of slack (`synth/timing_report.md`). Commit 8758c41 on branch `fix/open-bugs`; regression 33 of 33 runs pass. |
+| Status | Closed |
 
 ### BUG-016 Several statements are out of date
 

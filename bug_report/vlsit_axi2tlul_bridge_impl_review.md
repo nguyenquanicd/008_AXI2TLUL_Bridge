@@ -26,11 +26,11 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-002 | After a reset of the bridge alone, an old response can be returned as the data of a new read | Medium | Specification defect | Update document | Update document | Closed |
 | BUG-003 | One write burst can raise the AXI error pulse several times, and adjacent events merge | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-004 | The deepest path has 84 logic levels and links the read input to the write engine | Medium | Specification ambiguity | Need more info | Fix RTL | Closed |
-| BUG-005 | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-005 | The current rule check reports two COM-13 errors and one R-100 warning | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-006 | The delivered lint file list does not elaborate | Medium | Tool or flow issue | Fix setup | Fix setup | Closed |
-| BUG-007 | Illegal parameter values are not rejected | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-007 | Illegal parameter values are not rejected | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-008 | Some planned stimulus is constant and two reset checks cannot fail | Medium | Testbench defect | Fix setup | Fix setup | Closed |
-| BUG-009 | No formal, coverage, synthesis or timing result exists | Medium | Tool or flow issue | Fix setup | Fix setup | Fixed - awaiting regression |
+| BUG-009 | No formal, coverage, synthesis or timing result exists | Medium | Tool or flow issue | Fix setup | Fix setup | Closed |
 | BUG-010 | The guide and the Makefile are out of date | Low | Tool or flow issue | Update document | Update document | Closed |
 
 ## 2. Summary
@@ -44,7 +44,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 4 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 10 |
-| Closed | 7 |
+| Closed | 10 |
 
 ## 3. Bugs
 
@@ -190,8 +190,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | The context choice in `rtl/m_vlsit_axi2tlul_wr_rob.sv` is one expression with its own net `w_cand_hi`. The same finding in `wr_req.sv` had gone with BUG-003. Rule check: 1 error before (`bug005_before_rule_check`), 0 errors after (`bug005_after_rule_check`). Yosys proved the old and the new module equivalent in four sizes. The R-100 warning stays, with its reason in `lint/rtl_rule_check_report.md`: REQ-IF-006 asks for a ready output that is never cleared. Not committed yet (branch `fix/open-bugs`). |
-| Status | Fixed - awaiting regression |
+| Resolution | The context choice in `rtl/m_vlsit_axi2tlul_wr_rob.sv` is one expression with its own net `w_cand_hi`. The same finding in `wr_req.sv` had gone with BUG-003. Rule check: 1 error before (`bug005_before_rule_check`), 0 errors after (`bug005_after_rule_check`). Yosys proved the old and the new module equivalent in four sizes. The R-100 warning stays, with its reason in `lint/rtl_rule_check_report.md`: REQ-IF-006 asks for a ready output that is never cleared. Commit 8758c41 on branch `fix/open-bugs`; regression 33 of 33 runs pass. |
+| Status | Closed |
 
 ### BUG-006 The delivered lint file list does not elaborate
 
@@ -248,8 +248,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | New module `rtl/m_vlsit_axi2tlul_param_chk.sv` with 14 checks. An illegal value stops the build and the message names the parameter. `$error` was proposed, but rule P14 forbids it, so the check uses an undefined module. `vlsit_run_sim.py params`: before the fix 24 of 29 illegal sets built silently (`bug007_before_params`), after it 29 of 29 stop and 3 of 3 legal edge sets build (`bug007_after_params`). Not committed yet (branch `fix/open-bugs`). |
-| Status | Fixed - awaiting regression |
+| Resolution | New module `rtl/m_vlsit_axi2tlul_param_chk.sv` with 14 checks. An illegal value stops the build and the message names the parameter. `$error` was proposed, but rule P14 forbids it, so the check uses an undefined module. `vlsit_run_sim.py params`: before the fix 24 of 29 illegal sets built silently (`bug007_before_params`), after it 29 of 29 stop and 3 of 3 legal edge sets build (`bug007_after_params`). Commit 8758c41 on branch `fix/open-bugs`; regression 33 of 33 runs pass. |
+| Status | Closed |
 
 ### BUG-008 Some planned stimulus is constant and two reset checks cannot fail
 
@@ -306,8 +306,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | All eight formal properties are proven for all time on the current RTL, on CFG-MIN and CFG-ID2: unique tags, slot count, order per ID and absence of deadlock (`verification/docs/axi2tlul_formal_report.md`, section 1). Limits: two small configurations, bursts of 1 to 4 beats for order and deadlock, partner stalls of at most 2 cycles. The helper properties are version 2 (amendment A-3). Coverage is measured (`coverage/coverage_report.md`). Synthesis and timing are estimated with the generated library, which the engineer accepted as sufficient (`synth/timing_report.md`). Not committed yet (branch `fix/open-bugs`). |
-| Status | Fixed - awaiting regression |
+| Resolution | All eight formal properties are proven for all time on the current RTL, on CFG-MIN and CFG-ID2: unique tags, slot count, order per ID and absence of deadlock (`verification/docs/axi2tlul_formal_report.md`, section 1). Limits: two small configurations, bursts of 1 to 4 beats for order and deadlock, partner stalls of at most 2 cycles. The helper properties are version 2 (amendment A-3). Coverage is measured (`coverage/coverage_report.md`). Synthesis and timing are estimated with the generated library, which the engineer accepted as sufficient (`synth/timing_report.md`). Commit 8758c41 on branch `fix/open-bugs`; regression 33 of 33 runs pass. |
+| Status | Closed |
 
 ### BUG-010 The guide and the Makefile are out of date
 

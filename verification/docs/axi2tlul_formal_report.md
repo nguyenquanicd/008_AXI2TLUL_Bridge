@@ -4,7 +4,7 @@ Terms: BMC = bounded model checking (every trace up to a number of cycles); PDR 
 
 > **Three RTL versions.** BUG-004 (DEC-028, commit e54a258) added register slices, so the proofs made on commit c24a09e did not carry over. BUG-005 and BUG-007 then changed the write-context choice and added the parameter checks. Section 1 gives the state of the current RTL. Sections 2 to 10 describe the results on the RTL before BUG-004 unless they say otherwise.
 
-## 1. Current RTL, with BUG-004, BUG-005 and BUG-007
+## 1. Current RTL, with BUG-004, BUG-005 and BUG-007 (commit 8758c41)
 
 No property failed. All eight main properties are proven for all time, on both configurations: unique tags, slot count, order per ID and, for the first time, progress (no deadlock). The main properties, assumptions, limits and configurations are the approved ones, unchanged. The helpers are version 2 (amendment A-3), which covers the register slices and adds helpers for progress.
 
