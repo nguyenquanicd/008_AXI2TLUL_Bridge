@@ -39,18 +39,20 @@ all,expr,m_vlsit_axi2tlul_rd_rob.sv,389,36,(reg_ctx_empty[ctx[1:0]+:1]==1 && i_p
 all,expr,m_vlsit_axi2tlul_rd_rob.sv,389,36,(reg_ctx_empty[ctx[2:0]+:1]==1 && ((reg_ctx_id[ctx[2:0]]) == i_pin_id)==0) => 1,,0
 all,expr,m_vlsit_axi2tlul_rd_rob.sv,389,36,(reg_ctx_empty[ctx[2:0]+:1]==1 && i_pin_valid==0) => 1,,0
 all,expr,m_vlsit_axi2tlul_wr_req.sv,239,93,((w_aw_len[7:4] != 4'h0)==1) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,140,26,(reg_busy[idx[0]+:1]==0 && w_slot_found==0) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,140,26,(reg_busy[idx[1:0]+:1]==0 && w_slot_found==0) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,140,26,(reg_busy[idx[3:0]+:1]==0 && w_slot_found==0) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,140,26,(reg_busy[idx[6:0]+:1]==0 && w_slot_found==0) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,147,31,(reg_ctx_valid[ctx[0]+:1]==0 && w_ctx_free_vld==0) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,147,31,(reg_ctx_valid[ctx[1:0]+:1]==0 && w_ctx_free_vld==0) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,147,31,(reg_ctx_valid[ctx[2:0]+:1]==0 && w_ctx_free_vld==0) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,152,39,((reg_free_cnt != 8'h0)==1 && w_ctx_hit[4]==1) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,152,39,((reg_free_cnt != 8'h0)==1 && w_ctx_hit[5]==1) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,152,39,((reg_free_cnt != 8'h0)==1 && w_ctx_hit[6]==1) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,152,39,((reg_free_cnt != 8'h0)==1 && w_ctx_hit[7]==1) => 1,,0
-all,expr,m_vlsit_axi2tlul_wr_rob.sv,152,39,(w_ctx_hit[0]==0 && w_ctx_hit[1]==0 && w_ctx_hit[2]==0 && w_ctx_hit[3]==0 && w_ctx_hit[4]==0 && w_ctx_hit[5]==0 && w_ctx_hit[6]==0 && w_ctx_hit[7]==0 && w_ctx_free_vld==0) => 0,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,141,26,(reg_busy[idx[0]+:1]==0 && w_slot_found==0) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,141,26,(reg_busy[idx[1:0]+:1]==0 && w_slot_found==0) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,141,26,(reg_busy[idx[3:0]+:1]==0 && w_slot_found==0) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,141,26,(reg_busy[idx[6:0]+:1]==0 && w_slot_found==0) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,148,31,(reg_ctx_valid[ctx[0]+:1]==0 && w_ctx_free_vld==0) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,148,31,(reg_ctx_valid[ctx[1:0]+:1]==0 && w_ctx_free_vld==0) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,148,31,(reg_ctx_valid[ctx[2:0]+:1]==0 && w_ctx_free_vld==0) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,153,39,((reg_free_cnt != 3'h0)==1 && w_ctx_hit[3]==1) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,153,39,((reg_free_cnt != 8'h0)==1 && w_ctx_hit[4]==1) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,153,39,((reg_free_cnt != 8'h0)==1 && w_ctx_hit[5]==1) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,153,39,((reg_free_cnt != 8'h0)==1 && w_ctx_hit[6]==1) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,153,39,((reg_free_cnt != 8'h0)==1 && w_ctx_hit[7]==1) => 1,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,153,39,(w_ctx_hit[0]==0 && w_ctx_hit[1]==0 && w_ctx_hit[2]==0 && w_ctx_hit[3]==0 && w_ctx_hit[4]==0 && w_ctx_hit[5]==0 && w_ctx_hit[6]==0 && w_ctx_hit[7]==0 && w_ctx_free_vld==0) => 0,,0
+all,expr,m_vlsit_axi2tlul_wr_rob.sv,180,29,((w_cand_hi != 1'h0)==1) => 1,,0
 all,expr,m_vlsit_axi2tlul_wr_rob.sv,186,27,(w_pick_src[ctx[0]+:1]==1 && w_q_vld==0) => 1,,0
 all,expr,m_vlsit_axi2tlul_wr_rob.sv,186,27,(w_pick_src[ctx[1:0]+:1]==1 && w_q_vld==0) => 1,,0
 all,expr,m_vlsit_axi2tlul_wr_rob.sv,186,27,(w_pick_src[ctx[2:0]+:1]==1 && w_q_vld==0) => 1,,0
@@ -93,7 +95,9 @@ macro,user,axi2tlul_cov.sv,83,32,COV_004_write_table_full,COV_004_write_table_fu
 min,user,axi2tlul_cov.sv,85,32,COV_008_reorder_depth_2,COV_008_reorder_depth_2,0
 min,user,axi2tlul_cov.sv,86,32,COV_008_reorder_depth_gt2,COV_008_reorder_depth_gt2,0
 rdlim,user,axi2tlul_cov.sv,82,32,COV_004_read_table_full,COV_004_read_table_full,0
+rdlim,user,axi2tlul_cov.sv,83,32,COV_004_write_table_full,COV_004_write_table_full,0
 rdprio,user,axi2tlul_cov.sv,82,32,COV_004_read_table_full,COV_004_read_table_full,0
+rdprio,user,axi2tlul_cov.sv,83,32,COV_004_write_table_full,COV_004_write_table_full,0
 slots128,user,axi2tlul_cov.sv,82,32,COV_004_read_table_full,COV_004_read_table_full,0
 slots128,user,axi2tlul_cov.sv,83,32,COV_004_write_table_full,COV_004_write_table_full,0
 slots128,user,axi2tlul_cov.sv,127,77,COV_013_write_burst_waits_for_context,g_ctw.COV_013_write_burst_waits_for_context,0
