@@ -52,7 +52,7 @@ With 128 slots the slot table itself is the longest path. The specification ther
 ## How to repeat
 
 ```powershell
-python synth/vlsit_run_synth.py --work C:/work/synth --config min,base,wide,slots128 --wsl Ubuntu-24.04
+python synth/vlsit_run_synth.py --work work/synth --config min,base,wide,slots128 --wsl Ubuntu-24.04
 ```
 
 Without `--wsl` the script takes OpenSTA from `PATH`.

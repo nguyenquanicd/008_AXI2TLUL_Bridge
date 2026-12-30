@@ -95,5 +95,5 @@ ASSERT FAIL @92205000: t_axi_err_wr once per illegal burst or WLAST mismatch (RE
   REL-23 one o_evt_axi_err_wr cycle per faulty write burst (REQ-ERR-006) : hits=7 fails=4
 assertion failures: 5, assertions never exercised: 0
 FAIL tb_axi2tlul: 0 check errors
-FATAL: C:\AIUsage\sessions\2026-12-26_axi2tlul-review\data\b3_before\008_AXI2TLUL_Bridge\verification\env\tb_axi2tlul.sv:1155: simulation failed
+FATAL: work/data/b3_before/008_AXI2TLUL_Bridge/verification/env/tb_axi2tlul.sv:1155: simulation failed
        Time: 178915000  Scope: tb_axi2tlul.main

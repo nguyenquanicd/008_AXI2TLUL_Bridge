@@ -1,4 +1,4 @@
-== C:\HQuan\012_MyGithub\VLSIT_OPEN_IP_CORE\008_AXI2TLUL_Bridge\rtl\m_vlsit_axi2tlul_arb.sv (9)
+== rtl/m_vlsit_axi2tlul_arb.sv (9)
   61: localparam logic [31:0] LPARA_MUBI_TRUE = 6,
   62: localparam logic [31:0] LPARA_MUBI_FALSE = 9,
   63: localparam logic [31:0] LPARA_INTG_DEFAULT = 127,
@@ -8,7 +8,7 @@
   159: LPARA_INTG_DEFAULT[6:0], LPARA_INTG_DEFAULT[6:0]};
   160: w_wr_user[LPARA_USER_LOW_W-1:0] = {(i_wr_instr ? LPARA_MUBI_TRUE[3:0] : LPARA_MUBI_FALSE[3:0]),
   161: LPARA_INTG_DEFAULT[6:0], LPARA_INTG_DEFAULT[6:0]};
-== C:\HQuan\012_MyGithub\VLSIT_OPEN_IP_CORE\008_AXI2TLUL_Bridge\rtl\m_vlsit_axi2tlul_rd_req.sv (8)
+== rtl/m_vlsit_axi2tlul_rd_req.sv (8)
   70: output logic                     o_req_instr,
   104: logic                     reg_instr;
   128: logic                     w_cur_instr;
@@ -17,7 +17,7 @@
   296: assign o_req_instr  = w_cur_instr;
   348: w_instr_nxt     = reg_instr;
   393: reg_instr     <= w_instr_nxt;
-== C:\HQuan\012_MyGithub\VLSIT_OPEN_IP_CORE\008_AXI2TLUL_Bridge\rtl\m_vlsit_axi2tlul_top.sv (18)
+== rtl/m_vlsit_axi2tlul_top.sv (18)
   104: input  wire                        i_axi_awlock,
   105: input  wire  [3:0]                 i_axi_awcache,
   106: input  wire  [2:0]                 i_axi_awprot,
@@ -30,7 +30,7 @@
   135: input  wire  [3:0]                 i_axi_arregion,
   195: logic                       w_rd_req_instr;
   204: logic                       w_wr_req_instr;
-== C:\HQuan\012_MyGithub\VLSIT_OPEN_IP_CORE\008_AXI2TLUL_Bridge\rtl\m_vlsit_axi2tlul_wr_req.sv (8)
+== rtl/m_vlsit_axi2tlul_wr_req.sv (8)
   75: output logic                     o_req_instr,
   107: logic                     reg_instr;
   132: logic                     w_cur_instr;

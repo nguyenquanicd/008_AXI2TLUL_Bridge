@@ -84,4 +84,4 @@ TEST regress seed=1
   an and bad response never together, no pulse in reset (REQ-ERR-004, 005) : hits=18000 fails=0
 assertion failures: 0, assertions never exercised: 0
 PASS tb_axi2tlul
-C:\AIUsage\sessions\2026-12-26_axi2tlul-review\data\final\008_AXI2TLUL_Bridge\verification\env\tb_axi2tlul.sv:1073: $finish called at 180045000 (1ps)
+work/data/final/008_AXI2TLUL_Bridge/verification/env/tb_axi2tlul.sv:1073: $finish called at 180045000 (1ps)

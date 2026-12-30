@@ -86,4 +86,4 @@ TEST regress seed=1
   REL-23 one o_evt_axi_err_wr cycle per faulty write burst (REQ-ERR-006) : hits=7 fails=0
 assertion failures: 0, assertions never exercised: 0
 PASS tb_axi2tlul
-C:\AIUsage\sessions\2026-12-26_axi2tlul-review\data\b3_after\008_AXI2TLUL_Bridge\verification\env\tb_axi2tlul.sv:1157: $finish called at 178915000 (1ps)
+work/data/b3_after/008_AXI2TLUL_Bridge/verification/env/tb_axi2tlul.sv:1157: $finish called at 178915000 (1ps)

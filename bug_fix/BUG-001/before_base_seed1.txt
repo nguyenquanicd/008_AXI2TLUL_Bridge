@@ -133,5 +133,5 @@ FAIL @3692: BRESP not OKAY
   an and bad response never together, no pulse in reset (REQ-ERR-004, 005) : hits=18000 fails=0
 assertion failures: 6571, assertions never exercised: 0
 FAIL tb_axi2tlul: 208 check errors
-FATAL: C:\AIUsage\sessions\2026-12-26_axi2tlul-review\data\before\008_AXI2TLUL_Bridge\verification\env\tb_axi2tlul.sv:1071: simulation failed
+FATAL: work/data/before/008_AXI2TLUL_Bridge/verification/env/tb_axi2tlul.sv:1071: simulation failed
        Time: 180045000  Scope: tb_axi2tlul.main

@@ -26,7 +26,7 @@ The layout follows the IP rules of `VLSIT_OPEN_IP_CORE/README.md`: sources in `e
 
 ## Run
 
-Put `C:\Tools\oss-cad-suite\bin` and `lib` on `PATH`, then, from the IP folder:
+Put `tools/oss-cad-suite/bin` and `lib` on `PATH`, then, from the IP folder:
 
 ```bash
 make verify                                   # base configuration, one seed
